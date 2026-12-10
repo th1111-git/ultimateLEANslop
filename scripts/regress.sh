@@ -23,17 +23,8 @@ lake build search 2>&1 | tail -n 1
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 ./.lake/build/bin/search > "$out"
-# The committed baseline prints constructor names less qualified than the current build
-# does (e.g. `call` vs `UltimateLEAN.Event.call`, `MarkingKind.fastCount` vs
-# `UltimateLEAN.MarkingKind.fastCount`). Compare after stripping qualifiers on both sides;
-# nothing else is normalised.
-norm() { perl -pe 's/\b(?:[A-Z][A-Za-z]*\.)+(?=[a-z])//g' "$1"; }
-if diff -u <(norm scripts/search-output.txt) <(norm "$out"); then
-  if cmp -s scripts/search-output.txt "$out"; then
-    echo "search output byte-identical"
-  else
-    echo "search output identical up to name qualification"
-  fi
+if diff -u scripts/search-output.txt "$out"; then
+  echo "search output byte-identical"
 else
   echo "FAIL: legacy search output changed" >&2
   exit 1

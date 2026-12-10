@@ -4,60 +4,60 @@ families over ALL states, frames on : [ART-after-ten, ART-offsetting-one-event, 
 families over REACHABLE, frames off : [ART-after-ten, ART-offsetting-one-event, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
 families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
 --- overlapping clause pairs (reachable, different results) and guard inclusion ---
-  r_13_4_1_defBreach / r_13_4_1_contested: r_13_4_1_defBreach ⊆ r_13_4_1_contested: true, r_13_4_1_contested ⊆ r_13_4_1_defBreach: true
-  r_9_5_3 / r_13_4_1_defBreach: r_9_5_3 ⊆ r_13_4_1_defBreach: false, r_13_4_1_defBreach ⊆ r_9_5_3: false
-  r_13_4_1_contested / r_15_11_def: r_13_4_1_contested ⊆ r_15_11_def: false, r_15_11_def ⊆ r_13_4_1_contested: false
-  r_9_5_4 / r_13_4_1_contested: r_9_5_4 ⊆ r_13_4_1_contested: false, r_13_4_1_contested ⊆ r_9_5_4: false
-  r_13_4_1_contested / r_15_9_3_def: r_13_4_1_contested ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_13_4_1_contested: false
-  r_9_4_switch / r_19_3_1: r_9_4_switch ⊆ r_19_3_1: false, r_19_3_1 ⊆ r_9_4_switch: true
-  r_9_5_5_2 / r_15_11_def: r_9_5_5_2 ⊆ r_15_11_def: false, r_15_11_def ⊆ r_9_5_5_2: false
-  r_9_5_4 / r_9_5_5_2: r_9_5_4 ⊆ r_9_5_5_2: false, r_9_5_5_2 ⊆ r_9_5_4: false
-  r_9_5_5_2 / r_15_9_3_def: r_9_5_5_2 ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_9_5_5_2: false
-  r_9_5_1 / r_9_5_5_2: r_9_5_1 ⊆ r_9_5_5_2: false, r_9_5_5_2 ⊆ r_9_5_1: false
-  r_9_5_5 / r_15_11_def: r_9_5_5 ⊆ r_15_11_def: false, r_15_11_def ⊆ r_9_5_5: false
-  r_9_5_4 / r_9_5_5: r_9_5_4 ⊆ r_9_5_5: false, r_9_5_5 ⊆ r_9_5_4: false
-  r_9_5_5 / r_15_9_3_def: r_9_5_5 ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_9_5_5: false
-  r_9_5_5 / r_13_4_1_defBreach: r_9_5_5 ⊆ r_13_4_1_defBreach: false, r_13_4_1_defBreach ⊆ r_9_5_5: false
-  r_9_5_5 / r_13_4_1_contested: r_9_5_5 ⊆ r_13_4_1_contested: false, r_13_4_1_contested ⊆ r_9_5_5: false
-  r_9_5_2 / r_9_5_5_2: r_9_5_2 ⊆ r_9_5_5_2: false, r_9_5_5_2 ⊆ r_9_5_2: false
-  r_9_5_5_2 / r_15_11_off: r_9_5_5_2 ⊆ r_15_11_off: false, r_15_11_off ⊆ r_9_5_5_2: false
-  r_9_5_5_2 / r_15_9_3_off: r_9_5_5_2 ⊆ r_15_9_3_off: false, r_15_9_3_off ⊆ r_9_5_5_2: false
-  r_9_5_4 / r_19_1_2_timeOut: r_9_5_4 ⊆ r_19_1_2_timeOut: false, r_19_1_2_timeOut ⊆ r_9_5_4: false
-  r_19_1_2_timeOut / r_15_11_def: r_19_1_2_timeOut ⊆ r_15_11_def: false, r_15_11_def ⊆ r_19_1_2_timeOut: false
-  r_19_1_2_timeOut / r_15_9_3_def: r_19_1_2_timeOut ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_19_1_2_timeOut: false
-  r_9_5_1 / r_9_5_2: r_9_5_1 ⊆ r_9_5_2: false, r_9_5_2 ⊆ r_9_5_1: false
-  r_9_5_5 / r_19_1_2_timeOut: r_9_5_5 ⊆ r_19_1_2_timeOut: false, r_19_1_2_timeOut ⊆ r_9_5_5: false
+  UltimateLEAN.Clause.r_13_4_1_defBreach / UltimateLEAN.Clause.r_13_4_1_contested: UltimateLEAN.Clause.r_13_4_1_defBreach ⊆ UltimateLEAN.Clause.r_13_4_1_contested: true, UltimateLEAN.Clause.r_13_4_1_contested ⊆ UltimateLEAN.Clause.r_13_4_1_defBreach: true
+  UltimateLEAN.Clause.r_9_5_3 / UltimateLEAN.Clause.r_13_4_1_defBreach: UltimateLEAN.Clause.r_9_5_3 ⊆ UltimateLEAN.Clause.r_13_4_1_defBreach: false, UltimateLEAN.Clause.r_13_4_1_defBreach ⊆ UltimateLEAN.Clause.r_9_5_3: false
+  UltimateLEAN.Clause.r_13_4_1_contested / UltimateLEAN.Clause.r_15_11_def: UltimateLEAN.Clause.r_13_4_1_contested ⊆ UltimateLEAN.Clause.r_15_11_def: false, UltimateLEAN.Clause.r_15_11_def ⊆ UltimateLEAN.Clause.r_13_4_1_contested: false
+  UltimateLEAN.Clause.r_9_5_4 / UltimateLEAN.Clause.r_13_4_1_contested: UltimateLEAN.Clause.r_9_5_4 ⊆ UltimateLEAN.Clause.r_13_4_1_contested: false, UltimateLEAN.Clause.r_13_4_1_contested ⊆ UltimateLEAN.Clause.r_9_5_4: false
+  UltimateLEAN.Clause.r_13_4_1_contested / UltimateLEAN.Clause.r_15_9_3_def: UltimateLEAN.Clause.r_13_4_1_contested ⊆ UltimateLEAN.Clause.r_15_9_3_def: false, UltimateLEAN.Clause.r_15_9_3_def ⊆ UltimateLEAN.Clause.r_13_4_1_contested: false
+  UltimateLEAN.Clause.r_9_4_switch / UltimateLEAN.Clause.r_19_3_1: UltimateLEAN.Clause.r_9_4_switch ⊆ UltimateLEAN.Clause.r_19_3_1: false, UltimateLEAN.Clause.r_19_3_1 ⊆ UltimateLEAN.Clause.r_9_4_switch: true
+  UltimateLEAN.Clause.r_9_5_5_2 / UltimateLEAN.Clause.r_15_11_def: UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_15_11_def: false, UltimateLEAN.Clause.r_15_11_def ⊆ UltimateLEAN.Clause.r_9_5_5_2: false
+  UltimateLEAN.Clause.r_9_5_4 / UltimateLEAN.Clause.r_9_5_5_2: UltimateLEAN.Clause.r_9_5_4 ⊆ UltimateLEAN.Clause.r_9_5_5_2: false, UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_9_5_4: false
+  UltimateLEAN.Clause.r_9_5_5_2 / UltimateLEAN.Clause.r_15_9_3_def: UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_15_9_3_def: false, UltimateLEAN.Clause.r_15_9_3_def ⊆ UltimateLEAN.Clause.r_9_5_5_2: false
+  UltimateLEAN.Clause.r_9_5_1 / UltimateLEAN.Clause.r_9_5_5_2: UltimateLEAN.Clause.r_9_5_1 ⊆ UltimateLEAN.Clause.r_9_5_5_2: false, UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_9_5_1: false
+  UltimateLEAN.Clause.r_9_5_5 / UltimateLEAN.Clause.r_15_11_def: UltimateLEAN.Clause.r_9_5_5 ⊆ UltimateLEAN.Clause.r_15_11_def: false, UltimateLEAN.Clause.r_15_11_def ⊆ UltimateLEAN.Clause.r_9_5_5: false
+  UltimateLEAN.Clause.r_9_5_4 / UltimateLEAN.Clause.r_9_5_5: UltimateLEAN.Clause.r_9_5_4 ⊆ UltimateLEAN.Clause.r_9_5_5: false, UltimateLEAN.Clause.r_9_5_5 ⊆ UltimateLEAN.Clause.r_9_5_4: false
+  UltimateLEAN.Clause.r_9_5_5 / UltimateLEAN.Clause.r_15_9_3_def: UltimateLEAN.Clause.r_9_5_5 ⊆ UltimateLEAN.Clause.r_15_9_3_def: false, UltimateLEAN.Clause.r_15_9_3_def ⊆ UltimateLEAN.Clause.r_9_5_5: false
+  UltimateLEAN.Clause.r_9_5_5 / UltimateLEAN.Clause.r_13_4_1_defBreach: UltimateLEAN.Clause.r_9_5_5 ⊆ UltimateLEAN.Clause.r_13_4_1_defBreach: false, UltimateLEAN.Clause.r_13_4_1_defBreach ⊆ UltimateLEAN.Clause.r_9_5_5: false
+  UltimateLEAN.Clause.r_9_5_5 / UltimateLEAN.Clause.r_13_4_1_contested: UltimateLEAN.Clause.r_9_5_5 ⊆ UltimateLEAN.Clause.r_13_4_1_contested: false, UltimateLEAN.Clause.r_13_4_1_contested ⊆ UltimateLEAN.Clause.r_9_5_5: false
+  UltimateLEAN.Clause.r_9_5_2 / UltimateLEAN.Clause.r_9_5_5_2: UltimateLEAN.Clause.r_9_5_2 ⊆ UltimateLEAN.Clause.r_9_5_5_2: false, UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_9_5_2: false
+  UltimateLEAN.Clause.r_9_5_5_2 / UltimateLEAN.Clause.r_15_11_off: UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_15_11_off: false, UltimateLEAN.Clause.r_15_11_off ⊆ UltimateLEAN.Clause.r_9_5_5_2: false
+  UltimateLEAN.Clause.r_9_5_5_2 / UltimateLEAN.Clause.r_15_9_3_off: UltimateLEAN.Clause.r_9_5_5_2 ⊆ UltimateLEAN.Clause.r_15_9_3_off: false, UltimateLEAN.Clause.r_15_9_3_off ⊆ UltimateLEAN.Clause.r_9_5_5_2: false
+  UltimateLEAN.Clause.r_9_5_4 / UltimateLEAN.Clause.r_19_1_2_timeOut: UltimateLEAN.Clause.r_9_5_4 ⊆ UltimateLEAN.Clause.r_19_1_2_timeOut: false, UltimateLEAN.Clause.r_19_1_2_timeOut ⊆ UltimateLEAN.Clause.r_9_5_4: false
+  UltimateLEAN.Clause.r_19_1_2_timeOut / UltimateLEAN.Clause.r_15_11_def: UltimateLEAN.Clause.r_19_1_2_timeOut ⊆ UltimateLEAN.Clause.r_15_11_def: false, UltimateLEAN.Clause.r_15_11_def ⊆ UltimateLEAN.Clause.r_19_1_2_timeOut: false
+  UltimateLEAN.Clause.r_19_1_2_timeOut / UltimateLEAN.Clause.r_15_9_3_def: UltimateLEAN.Clause.r_19_1_2_timeOut ⊆ UltimateLEAN.Clause.r_15_9_3_def: false, UltimateLEAN.Clause.r_15_9_3_def ⊆ UltimateLEAN.Clause.r_19_1_2_timeOut: false
+  UltimateLEAN.Clause.r_9_5_1 / UltimateLEAN.Clause.r_9_5_2: UltimateLEAN.Clause.r_9_5_1 ⊆ UltimateLEAN.Clause.r_9_5_2: false, UltimateLEAN.Clause.r_9_5_2 ⊆ UltimateLEAN.Clause.r_9_5_1: false
+  UltimateLEAN.Clause.r_9_5_5 / UltimateLEAN.Clause.r_19_1_2_timeOut: UltimateLEAN.Clause.r_9_5_5 ⊆ UltimateLEAN.Clause.r_19_1_2_timeOut: false, UltimateLEAN.Clause.r_19_1_2_timeOut ⊆ UltimateLEAN.Clause.r_9_5_5: false
 --- families (determinism; T: = totality) over states reachable under each config ---
   none:
-    GAP-004-obs [pick (defence) incorrect]
-    GAP-004-obs [pick (defence) noEffect]
-    GAP-004-obs [pick (defence) retracted]
-    GAP-004-obs [pick (offence) incorrect]
-    GAP-004-obs [pick (offence) noEffect]
-    GAP-004-obs [pick (offence) retracted]
-    GAP-006 [markerSwitch true]
-    GAP-007 [stallOut true accepted]
-    GAP-007 [stallOut true contested]
-    GAP-007 [stallOut true incorrect]
-    GAP-007 [stallOut true noEffect]
-    GAP-007 [stallOut true retracted]
-    GAP-010 [checkViolation (defence) accepted]
-    GAP-010 [checkViolation (defence) incorrect]
-    GAP-010 [checkViolation (defence) noEffect]
-    GAP-010 [checkViolation (defence) retracted]
-    GAP-010 [checkViolation (offence) accepted]
-    GAP-010 [checkViolation (offence) incorrect]
-    GAP-010 [checkViolation (offence) noEffect]
-    GAP-010 [checkViolation (offence) retracted]
-    GAP-011 [offsettingFouls accepted]
-    GAP-012 [injury (defence) true accepted]
-    GAP-012 [injury (defence) true contested]
-    GAP-012 [injury (defence) true incorrect]
-    GAP-012 [injury (defence) true noEffect]
-    GAP-012 [injury (defence) true retracted]
-    GAP-012 [injury (offence) true accepted]
-    GAP-012 [injury (offence) true contested]
-    GAP-012 [injury (offence) true noEffect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.noEffect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.noEffect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-006 [UltimateLEAN.Event.markerSwitch true]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.accepted]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.contested]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.incorrect]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.noEffect]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.noEffect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.noEffect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-011 [UltimateLEAN.Call.offsettingFouls UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.contested]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.incorrect]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.noEffect]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.retracted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.contested]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.noEffect]
     T:ART-after-ten
     T:ART-offsetting-one-event
     T:FRAME-check
@@ -70,28 +70,28 @@ families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, 
     T:GAP-008
     T:GAP-009
   Textual:
-    GAP-004-obs [pick (defence) incorrect]
-    GAP-004-obs [pick (defence) retracted]
-    GAP-004-obs [pick (offence) incorrect]
-    GAP-004-obs [pick (offence) retracted]
-    GAP-006 [markerSwitch true]
-    GAP-007 [stallOut true accepted]
-    GAP-007 [stallOut true contested]
-    GAP-007 [stallOut true incorrect]
-    GAP-007 [stallOut true retracted]
-    GAP-010 [checkViolation (defence) accepted]
-    GAP-010 [checkViolation (defence) incorrect]
-    GAP-010 [checkViolation (defence) retracted]
-    GAP-010 [checkViolation (offence) accepted]
-    GAP-010 [checkViolation (offence) incorrect]
-    GAP-010 [checkViolation (offence) retracted]
-    GAP-011 [offsettingFouls accepted]
-    GAP-012 [injury (defence) true accepted]
-    GAP-012 [injury (defence) true contested]
-    GAP-012 [injury (defence) true incorrect]
-    GAP-012 [injury (defence) true retracted]
-    GAP-012 [injury (offence) true accepted]
-    GAP-012 [injury (offence) true contested]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-006 [UltimateLEAN.Event.markerSwitch true]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.accepted]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.contested]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.incorrect]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-011 [UltimateLEAN.Call.offsettingFouls UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.contested]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.incorrect]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.retracted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.contested]
     T:ART-after-ten
     T:ART-offsetting-one-event
     T:FRAME-check
@@ -104,28 +104,28 @@ families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, 
     T:GAP-008
     T:GAP-009
   +SpecificText:
-    GAP-004-obs [pick (defence) incorrect]
-    GAP-004-obs [pick (defence) retracted]
-    GAP-004-obs [pick (offence) incorrect]
-    GAP-004-obs [pick (offence) retracted]
-    GAP-006 [markerSwitch true]
-    GAP-007 [stallOut true accepted]
-    GAP-007 [stallOut true contested]
-    GAP-007 [stallOut true incorrect]
-    GAP-007 [stallOut true retracted]
-    GAP-010 [checkViolation (defence) accepted]
-    GAP-010 [checkViolation (defence) incorrect]
-    GAP-010 [checkViolation (defence) retracted]
-    GAP-010 [checkViolation (offence) accepted]
-    GAP-010 [checkViolation (offence) incorrect]
-    GAP-010 [checkViolation (offence) retracted]
-    GAP-011 [offsettingFouls accepted]
-    GAP-012 [injury (defence) true accepted]
-    GAP-012 [injury (defence) true contested]
-    GAP-012 [injury (defence) true incorrect]
-    GAP-012 [injury (defence) true retracted]
-    GAP-012 [injury (offence) true accepted]
-    GAP-012 [injury (offence) true contested]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-006 [UltimateLEAN.Event.markerSwitch true]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.accepted]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.contested]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.incorrect]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-011 [UltimateLEAN.Call.offsettingFouls UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.contested]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.incorrect]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.retracted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.contested]
     T:ART-after-ten
     T:ART-offsetting-one-event
     T:FRAME-check
@@ -138,27 +138,27 @@ families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, 
     T:GAP-008
     T:GAP-009
   +SpecificEncoding:
-    GAP-004-obs [pick (defence) incorrect]
-    GAP-004-obs [pick (defence) retracted]
-    GAP-004-obs [pick (offence) incorrect]
-    GAP-004-obs [pick (offence) retracted]
-    GAP-007 [stallOut true accepted]
-    GAP-007 [stallOut true contested]
-    GAP-007 [stallOut true incorrect]
-    GAP-007 [stallOut true retracted]
-    GAP-010 [checkViolation (defence) accepted]
-    GAP-010 [checkViolation (defence) incorrect]
-    GAP-010 [checkViolation (defence) retracted]
-    GAP-010 [checkViolation (offence) accepted]
-    GAP-010 [checkViolation (offence) incorrect]
-    GAP-010 [checkViolation (offence) retracted]
-    GAP-011 [offsettingFouls accepted]
-    GAP-012 [injury (defence) true accepted]
-    GAP-012 [injury (defence) true contested]
-    GAP-012 [injury (defence) true incorrect]
-    GAP-012 [injury (defence) true retracted]
-    GAP-012 [injury (offence) true accepted]
-    GAP-012 [injury (offence) true contested]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-004-obs [UltimateLEAN.Call.pick (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.accepted]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.contested]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.incorrect]
+    GAP-007 [UltimateLEAN.Call.stallOut true UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.defence) UltimateLEAN.Resolution.retracted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.accepted]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.incorrect]
+    GAP-010 [UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence) UltimateLEAN.Resolution.retracted]
+    GAP-011 [UltimateLEAN.Call.offsettingFouls UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.contested]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.incorrect]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.defence) true UltimateLEAN.Resolution.retracted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.accepted]
+    GAP-012 [UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true UltimateLEAN.Resolution.contested]
     T:ART-after-ten
     T:ART-offsetting-one-event
     T:FRAME-check
@@ -171,234 +171,234 @@ families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, 
     T:GAP-008
     T:GAP-009
 --- minimal reachable counterexample per family (frames off) ---
-ART-after-ten [T] path=[call (stallOut false) (contested),
- check,
- utter,
- utter,
- utter,
- check]
-    state={ phase := live,
-  count := uttered 10,
+ART-after-ten [T] path=[UltimateLEAN.Event.call (UltimateLEAN.Call.stallOut false) (UltimateLEAN.Resolution.contested),
+ UltimateLEAN.Event.check,
+ UltimateLEAN.Event.utter,
+ UltimateLEAN.Event.utter,
+ UltimateLEAN.Event.utter,
+ UltimateLEAN.Event.check]
+    state={ phase := UltimateLEAN.Phase.live,
+  count := UltimateLEAN.StallCount.uttered 10,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=utter
+    event=UltimateLEAN.Event.utter
     successors=[]
 ART-offsetting-one-event [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call (offsettingFouls) (retracted)
+    event=UltimateLEAN.Event.call (UltimateLEAN.Call.offsettingFouls) (UltimateLEAN.Resolution.retracted)
     successors=[]
 FRAME-check [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=check
+    event=UltimateLEAN.Event.check
     successors=[]
-FRAME-delayWarning [T] path=[pivotEstablished]
-    state={ phase := live,
-  count := restartAt 1,
+FRAME-delayWarning [T] path=[UltimateLEAN.Event.pivotEstablished]
+    state={ phase := UltimateLEAN.Phase.live,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=delayWarning
+    event=UltimateLEAN.Event.delayWarning
     successors=[]
-FRAME-pivot [T] path=[pivotEstablished]
-    state={ phase := live,
-  count := restartAt 1,
+FRAME-pivot [T] path=[UltimateLEAN.Event.pivotEstablished]
+    state={ phase := UltimateLEAN.Phase.live,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=pivotEstablished
+    event=UltimateLEAN.Event.pivotEstablished
     successors=[]
 GAP-001 [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=utter
+    event=UltimateLEAN.Event.utter
     successors=[]
 GAP-002 [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=pass (completeSameMarker)
+    event=UltimateLEAN.Event.pass (UltimateLEAN.PassResult.completeSameMarker)
     successors=[]
 GAP-003 [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call
-  (marking (MarkingKind.fastCount))
-  (contested)
+    event=UltimateLEAN.Event.call
+  (UltimateLEAN.Call.marking (UltimateLEAN.MarkingKind.fastCount))
+  (UltimateLEAN.Resolution.contested)
     successors=[]
-GAP-004-obs [D] path=[pivotEstablished, utter]
-    state={ phase := live,
-  count := uttered 1,
+GAP-004-obs [D] path=[UltimateLEAN.Event.pivotEstablished, UltimateLEAN.Event.utter]
+    state={ phase := UltimateLEAN.Phase.live,
+  count := UltimateLEAN.StallCount.uttered 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call (pick (offence)) (retracted)
-    successors=[{ phase := stopped,
-   count := restartAt 2,
+    event=UltimateLEAN.Event.call (UltimateLEAN.Call.pick (UltimateLEAN.Side.offence)) (UltimateLEAN.Resolution.retracted)
+    successors=[{ phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 2,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false },
- { phase := stopped,
-   count := restartAt 1,
+ { phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 1,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false }]
 GAP-005 [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call
-  (marking (MarkingKind.fastCount))
-  (retracted)
+    event=UltimateLEAN.Event.call
+  (UltimateLEAN.Call.marking (UltimateLEAN.MarkingKind.fastCount))
+  (UltimateLEAN.Resolution.retracted)
     successors=[]
-GAP-006 [D] path=[call (stallOut false) (contested)]
-    state={ phase := stopped,
-  count := restartAt 8,
+GAP-006 [D] path=[UltimateLEAN.Event.call (UltimateLEAN.Call.stallOut false) (UltimateLEAN.Resolution.contested)]
+    state={ phase := UltimateLEAN.Phase.stopped,
+  count := UltimateLEAN.StallCount.restartAt 8,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=markerSwitch true
-    successors=[{ phase := stopped,
-   count := restartAt 1,
+    event=UltimateLEAN.Event.markerSwitch true
+    successors=[{ phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 1,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false },
- { phase := stopped,
-   count := restartAt 8,
+ { phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 8,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false }]
 GAP-007 [D] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call (stallOut true) (accepted)
-    successors=[{ phase := stopped,
-   count := restartAt 1,
+    event=UltimateLEAN.Event.call (UltimateLEAN.Call.stallOut true) (UltimateLEAN.Resolution.accepted)
+    successors=[{ phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 1,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false },
- { phase := stopped,
-   count := restartAt 8,
+ { phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 8,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false }]
 GAP-008 [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call
-  (marking (MarkingKind.fastCount))
-  (accepted)
+    event=UltimateLEAN.Event.call
+  (UltimateLEAN.Call.marking (UltimateLEAN.MarkingKind.fastCount))
+  (UltimateLEAN.Resolution.accepted)
     successors=[]
 GAP-009 [T] path=[]
-    state={ phase := awaitingPivot,
-  count := restartAt 1,
+    state={ phase := UltimateLEAN.Phase.awaitingPivot,
+  count := UltimateLEAN.StallCount.restartAt 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=timeOut false false
+    event=UltimateLEAN.Event.timeOut false false
     successors=[]
-GAP-010 [D] path=[call (stallOut false) (contested)]
-    state={ phase := stopped,
-  count := restartAt 8,
+GAP-010 [D] path=[UltimateLEAN.Event.call (UltimateLEAN.Call.stallOut false) (UltimateLEAN.Resolution.contested)]
+    state={ phase := UltimateLEAN.Phase.stopped,
+  count := UltimateLEAN.StallCount.restartAt 8,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call
-  (checkViolation (offence))
-  (retracted)
-    successors=[{ phase := stopped,
-   count := restartAt 8,
+    event=UltimateLEAN.Event.call
+  (UltimateLEAN.Call.checkViolation (UltimateLEAN.Side.offence))
+  (UltimateLEAN.Resolution.retracted)
+    successors=[{ phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 8,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false },
- { phase := stopped,
-   count := restartAt 1,
+ { phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 1,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false }]
-GAP-011 [D] path=[pivotEstablished, utter]
-    state={ phase := live,
-  count := uttered 1,
+GAP-011 [D] path=[UltimateLEAN.Event.pivotEstablished, UltimateLEAN.Event.utter]
+    state={ phase := UltimateLEAN.Phase.live,
+  count := UltimateLEAN.StallCount.uttered 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call (offsettingFouls) (accepted)
-    successors=[{ phase := stopped,
-   count := restartAt 1,
+    event=UltimateLEAN.Event.call (UltimateLEAN.Call.offsettingFouls) (UltimateLEAN.Resolution.accepted)
+    successors=[{ phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 1,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false },
- { phase := stopped,
-   count := restartAt 2,
+ { phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 2,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false }]
-GAP-012 [D] path=[pivotEstablished, utter]
-    state={ phase := live,
-  count := uttered 1,
+GAP-012 [D] path=[UltimateLEAN.Event.pivotEstablished, UltimateLEAN.Event.utter]
+    state={ phase := UltimateLEAN.Phase.live,
+  count := UltimateLEAN.StallCount.uttered 1,
   paused := false,
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=call (injury (offence) true) (noEffect)
-    successors=[{ phase := stopped,
-   count := restartAt 1,
+    event=UltimateLEAN.Event.call (UltimateLEAN.Call.injury (UltimateLEAN.Side.offence) true) (UltimateLEAN.Resolution.noEffect)
+    successors=[{ phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 1,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
    delayWarned := false },
- { phase := stopped,
-   count := restartAt 2,
+ { phase := UltimateLEAN.Phase.stopped,
+   count := UltimateLEAN.StallCount.restartAt 2,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
