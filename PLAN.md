@@ -155,6 +155,11 @@ In the last case determinism fails visibly. The search classifies the case as
 `SIBLING-CONFLICT` and it is logged in `GAPS.md`. The merge is never resolved by the order of
 the siblings: it is symmetric (`Merge.comm`).
 
+If the alternative outcomes of a sibling conflict all reach the same global state (the
+composite post-state is identical whichever remedy is taken), the search reports the case as
+`BENIGN-CONFLICT` instead of `SIBLING-CONFLICT`. It is still reported and logged; it is not
+silently merged.
+
 **Order independence is checked.** Any pair of modules that could be reordered (no signal
 dependency between them) must give the same composite relation in either order. The generic
 theorems are `par_comm` for siblings and `seq_swap_of_ignores` for sequential stages. For a
