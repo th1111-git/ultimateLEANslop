@@ -1,0 +1,252 @@
+# Where the stall-count rules do not determine the outcome
+
+*A machine-checked reading of Section 9 of the WFDF Rules of Ultimate 2025-2028*
+
+All rule numbers and quotations refer to `refs/WFDF-Rules-of-Ultimate-2025-2028.pdf`.
+"The text does not determine" means the written rules either give no answer or give more
+than one answer. It is a claim about the text, not about how games are played or how the
+rules are meant.
+
+## 1. Summary
+
+We transcribed the stall-count rules (Section 9) and the calls that interact with the count
+into Lean 4, a proof assistant. We then checked two properties over every reachable game
+situation in the model. **Totality:** the text always says what the count becomes.
+**Determinism:** it never gives two different answers. Both fail. Every failure falls into
+one of 11 gaps and 2 observations (`GAPS.md`):
+
+- 3 conflicts, where two or three rules apply and disagree (GAP-006, 011, 010);
+- 2 cases of ambiguous wording (GAP-007, 012);
+- 5 missing cases, where no rule gives an answer (GAP-003, 008, 009, 005, 013);
+- 1 unstated assumption (GAP-002).
+
+An independent reviewer tried to refute each gap from the rule text alone. That review
+moved two entries to "observations" (GAP-001, GAP-004) and downgraded others.
+
+We then formalised the rulebook's own conflict-resolution principle: "some rules cover
+specific situations and override the general case" (Introduction). It resolves one gap,
+GAP-006, and only because of how substitution is encoded. Under an equally faithful
+encoding it resolves none. It also resolves the "both teams agree it had no effect"
+variants of four entries, but that relies on a precedence the text states outright (16.3),
+not on specificity. GAP-011 (offsetting fouls) survives every configuration.
+
+## 2. Background
+
+**For readers who don't play ultimate.** In ultimate the player holding the disc (the
+*thrower*) may not run. One defender, the *marker*, counts aloud: "Stalling one, two, ...
+ten" (9.1). If the thrower has not released the disc when the marker starts to say "ten",
+possession passes to the other team (a *stall-out*, 13.2.2). There are no referees:
+players make *calls* (fouls, violations, infractions), and the opponent either *accepts* or
+*contests* them (15.4-15.10). After play stops, the count must restart at a number fixed by
+the rules (9.5). For example, it restarts at one after an accepted breach by the defence
+(9.5.1), and at "maximum six" after most other calls (9.5.5). "Maximum n" means one more
+than the last number said, capped at n (9.6.1). Most of the gaps concern which restart
+number applies.
+
+**For readers who don't use Lean.** Lean is a programming language in which definitions and
+proofs are checked by a small trusted kernel. If the project builds (`lake build`), every
+theorem stated in it has been mechanically checked. There are no unproved assumptions: the
+build contains no `sorry`, no `axiom` and no `native_decide`. We use Lean in two ways: to
+state the rules exactly, and to prove facts about concrete game situations. Typical facts
+are "this situation can arise" and "in this situation the rules allow two different
+results".
+
+## 3. Method
+
+**State and events.** The model state records only what Section 9 needs:
+- the phase of play: live, stopped, or waiting for a pivot after a turnover (8.1, 8.2);
+- the count: either the next number to be said, or the last number said;
+- whether the count is paused after a travel (18.2.5.2);
+- whether the marker is within 3 m (9.3.2);
+- whether all defenders are legally positioned (9.3.3);
+- whether a delay warning has been given (8.5.2).
+
+Every field is bounded, which gives 1,056 states in all. *Events* are the things that
+happen: the marker says a number, leaves the 3 m radius, is replaced; a pivot is
+established; a pass is completed or not; a call is made and resolved; a check; a time-out.
+That is 167 events in all, 150 of them call-and-resolution pairs.
+
+**Judgment calls are inputs.** Anything the rules leave to a player's opinion is a parameter
+of the event, never something the model decides. That covers whether a foul is accepted,
+contested, retracted, agreed to have had no effect (16.3), or an incorrect stoppage (15.9),
+and whether an injured player charges a time-out.
+
+**Rules as a relation.** `Core s e s'` reads "in state `s`, event `e` may lead to state
+`s'`". It has one constructor per rule clause, named after the rule (`r_9_5_2`), with the
+clause's text in a comment above it. A transition exists only where some clause says so.
+Where a clause is unclear, we encode only what it says and log the problem.
+
+**Two properties.** *Total*: for every reachable state and every event there is at least one
+successor. *Deterministic*: there is at most one. A failure of either is a concrete
+counterexample: a state and an event that a reader can check against the rulebook.
+
+**Exhaustive search and witnesses.** A search program (`scripts/Search.lean`) tries every
+state and event. It assigns each failure to a named family and records the shortest path
+from the start of play to it. For each family we then state a Lean theorem about one
+realistic situation, for example "at 'Stalling five' ...". Each theorem proves both that the
+situation is reachable, by an explicit sequence of events, and that it has no successor or
+two different ones. We also prove that the relation and the executable candidate function
+the search uses agree exactly (`rules_iff`), so the search and the proofs talk about the
+same rules.
+
+**Independent review.** Twice, a fresh language-model agent that could see only the rulebook
+and `GAPS.md` tried to refute each gap: with a rule elsewhere in the book, a precedence
+clause, or a misreading. Its verdicts (stands / weakened / refuted) and its strongest
+counter-argument are recorded in every entry. We applied its corrections and did not hide
+its disagreements.
+
+## 4. Four layers
+
+The model is built in four layers. Each layer can be switched on or off, so we can measure
+its effect on the results.
+
+1. **Core:** the transcribed clauses only.
+2. **Frames:** three "nothing changes" defaults for events no rule mentions in that
+   situation:
+   - establishing a pivot when none is required;
+   - a delay warning outside 8.5;
+   - a check when play is not stopped.
+
+   These are reasonable, but they are defaults the text does not state, so they live
+   outside `Core`. All results are reported with frames on and off. The frames cover up
+   exactly those three situations, none of which is a stall-count gap. Because they never
+   change the state, they also never change which situations are reachable
+   (`reachable_frames_iff`).
+3. **Reachability:** the properties are checked only for states reachable from the start
+   of play (after the pull, before the pivot is established; 8.1.2). Failures that occur
+   only in impossible states are modelling artefacts, not gaps. 456 of the 1,056 states are
+   reachable. No gap disappeared under this filter. It did help expose an artefact; see §7.
+4. **Precedence:** the Introduction says "some rules cover specific situations and override
+   the general case". We encode this as three separately switchable layers of
+   (higher clause, lower clause) pairs. A clause fires only if no applicable clause outranks
+   it.
+   - **Textual:** the text itself ranks the clauses. The only instance is 16.3, "This rule
+     is not superseded by any other rule", applied to 9.5.4, its stall-count consequence.
+     Even that involves a reading step: "this rule" literally means 16.3.
+   - **SpecificText:** one clause's situations are a strict subset of another's (proved),
+     *and* the rule text shows the narrower scope.
+   - **SpecificEncoding:** the subset relation holds only because of how events were
+     modelled.
+
+   Every layer and every combination of layers is proved free of cycles (`acyclic_*`). A
+   cycle would itself have been a finding. Precedence can only remove options, so it cannot
+   repair a missing case, and the search confirms it creates no new totality failures.
+
+## 5. Results
+
+Each cell says whether the gap's conflict survives under that configuration. Columns are
+cumulative.
+
+| Gap | Type | No precedence | Textual | + SpecificText | + SpecificEncoding |
+|---|---|---|---|---|---|
+| GAP-006 substituted marker (9.4 / 19.3.1 / 9.5.5) | conflict | stands | stands | stands | resolved* |
+| GAP-011 offsetting fouls (9.5.1 / 9.5.2) | conflict | stands | stands | stands | stands |
+| GAP-010 check violation (9.5.5.2 / 9.5.2) | conflict | stands | partly | partly | partly |
+| GAP-007 stall-out after fast count (13.4.1) | ambiguous | stands | partly | partly | partly |
+| GAP-012 injury charged as time-out (19.1.2) | ambiguous | stands | partly | partly | partly |
+| GAP-003, 008, 009, 005 | missing | stands | stands | stands | stands |
+| GAP-013 | missing (reading only) | not modelled | | | |
+| GAP-002 | unstated | stands | stands | stands | stands |
+
+\* Only under the main model's substitution encoding; see §6. "Partly": only the variant
+where both teams agree the call had no effect is resolved (9.5.4 wins by 16.3). Every
+accepted, contested, retracted or incorrect variant still stands. The SpecificText layer is
+empty: the search found exactly one pair of overlapping clauses where one strictly contains
+the other, and that pair is encoding-only.
+
+Determinism fails under every combination of layers and frames (`not_deterministicP`, via
+GAP-011). Totality fails with frames on and off (`not_total`, via GAP-002); under
+precedence this is shown by the search (identical totality failures in every configuration)
+rather than by a separate theorem. The strongest entries:
+
+- **GAP-011, offsetting fouls.** A receiver and defender call fouls on each other while a
+  pass is in the air; both are accepted; the disc returns to the thrower (17.9.1). Both
+  "After an accepted breach by the defence ... “Stalling one (1)”" (9.5.1) and "After an
+  accepted breach by the offence ... maximum nine (9)" (9.5.2) apply. 17.9.1 decides who
+  gets the disc, not the count. 15.12 (resolve breaches in reverse order) does not settle
+  simultaneous contact (17.9.2).
+- **GAP-006, substituted marker.** 9.4 restarts the count at one when "a different player
+  becomes the marker". 19.3.1 has a substitute "take on the full state (location,
+  possession, stall count etc)". An injury is itself a "Call" (Definitions), so 9.5.5 also
+  applies.
+- **GAP-003, no last number.** "Maximum n" is defined from "the last agreed number fully
+  uttered prior to the call" (9.6.1). If the call comes before the marker has said "one", or
+  after a false start (7.5.1 restarts "as if a time-out had been called"), there is no such
+  number.
+
+## 6. Specificity depends on the encoding
+
+The specificity principle resolved one gap, GAP-006. In the main model, substitution is a
+flag on a marker change: `markerSwitch (bySubstitution : Bool)`. 9.4 applies to every
+marker change and 19.3.1 to those with the flag set. So 19.3.1's situations are strictly
+contained in 9.4's, and "specific overrides general" lets 19.3.1 win.
+
+But 19.3.1 is about substitutes in general ("Substitute players take on the full state
+..."), not only substituted markers. `Robustness.lean` re-encodes substitution as its own
+event for any player (marker, thrower, other). 9.4 then applies whenever "a different
+player becomes the marker": a plain change of marker, or a substituted marker. The two
+clauses still overlap (a substituted marker) and still disagree there. Now neither contains
+the other, though: a substituted thrower falls only under 19.3.1, and a plain marker change
+only under 9.4. No specificity pair can be justified, and GAP-006 stands under every layer.
+
+The lesson is general. Whether one rule is "more specific" than another, measured
+mechanically, depends on choices the modeller makes about how to split events. That is why
+precedence pairs that rest on such a choice are kept in their own layer
+(`SpecificEncoding`), and why every verdict is reported with the weakest layer it depends
+on.
+
+## 7. Limitations
+
+**Artefacts.** Two failure families come from the model, not the rules, and are not counted
+as gaps.
+- *Counting after "ten".* Once 13.2.2's "results in a stoppage of play" was transcribed,
+  this case shrank to a single path: play is restarted with a check after "ten" without any
+  stall-out call. 13.3 forbids that ("they must make the appropriate call immediately"),
+  but the model treats calls and checks as independent inputs.
+- *Retracting offsetting fouls.* 17.9.1 involves two calls, which the model represents as
+  one event.
+
+**Not modelled.**
+- What happens while a pass is in flight (16.2), simultaneous separate calls (9.5.5.1),
+  player positions, which team has possession, and time-outs remaining (hence GAP-013 has
+  no witness).
+- The discussion that can follow a contest (15.10, 13.3). Calls arrive already resolved.
+- The change of possession caused by turnover calls. The model applies 9.5 to those calls
+  literally.
+
+**Modelling choices that affect results.**
+- A pick is not encoded as anyone's breach, because 18.3 does not say whose it is (GAP-004).
+- The model encodes the 20.3 reading of a charged time-out as one option alongside 9.5.5,
+  without taking a side (GAP-012).
+- The frames (§4).
+
+**Reading-found vs Lean-found.** Ten gaps have Lean witnesses. GAP-013 and the "noted while
+reading" items in `GAPS.md` come from reading only. Lean-found means the transcription
+yields no answer or two answers in a reachable situation; that is only as faithful as the
+transcription. The first review checked every quotation then in `GAPS.md` word for word
+against the PDF; the second checked those in GAP-011 and GAP-012; quotations added later
+were checked against the extracted PDF text by script.
+
+**Reviews.** The reviewer was a language model with access only to the rulebook and
+`GAPS.md`. It is independent of the modelling, but it is not a rules committee. Strengths
+are judgments.
+
+**One edition, one section.** Only the 2025-2028 WFDF edition, and only the stall count and
+the calls that touch it.
+
+## 8. Future work
+
+- **A "call pending" state.** Record that a stoppage's call has not yet been resolved, and
+  forbid a check until it is. This should remove the "counting after ten" artefact, and it
+  is needed to model the contest-then-agree lifecycle (15.10, 13.3) behind GAP-007.
+- **Pass rules.** Model the pass in flight and continuation after a call (16.2, 18.1.5,
+  18.2.6, 13.4.2-3, 9.5.5.1). GAP-011's real scenario happens during a pass, and several
+  "noted while reading" items need it.
+- **Time-out accounting.** Track time-outs remaining, so that GAP-013 and the dead-play
+  part of GAP-009 can get witnesses.
+- **USA Ultimate comparison.** Transcribe the corresponding USA Ultimate rules with the
+  same Core/Frames/Reachability/Precedence structure. Then check which gaps occur in both
+  rulebooks, which occur in only one, and whether either rulebook's wording resolves the
+  other's gaps. That rulebook is not in `refs/` yet, and nothing here relies on it.
+- **Other sections.** The same method applies to fouls (Section 17) and turnovers
+  (Section 13). Section 13 also defines possession changes the stall count depends on.
