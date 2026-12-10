@@ -61,6 +61,7 @@ Requires [elan](https://github.com/leanprover/elan). The Lean version is pinned 
 lake build                          # checks every definition and proof (no sorry, no axiom)
 lake build search                   # compiles the exhaustive search
 ./.lake/build/bin/search            # about 40 s; compare with scripts/search-output.txt
+./scripts/regress.sh                # legacy freeze: hashes, build, search re-run and diff
 ```
 
 If `lake build` succeeds, every theorem in the repository has been checked, including all

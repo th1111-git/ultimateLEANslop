@@ -1,7 +1,18 @@
 # PLAN: from the stall-count fragment to the full play procedure
 
 Status: **approved** with changes; the decisions are recorded in §8 (Q-numbers refer to §7).
-P0 (framework) is in progress; no module has been written yet.
+**P0 done** (awaiting review). No rule module has been written yet. P0 delivered:
+- `Play/Transition.lean`: generic `Reachable` / `Total` / `Deterministic`, invariants,
+  paths, stutter refinement (`reachable_abs`).
+- `Play/Framework.lean`: stages, `seq`, `par`, `Merge`, the composition, failure-lifting
+  and order-independence theorems, the global step, `Coverage`.
+- `Play/Types.lean`: `Team`, `Zone` with the swap lemma, `Role`.
+- `Play/LegacyEmbed.lean`: the legacy model as a one-stage pipeline, proving that the
+  framework's notions coincide with the legacy ones.
+- `scripts/regress.sh` and `scripts/legacy.sha256`: the legacy freeze.
+
+The concrete `α` needs the Play state, so it arrives with P2; P0 has only its generic
+theorem.
 Source: `refs/WFDF-Rules-of-Ultimate-2025-2028.pdf`, 17 pages. All section numbers and titles
 below were checked against a fresh `pdftotext -layout` extraction of that file, both the
 Contents page and the section headings in the body.
@@ -445,7 +456,10 @@ and a few counts.
 `Robustness.lean` stay as they are, with the same namespace. Every existing theorem (the
 list in §5.3) therefore keeps holding trivially. The new model lives under
 `UltimateLEAN/Play/`. The legacy search output (`scripts/search-output.txt`) gets a
-regression script that re-runs the legacy search and diffs it.
+regression script (`scripts/regress.sh`) that checks the frozen files' hashes and re-runs
+the legacy search and diffs it. The committed baseline prints constructor names less
+qualified than the current build does, so the diff strips name qualifiers on both sides and
+normalises nothing else.
 
 **Abstraction function** `α : Play.State → Legacy.State`:
 - `phase` is derived: `stopped` if a stoppage is open (8.1.3); `awaitingPivot` if a pivot is
