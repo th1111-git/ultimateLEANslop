@@ -57,6 +57,38 @@ Organise by rulebook section, one file per section under the library folder
   choice into a `Core` guard. Report every verdict with the weakest layer it depends on,
   and keep every union of layers provably acyclic.
 
+## Full play model (`UltimateLEAN/Play/`, see PLAN.md)
+
+- **Legacy freeze.** `Basic.lean`, `StallCount.lean`, `Precedence.lean`, `Robustness.lean`
+  and `scripts/search-output.txt` are frozen. `scripts/regress.sh` checks their hashes and
+  re-runs the legacy search. Never edit them; the new model is linked to them by
+  refinement theorems.
+- **Modules** are pipeline stages (`Play/Framework.lean`): each owns a state slice, reads
+  the pre-state, and passes bounded signals downstream. Order: Calls → {StartOfPlay,
+  Infractions, Stoppages} → Possession → Field → StallCount.
+- **Frames have three modes** (`FrameMode`): `coreOnly`; `alphabet`, where an event outside
+  a module's declared alphabet leaves its slice unchanged; and `full`, which adds
+  situational frames (an event in the alphabet but no clause applies). "Frames off" in
+  reports means `alphabet`. List every module's alphabet in REPORT.md.
+- **Coverage.** Every event must be handled by some module's Core clause in some reachable
+  state. An event without such a witness is a finding.
+- **Sibling merge never resolves conflicts.** Two non-quiet tier-2 remedies for the same
+  event give both outcomes (determinism fails visibly), and the case is logged. Any
+  order-dependence between modules that could be reordered is a finding.
+- A module failure is only a candidate gap until it has a witness path from the global
+  `start`.
+- Standing decisions (PLAN.md §8):
+  - time-out allotment is a parameter n ∈ {0,1,2}, logged as a missing case;
+  - roles, not players;
+  - zones relative to the offence, with a swap lemma;
+  - locations are labels;
+  - time limits are input events (no clock);
+  - acceptance is an explicit response;
+  - "last non-disputed thrower" ∈ {current, previous};
+  - substitution is its own event;
+  - Spirit Stoppage (1.7.4) and 1.2.1 are out of scope;
+  - appendices are absent from `refs/`.
+
 ## The two key theorems (per fragment)
 
 Quantify over **reachable** states only (reachable from the fragment's `start` through
