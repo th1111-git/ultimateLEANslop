@@ -33,7 +33,7 @@ by an explicit path (`reachable_path ... (by decide)`).
 - `scripts/Search.lean` does a BFS over all reachable states (456 of the 1056 in the type)
   and checks every event, with frames on and off; every failure falls into a named family
   (gap, observation, artefact or frame case), none unclassified.
-  Output: `scripts/search-output.txt`.
+  Output: `scripts/search-output.txt`. Run with `lake build search && ./.lake/build/bin/search`.
 - An independent reviewer (a fresh agent that saw only `refs/` and this file, not the Lean
   code) tried to refute each entry from the rule text. Its strongest counter-argument is
   quoted in each entry. It confirmed every quotation in this file word for word. GAP-011 and
@@ -64,6 +64,51 @@ Other modelling choices:
 - Continuation after a pass (16.2, 18.1.5, 18.2.6, 13.4.2-3, 9.5.5.1) is out of scope; so is
   the change of possession caused by turnover *calls* (the model applies 9.5 to them
   literally).
+
+### Precedence: does "specific overrides general" resolve anything?
+
+Introduction: "Many of these rules are general in nature and cover most situations, however
+some rules cover specific situations and override the general case." `Precedence.lean` turns
+this into three separately switchable layers of (higher, lower) clause pairs; a clause fires
+only if no applicable clause outranks it (`RulesP`).
+
+| Layer | Pairs | Basis |
+|---|---|---|
+| Textual | 9.5.4 over every other call clause | 16.3 "This rule is not superseded by any other rule." (reading step: "This rule" = 16.3, and 9.5.4 is its stall-count consequence) |
+| SpecificText | none | guard inclusion **and** a quotation showing narrower scope. The search finds exactly one strictly nested overlapping pair, and it is encoding-only. |
+| SpecificEncoding | 19.3.1 over 9.4 | 19.3.1's guard (`markerSwitch true`) is strictly inside 9.4's (`markerSwitch _`) only because substitution is a flag on a marker change (`r_19_3_1_inside_r_9_4`) |
+
+Results (`Precedence.lean`, `Robustness.lean`, search over states reachable under each
+configuration):
+- **Acyclic:** every layer and every union of layers is acyclic (`acyclic_*`, via a rank
+  function). No cross-layer cycle.
+- **No new totality failures:** the totality families are identical under all
+  configurations.
+- **Determinism still fails under every configuration** (`not_deterministicP`, via GAP-011).
+
+| Gap | none | Textual | +SpecificText | +SpecificEncoding | weakest layer a resolution depends on |
+|---|---|---|---|---|---|
+| GAP-006 substituted marker | stands | stands | stands | **resolved** (19.3.1) | SpecificEncoding; **stands under all layers in encoding B** |
+| GAP-011 offsetting fouls | stands | stands | stands | stands | — |
+| GAP-007 13.4.1 either/or | stands | partly (only the "no effect" case) | partly | partly | Textual |
+| GAP-010 check violation | stands | partly (only the "no effect" case) | partly | partly | Textual |
+| GAP-012 injury time-out | stands | partly (only the "no effect" case) | partly | partly | Textual |
+| GAP-003, 008, 009, 005 (missing) | stands | stands | stands | stands | — (precedence only removes options) |
+| GAP-002 (unstated) | stands | stands | stands | stands | — |
+| GAP-004 residual (observation) | stands | partly (only the "no effect" case) | partly | partly | Textual |
+
+"partly" = the Textual layer removes only the case where both teams agree the call had no
+effect (9.5.4 wins); every accepted / contested / retracted / incorrect instance stands
+(`gap007_TSE`, `gap010_TSE`, `gap012_TSE`, `gap004_TSE`; `textual_noEffect_T`).
+
+**Robustness (GAP-006).** The main model encodes substitution as
+`markerSwitch (bySubstitution : Bool)`. Re-encoding substitution as its own event for any role
+(19.3.1's own scope, "Substitute players ..."), with 9.4 applying to any change of marker,
+makes the two guards incomparable: a substituted thrower is 19.3.1-only, a plain marker change
+is 9.4-only (`Robustness.incomparableB`). No Specific* pair is then admissible, so the verdict
+changes from "resolved under SpecificEncoding" to "stands under every layer"
+(`gap006_verdict_changes`). The only resolution the specificity principle produced is an
+artefact of the event encoding.
 
 ---
 

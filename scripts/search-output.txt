@@ -3,6 +3,173 @@ families over ALL states, frames off: [ART-after-ten, ART-offsetting-one-event, 
 families over ALL states, frames on : [ART-after-ten, ART-offsetting-one-event, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
 families over REACHABLE, frames off : [ART-after-ten, ART-offsetting-one-event, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
 families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
+--- overlapping clause pairs (reachable, different results) and guard inclusion ---
+  r_13_4_1_defBreach / r_13_4_1_contested: r_13_4_1_defBreach ⊆ r_13_4_1_contested: true, r_13_4_1_contested ⊆ r_13_4_1_defBreach: true
+  r_9_5_3 / r_13_4_1_defBreach: r_9_5_3 ⊆ r_13_4_1_defBreach: false, r_13_4_1_defBreach ⊆ r_9_5_3: false
+  r_13_4_1_contested / r_15_11_def: r_13_4_1_contested ⊆ r_15_11_def: false, r_15_11_def ⊆ r_13_4_1_contested: false
+  r_9_5_4 / r_13_4_1_contested: r_9_5_4 ⊆ r_13_4_1_contested: false, r_13_4_1_contested ⊆ r_9_5_4: false
+  r_13_4_1_contested / r_15_9_3_def: r_13_4_1_contested ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_13_4_1_contested: false
+  r_9_4_switch / r_19_3_1: r_9_4_switch ⊆ r_19_3_1: false, r_19_3_1 ⊆ r_9_4_switch: true
+  r_9_5_5_2 / r_15_11_def: r_9_5_5_2 ⊆ r_15_11_def: false, r_15_11_def ⊆ r_9_5_5_2: false
+  r_9_5_4 / r_9_5_5_2: r_9_5_4 ⊆ r_9_5_5_2: false, r_9_5_5_2 ⊆ r_9_5_4: false
+  r_9_5_5_2 / r_15_9_3_def: r_9_5_5_2 ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_9_5_5_2: false
+  r_9_5_1 / r_9_5_5_2: r_9_5_1 ⊆ r_9_5_5_2: false, r_9_5_5_2 ⊆ r_9_5_1: false
+  r_9_5_5 / r_15_11_def: r_9_5_5 ⊆ r_15_11_def: false, r_15_11_def ⊆ r_9_5_5: false
+  r_9_5_4 / r_9_5_5: r_9_5_4 ⊆ r_9_5_5: false, r_9_5_5 ⊆ r_9_5_4: false
+  r_9_5_5 / r_15_9_3_def: r_9_5_5 ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_9_5_5: false
+  r_9_5_5 / r_13_4_1_defBreach: r_9_5_5 ⊆ r_13_4_1_defBreach: false, r_13_4_1_defBreach ⊆ r_9_5_5: false
+  r_9_5_5 / r_13_4_1_contested: r_9_5_5 ⊆ r_13_4_1_contested: false, r_13_4_1_contested ⊆ r_9_5_5: false
+  r_9_5_2 / r_9_5_5_2: r_9_5_2 ⊆ r_9_5_5_2: false, r_9_5_5_2 ⊆ r_9_5_2: false
+  r_9_5_5_2 / r_15_11_off: r_9_5_5_2 ⊆ r_15_11_off: false, r_15_11_off ⊆ r_9_5_5_2: false
+  r_9_5_5_2 / r_15_9_3_off: r_9_5_5_2 ⊆ r_15_9_3_off: false, r_15_9_3_off ⊆ r_9_5_5_2: false
+  r_9_5_4 / r_19_1_2_timeOut: r_9_5_4 ⊆ r_19_1_2_timeOut: false, r_19_1_2_timeOut ⊆ r_9_5_4: false
+  r_19_1_2_timeOut / r_15_11_def: r_19_1_2_timeOut ⊆ r_15_11_def: false, r_15_11_def ⊆ r_19_1_2_timeOut: false
+  r_19_1_2_timeOut / r_15_9_3_def: r_19_1_2_timeOut ⊆ r_15_9_3_def: false, r_15_9_3_def ⊆ r_19_1_2_timeOut: false
+  r_9_5_1 / r_9_5_2: r_9_5_1 ⊆ r_9_5_2: false, r_9_5_2 ⊆ r_9_5_1: false
+  r_9_5_5 / r_19_1_2_timeOut: r_9_5_5 ⊆ r_19_1_2_timeOut: false, r_19_1_2_timeOut ⊆ r_9_5_5: false
+--- families (determinism; T: = totality) over states reachable under each config ---
+  none:
+    GAP-004-obs [pick (defence) incorrect]
+    GAP-004-obs [pick (defence) noEffect]
+    GAP-004-obs [pick (defence) retracted]
+    GAP-004-obs [pick (offence) incorrect]
+    GAP-004-obs [pick (offence) noEffect]
+    GAP-004-obs [pick (offence) retracted]
+    GAP-006 [markerSwitch true]
+    GAP-007 [stallOut true accepted]
+    GAP-007 [stallOut true contested]
+    GAP-007 [stallOut true incorrect]
+    GAP-007 [stallOut true noEffect]
+    GAP-007 [stallOut true retracted]
+    GAP-010 [checkViolation (defence) accepted]
+    GAP-010 [checkViolation (defence) incorrect]
+    GAP-010 [checkViolation (defence) noEffect]
+    GAP-010 [checkViolation (defence) retracted]
+    GAP-010 [checkViolation (offence) accepted]
+    GAP-010 [checkViolation (offence) incorrect]
+    GAP-010 [checkViolation (offence) noEffect]
+    GAP-010 [checkViolation (offence) retracted]
+    GAP-011 [offsettingFouls accepted]
+    GAP-012 [injury (defence) true accepted]
+    GAP-012 [injury (defence) true contested]
+    GAP-012 [injury (defence) true incorrect]
+    GAP-012 [injury (defence) true noEffect]
+    GAP-012 [injury (defence) true retracted]
+    GAP-012 [injury (offence) true accepted]
+    GAP-012 [injury (offence) true contested]
+    GAP-012 [injury (offence) true noEffect]
+    T:ART-after-ten
+    T:ART-offsetting-one-event
+    T:FRAME-check
+    T:FRAME-delayWarning
+    T:FRAME-pivot
+    T:GAP-001
+    T:GAP-002
+    T:GAP-003
+    T:GAP-005
+    T:GAP-008
+    T:GAP-009
+  Textual:
+    GAP-004-obs [pick (defence) incorrect]
+    GAP-004-obs [pick (defence) retracted]
+    GAP-004-obs [pick (offence) incorrect]
+    GAP-004-obs [pick (offence) retracted]
+    GAP-006 [markerSwitch true]
+    GAP-007 [stallOut true accepted]
+    GAP-007 [stallOut true contested]
+    GAP-007 [stallOut true incorrect]
+    GAP-007 [stallOut true retracted]
+    GAP-010 [checkViolation (defence) accepted]
+    GAP-010 [checkViolation (defence) incorrect]
+    GAP-010 [checkViolation (defence) retracted]
+    GAP-010 [checkViolation (offence) accepted]
+    GAP-010 [checkViolation (offence) incorrect]
+    GAP-010 [checkViolation (offence) retracted]
+    GAP-011 [offsettingFouls accepted]
+    GAP-012 [injury (defence) true accepted]
+    GAP-012 [injury (defence) true contested]
+    GAP-012 [injury (defence) true incorrect]
+    GAP-012 [injury (defence) true retracted]
+    GAP-012 [injury (offence) true accepted]
+    GAP-012 [injury (offence) true contested]
+    T:ART-after-ten
+    T:ART-offsetting-one-event
+    T:FRAME-check
+    T:FRAME-delayWarning
+    T:FRAME-pivot
+    T:GAP-001
+    T:GAP-002
+    T:GAP-003
+    T:GAP-005
+    T:GAP-008
+    T:GAP-009
+  +SpecificText:
+    GAP-004-obs [pick (defence) incorrect]
+    GAP-004-obs [pick (defence) retracted]
+    GAP-004-obs [pick (offence) incorrect]
+    GAP-004-obs [pick (offence) retracted]
+    GAP-006 [markerSwitch true]
+    GAP-007 [stallOut true accepted]
+    GAP-007 [stallOut true contested]
+    GAP-007 [stallOut true incorrect]
+    GAP-007 [stallOut true retracted]
+    GAP-010 [checkViolation (defence) accepted]
+    GAP-010 [checkViolation (defence) incorrect]
+    GAP-010 [checkViolation (defence) retracted]
+    GAP-010 [checkViolation (offence) accepted]
+    GAP-010 [checkViolation (offence) incorrect]
+    GAP-010 [checkViolation (offence) retracted]
+    GAP-011 [offsettingFouls accepted]
+    GAP-012 [injury (defence) true accepted]
+    GAP-012 [injury (defence) true contested]
+    GAP-012 [injury (defence) true incorrect]
+    GAP-012 [injury (defence) true retracted]
+    GAP-012 [injury (offence) true accepted]
+    GAP-012 [injury (offence) true contested]
+    T:ART-after-ten
+    T:ART-offsetting-one-event
+    T:FRAME-check
+    T:FRAME-delayWarning
+    T:FRAME-pivot
+    T:GAP-001
+    T:GAP-002
+    T:GAP-003
+    T:GAP-005
+    T:GAP-008
+    T:GAP-009
+  +SpecificEncoding:
+    GAP-004-obs [pick (defence) incorrect]
+    GAP-004-obs [pick (defence) retracted]
+    GAP-004-obs [pick (offence) incorrect]
+    GAP-004-obs [pick (offence) retracted]
+    GAP-007 [stallOut true accepted]
+    GAP-007 [stallOut true contested]
+    GAP-007 [stallOut true incorrect]
+    GAP-007 [stallOut true retracted]
+    GAP-010 [checkViolation (defence) accepted]
+    GAP-010 [checkViolation (defence) incorrect]
+    GAP-010 [checkViolation (defence) retracted]
+    GAP-010 [checkViolation (offence) accepted]
+    GAP-010 [checkViolation (offence) incorrect]
+    GAP-010 [checkViolation (offence) retracted]
+    GAP-011 [offsettingFouls accepted]
+    GAP-012 [injury (defence) true accepted]
+    GAP-012 [injury (defence) true contested]
+    GAP-012 [injury (defence) true incorrect]
+    GAP-012 [injury (defence) true retracted]
+    GAP-012 [injury (offence) true accepted]
+    GAP-012 [injury (offence) true contested]
+    T:ART-after-ten
+    T:ART-offsetting-one-event
+    T:FRAME-check
+    T:FRAME-delayWarning
+    T:FRAME-pivot
+    T:GAP-001
+    T:GAP-002
+    T:GAP-003
+    T:GAP-005
+    T:GAP-008
+    T:GAP-009
 --- minimal reachable counterexample per family (frames off) ---
 ART-after-ten [T] path=[call (stallOut false) (contested),
  check,

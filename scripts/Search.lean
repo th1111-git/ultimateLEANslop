@@ -67,17 +67,19 @@ def detFamily : Event → String
   | _ => "UNCLASSIFIED"
 
 /-- Breadth-first search from `start`; returns reachable states with a shortest path. -/
-def bfs (frames : Bool) : Array (State × List Event) := Id.run do
+def bfsWith (cands : State → Event → List State) : Array (State × List Event) := Id.run do
   let mut seen : Array (State × List Event) := #[(start, [])]
   let mut i := 0
   while i < seen.size do
     let (s, path) := seen.getD i (start, [])
     for e in allEvents do
-      for s' in candidates frames s e do
+      for s' in cands s e do
         unless seen.any (·.1 == s') do
           seen := seen.push (s', path ++ [e])
     i := i + 1
   return seen
+
+def bfs (frames : Bool) : Array (State × List Event) := bfsWith (candidates frames)
 
 structure Hit where
   fam : String
@@ -100,6 +102,42 @@ def failures (frames : Bool) (sts : Array (State × List Event)) : List Hit := I
         unless out.any (fun h => h.fam == f) do out := out ++ [⟨f, "D", s, path, e⟩]
   return out
 
+/-- Families of determinism failures under a precedence configuration (frames off). -/
+def detFamsP (L : Layers) : List String := Id.run do
+  let reach := bfsWith (resolvedCands L false)
+  let mut out : List String := []
+  for (s, _) in reach do
+    for e in allEvents do
+      let cs := dedup (resolvedCands L false s e)
+      if cs.length ≥ 2 then
+        let tag := match e with
+          | .call c r => s!"{repr c} {repr r}"
+          | e => s!"{repr e}"
+        let f := detFamily e ++ " [" ++ tag ++ "]"
+        unless out.contains f do out := out ++ [f]
+      if cs.isEmpty then
+        let f := "T:" ++ totFamily s e
+        unless out.contains f do out := out ++ [f]
+  return out.mergeSort (· ≤ ·)
+
+/-- Clause pairs that apply together with different results in a reachable state.
+Only (state, event) pairs with two or more distinct successors are inspected. -/
+def overlaps (reach : Array (State × List Event)) : List (Clause × Clause) := Id.run do
+  let mut acc : List (Clause × Clause) := []
+  for (s, _) in reach do
+    for e in allEvents do
+      if (dedup (coreCandidates s e)).length ≥ 2 then
+        let live := allClauses.filterMap fun c =>
+          if appl c s e then (UltimateLEAN.out c s e).map (c, ·) else none
+        for (c1, a) in live do
+          for (c2, b) in live do
+            if allClauses.idxOf c1 < allClauses.idxOf c2 && a != b && !(acc.contains (c1, c2)) then
+              acc := acc ++ [(c1, c2)]
+  return acc
+
+def includes (hi lo : Clause) : Bool :=
+  allStates.all fun s => allEvents.all fun e => !appl hi s e || appl lo s e
+
 def fams (l : List Hit) : List String := (l.map (·.fam)).mergeSort (· ≤ ·)
 
 def main : IO Unit := do
@@ -111,6 +149,13 @@ def main : IO Unit := do
   IO.println s!"families over ALL states, frames on : {fams (failures true everything)}"
   IO.println s!"families over REACHABLE, frames off : {fams (failures false reach)}"
   IO.println s!"families over REACHABLE, frames on  : {fams (failures true reach)}"
+  IO.println "--- overlapping clause pairs (reachable, different results) and guard inclusion ---"
+  for (a, b) in overlaps reach do
+    IO.println s!"  {repr a} / {repr b}: {repr a} ⊆ {repr b}: {includes a b}, {repr b} ⊆ {repr a}: {includes b a}"
+  IO.println "--- families (determinism; T: = totality) over states reachable under each config ---"
+  for (n, L) in [("none", cNone), ("Textual", cT), ("+SpecificText", cTS), ("+SpecificEncoding", cTSE)] do
+    IO.println s!"  {n}:"
+    for f in detFamsP L do IO.println s!"    {f}"
   IO.println "--- minimal reachable counterexample per family (frames off) ---"
   for h in (failures false reach).mergeSort (fun a b => a.fam ≤ b.fam) do
     IO.println s!"{h.fam} [{h.kind}] path={repr h.path}\n    state={repr h.s}\n    event={repr h.e}\n    successors={repr (dedup (candidates false h.s h.e))}"

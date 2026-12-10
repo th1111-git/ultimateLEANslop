@@ -13,3 +13,7 @@ root = "Main"
 name = "plausible"
 git = "https://github.com/leanprover-community/plausible"
 rev = "v4.36.0"
+
+[[lean_exe]]
+name = "search"
+root = "scripts.Search"

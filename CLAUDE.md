@@ -50,6 +50,12 @@ Organise by rulebook section, one file per section under the library folder
   `rules_iff : Rules frames s e s' ↔ s' ∈ candidates frames s e`.
 - `fact_` constructors (setting the fact an event describes, e.g. "marker returns within
   3 m") may live in `Core`; they are not no-ops.
+- Precedence ("specific overrides general", Introduction) is a separate switchable layer
+  (`Precedence.lean`): `Textual` (the text ranks two clauses; quote it), `SpecificText`
+  (proved guard inclusion + a quotation showing the narrower scope), `SpecificEncoding`
+  (guard inclusion that only holds because of the event encoding). Never put a precedence
+  choice into a `Core` guard. Report every verdict with the weakest layer it depends on,
+  and keep every union of layers provably acyclic.
 
 ## The two key theorems (per fragment)
 
