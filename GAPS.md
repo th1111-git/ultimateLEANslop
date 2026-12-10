@@ -4,12 +4,13 @@ Gaps, contradictions and ambiguities in the WFDF Rules of Ultimate 2025-2028
 (`refs/WFDF-Rules-of-Ultimate-2025-2028.pdf`), found by formalisation.
 Quotations are verbatim from that PDF.
 
-## Section 9 (stall count): 10 gaps, 2 observations
+## Section 9 (stall count): 11 gaps, 2 observations
 
 | Type | Gaps | Strength |
 |---|---|---|
-| Real conflicts: rules apply and disagree | GAP-006 (three-way), GAP-011, GAP-007, GAP-010, GAP-012 | strong, strong, moderate, moderate, moderate |
-| Missing cases: the text gives no answer | GAP-003, GAP-008, GAP-009, GAP-005 | strong, strong, strong, weak |
+| Real conflicts: rules apply and disagree | GAP-006 (three-way), GAP-011, GAP-010 | strong, strong, moderate |
+| Ambiguous wording: the text admits two readings | GAP-007, GAP-012 | moderate, moderate |
+| Missing cases: the text gives no answer | GAP-003, GAP-008, GAP-009, GAP-005, GAP-013 | strong, strong, strong, weak, weak |
 | Unstated assumption | GAP-002 | weak |
 | Observations (not counted) | GAP-001, GAP-004 | — |
 
@@ -17,9 +18,10 @@ Strength reflects the independent review (below): **strong** = no textual counte
 succeeds; **moderate** = a plausible reading resolves it, but the text does not state that
 reading; **weak** = narrow residue, or a sensible default the text nearly states.
 
-Each gap has one minimal counterexample, a compiled Lean theorem `gapNNN_*` in
-`UltimateLEAN/StallCount.lean`, on a state **proved reachable** from the start of play
-by an explicit path (`reachable_path ... (by decide)`).
+Each gap except GAP-013 has one minimal counterexample, a compiled Lean theorem
+`gapNNN_*` in `UltimateLEAN/StallCount.lean`, on a state **proved reachable** from the start
+of play by an explicit path (`reachable_path ... (by decide)`). GAP-013 was found by reading
+and is outside what the model can represent.
 
 ### Method
 
@@ -36,9 +38,9 @@ by an explicit path (`reachable_path ... (by decide)`).
   Output: `scripts/search-output.txt`. Run with `lake build search && ./.lake/build/bin/search`.
 - An independent reviewer (a fresh agent that saw only `refs/` and this file, not the Lean
   code) tried to refute each entry from the rule text. Its strongest counter-argument is
-  quoted in each entry. It confirmed every quotation in this file word for word. GAP-011 and
-  GAP-012 were added after that review, on its suggestion; their counter-arguments are mine
-  and they have not been independently reviewed.
+  quoted in each entry. It confirmed every quotation in this file word for word. A second
+  review of the same kind covered GAP-011 and GAP-012 (added after the first) and suggested
+  GAP-013.
 
 ### What the filters showed
 
@@ -94,6 +96,7 @@ configuration):
 | GAP-010 check violation | stands | partly (only the "no effect" case) | partly | partly | Textual |
 | GAP-012 injury time-out | stands | partly (only the "no effect" case) | partly | partly | Textual |
 | GAP-003, 008, 009, 005 (missing) | stands | stands | stands | stands | — (precedence only removes options) |
+| GAP-013 (missing, reading only) | not modelled | | | | — |
 | GAP-002 (unstated) | stands | stands | stands | stands | — |
 | GAP-004 residual (observation) | stands | partly (only the "no effect" case) | partly | partly | Textual |
 
@@ -146,52 +149,42 @@ artefact of the event encoding.
 
 ### GAP-011: Offsetting fouls are accepted breaches by both teams
 
-- Rules involved: 17.9.1, 17.9.2, 9.5.1, 9.5.2, 15.12
+- Rules involved: 17.9.1, 17.9.2, 9.5.1, 9.5.2, 15.12, 16.2.4.1
 - Type: contradiction
-- Strength: strong
-- Situation: At "Stalling five", the thrower and the marker each call a foul on the other
-  (or both vie for the same spot, 17.9.2), and both fouls are accepted.
+- Strength: strong (independent review: stands)
+- Situation: The thrower releases a pass at "Stalling five". While the disc is in the air, a
+  receiver and their defender each call a foul on the other (or collide while both make a
+  play on the disc, 17.9.2). Both fouls are accepted, and the disc goes back to the thrower.
+  What count does the thrower restart at?
 - What the text says: 17.9.1: "If accepted fouls are called by offensive and defensive
   players on the same play, these are offsetting fouls, and the disc must be returned to the
   last non-disputed thrower." 17.9.2: "If there is non-minor contact that is caused by two or
   more opposing players moving towards a single point simultaneously, this must be treated
   as offsetting fouls." 9.5.1: "After an accepted breach by the defence the stall count
   restarts at “Stalling one (1)”." 9.5.2: "After an accepted breach by the offence the stall
-  count restarts at maximum nine (9)." Both apply; 17.9.1 settles possession only. 15.12
-  ("resolved in reverse sequence") does not help when the fouls are simultaneous.
-- Strongest counter-argument (mine; not independently reviewed): "offsetting" means the
-  fouls cancel, so neither is an accepted breach and the stoppage falls under 9.5.5 ("all
-  other calls", max six). Why it does not settle it: nothing in 17.9 says the fouls cancel
-  for 9.5; it only says the disc goes back. Cancelling would also give a third answer (six).
-- Lean evidence (reachable, frames on and off): `gap011_offsetting`: path `counted 5`, event
-  `call offsettingFouls accepted` has two successors, "one" (9.5.1) and "six" (9.5.2).
+  count restarts at maximum nine (9)." Both apply; 17.9.1 settles possession only.
+- Reviewer's strongest counter-arguments: (1) against the earlier thrower/marker scenario
+  (now replaced): contact between thrower and marker before the release is a Defensive
+  Throwing Foul, 17.6.1.2 ("there is non-minor contact resulting from the thrower and the
+  defender both vying for the same unoccupied position, prior to the thrower releasing the
+  pass"), so 17.9.2 does not reach it. (2) For fouls in sequence on the same play, 15.12
+  orders them: "If multiple breaches occur on the same play or before play stops, the
+  outcomes should be resolved in reverse sequence (latest breach first, earliest breach
+  last)." Why they do not settle it: (1) only removed the example; the receiver/defender case
+  above is clean. (2) applying 9.5.2 then 9.5.1 gives "one", the other order leaves 9.6.1's x
+  undefined, and 15.12 is silent when the contact is simultaneous (17.9.2). "Offsetting" might
+  be read as cancelling (both fouls void, so 9.5.5 "all other calls", max six), but 17.9 does
+  not say so, and that would be a third answer.
+- Lean evidence (reachable, frames on and off): `gap011_offsetting`: path `counted 5` (the
+  thrower's count when the pass was released; 9.6.1's x is the last number before the call),
+  event `call offsettingFouls accepted` has two successors, "one" (9.5.1) and "six" (9.5.2).
+  The pass in flight is not itself modelled. Stands under every precedence configuration
+  (`gap011_TSE`, `not_deterministicP`).
+- Related (reading): 16.2.4.1 ("If the team that called the foul or violation gains or
+  retains possession as a result of the pass, the play stands.") presupposes one calling team;
+  with offsetting fouls both teams called.
 - Possible resolutions: (a) offsetting fouls restart at "Stalling one" (defence breach
   dominates); (b) max nine; (c) treat as an "other call" (max six); state it in 17.9 or 9.5.
-
-### GAP-007: Stall-out with an unanswerable fast count: "either" 9.5.1 "or" 9.5.3
-
-- Rules involved: 13.4.1, 9.5.1, 9.5.3, 15.10
-- Type: ambiguous wording
-- Strength: moderate
-- Situation: The marker counts "...eight-nine-ten" too fast for the thrower to call fast
-  count; the stall-out stops play while the thrower still holds the disc.
-- What the text says: 13.4.1: "If the thrower still has possession of the disc, but they
-  believe a fast count occurred in such a manner that they did not have a reasonable
-  opportunity to call fast count before a stall-out, the play is treated as either an
-  accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)." No criterion says
-  which, or who chooses; the outcomes are "Stalling one" vs "Stalling eight".
-- Reviewer's strongest counter-argument: the two options are named by call outcomes
-  ("accepted ..." / "contested ..."), and 15.10 defines contesting ("If the player against
-  whom the foul, infraction or violation has been called disagrees that it occurred, or does
-  not think it is a correct call, they may call “Contest”."), so the natural reading is 9.5.1
-  if the defence accepts the fast-count claim, 9.5.3 if it contests. Why it only partly
-  succeeds: that criterion is strongly implied by how calls work everywhere else, but
-  13.4.1 never states it, and "treated as either" could also mean a choice.
-- Lean evidence (reachable, frames on and off): `gap007_either`: path `counted 10` (the
-  tenth number is "ten": stall-out, play stops, 13.2.2), event `call (stallOut true)
-  contested` has two successors, "one" and "eight".
-- Possible resolutions: (a) 9.5.1 if the defence agrees there was a fast count, 9.5.3 if
-  not; (b) the thrower chooses; (c) one fixed outcome.
 
 ### GAP-010: A check violation that is also an accepted breach (or agreed no effect, etc.)
 
@@ -219,29 +212,67 @@ artefact of the event encoding.
 - Possible resolutions: (a) 9.5.5.2 applies to every check violation; (b) only to those not
   covered by 9.5.1-9.5.4; (c) move 9.5.5.2 out of 9.5.5 to make its scope explicit.
 
-### GAP-012: Injury charged as a time-out: max six (9.5.5) or max nine (20.3.6)?
+---
 
-- Rules involved: 19.1.2, 20.3, 20.3.6, 9.5.5, Definitions ("Call")
-- Type: contradiction
+## Ambiguous wording
+
+### GAP-007: Stall-out with an unanswerable fast count: "either" 9.5.1 "or" 9.5.3
+
+- Rules involved: 13.4.1, 9.5.1, 9.5.3, 15.10
+- Type: ambiguous wording
 - Strength: moderate
+- Situation: The marker counts "...eight-nine-ten" too fast for the thrower to call fast
+  count; the stall-out stops play while the thrower still holds the disc.
+- What the text says: 13.4.1: "If the thrower still has possession of the disc, but they
+  believe a fast count occurred in such a manner that they did not have a reasonable
+  opportunity to call fast count before a stall-out, the play is treated as either an
+  accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)." No criterion says
+  which, or who chooses; the outcomes are "Stalling one" vs "Stalling eight".
+- Reviewer's strongest counter-argument: the two options are named by call outcomes
+  ("accepted ..." / "contested ..."), and 15.10 defines contesting ("If the player against
+  whom the foul, infraction or violation has been called disagrees that it occurred, or does
+  not think it is a correct call, they may call “Contest”."), so the natural reading is 9.5.1
+  if the defence accepts the fast-count claim, 9.5.3 if it contests. Why it only partly
+  succeeds: that criterion is strongly implied by how calls work everywhere else, but
+  13.4.1 never states it, and "treated as either" could also mean a choice.
+- Lean evidence (reachable, frames on and off): `gap007_either`: path `counted 10` (the
+  tenth number is "ten": stall-out, play stops, 13.2.2), event `call (stallOut true)
+  contested` has two successors, "one" and "eight".
+- Possible resolutions: (a) 9.5.1 if the defence agrees there was a fast count, 9.5.3 if
+  not; (b) the thrower chooses; (c) one fixed outcome.
+
+### GAP-012: What does "charge their own team with a time-out" bring with it?
+
+- Rules involved: 19.1.2, 19.2.1.2, 20.1, 20.3, 20.3.6, 9.5.5, Definitions ("Call",
+  "Stoppage of play")
+- Type: ambiguous wording
+- Strength: moderate (independent review: weakened as a contradiction)
 - Situation: At "Stalling seven", an offensive player is injured (not by an opponent) and
-  chooses to charge their team with a time-out instead of being substituted.
+  chooses to charge their team with a time-out instead of being substituted. Does the restart
+  follow the injury stoppage (9.5.5, max six) or the time-out rule (20.3.6, max nine)?
 - What the text says: 19.1.2: "If the injury was not caused by an opponent, the player must
   choose either to be substituted, or to charge their own team with a time-out." The injury
   is a "Call" (Definitions: "...turnover or injury has occurred"), so 9.5.5 gives "maximum
-  six (6)". As a time-out, 20.3.6 gives "The stall count restarts at maximum nine (9)."
-  "Six" vs "eight".
-- Strongest counter-argument (mine; not independently reviewed): 20.3's list is introduced
-  by "After such a time-out:", and "such" refers to 20.3's own time-out ("After the pull only
-  a thrower with possession of the disc may call a time-out."), not one charged under 19.1.2,
-  which may be any injured player. Then only 9.5.5 applies. Why it does not settle it: a
-  charged time-out is still a time-out with its 75 seconds, and the text never says which of
-  its consequences carry over.
+  six (6)". If the charged time-out is a 20.3 time-out, 20.3.6 gives "The stall count restarts
+  at maximum nine (9)." 19.1.2 never says what charging a time-out involves (the 75 seconds,
+  20.3's positioning, 20.3.6's count). 19.2.1.2 uses the same wording for bleeding wounds:
+  "they must choose either to be substituted, or to charge their own team with a time-out."
+- Reviewer's strongest counter-argument: a charged time-out is probably not a 20.3 time-out.
+  20.3's consequences apply "After such a time-out", i.e. one that "only a thrower with
+  possession of the disc may call", and "The time-out starts when the “T” is formed" (20.1:
+  "The player calling a time-out must form a "T""); an injury stoppage has no "T". 19.1.2 says
+  "charge", not "call". The Definitions list them separately: "Stoppage of play: Any halting of
+  play due to a foul, violation, discussion, contested call, injury or time-out". On that
+  reading only 9.5.5 applies. Why it only partly succeeds: no sentence says a charged time-out
+  lacks 20.3's consequences; the conflict needs the unstated premise that it is a 20.3
+  time-out, and the opposite reading is equally unstated. (The earlier version of this entry
+  said "with its 75 seconds"; those come from 20.2 / 20.3, not from 19.1.2.)
 - Lean evidence (reachable, frames on and off): `gap012_injury_timeout`: path `counted 7`,
-  event `call (injury offence true) accepted` has two successors, "six" (9.5.5) and
-  "eight" (20.3.6 via 19.1.2).
-- Possible resolutions: (a) an injury time-out follows 20.3 in full; (b) only 9.5.5; (c) say
-  which in 19.1.2.
+  event `call (injury offence true) accepted` has two successors, "six" (9.5.5) and "eight"
+  (20.3.6 via 19.1.2). This encodes the 20.3 reading as one option; the model takes no side.
+- Possible resolutions: (a) state in 19.1.2 that a charged time-out only reduces the team's
+  allowance (then 9.5.5); (b) state that it is a full 20.3 time-out (then 20.3.6); (c) the
+  same clarification for 19.2.1.2.
 
 ---
 
@@ -339,6 +370,29 @@ artefact of the event encoding.
 - Possible resolutions: (a) the count simply continues; (b) apply 9.5.1/9.5.2 values
   without stopping play; (c) restrict 15.11's "as if an accepted breach" to calls that
   stopped play.
+
+### GAP-013: Injured player who must "choose" a time-out the team no longer has
+
+- Rules involved: 19.1.2, 19.2.1.2, 20.4
+- Type: missing case
+- Strength: weak
+- Found by: reading (independent review); no Lean witness. The model has no record of how
+  many time-outs a team has left, so it cannot represent this situation without new state.
+- Situation: A player is injured, not by an opponent, and wants to stay on; their team has
+  no time-outs left.
+- What the text says: 19.1.2: "If the injury was not caused by an opponent, the player must
+  choose either to be substituted, or to charge their own team with a time-out." With no
+  time-outs left only substitution remains, but the text does not say so, nor what happens if
+  the player charges a time-out anyway. 20.4's penalty does not reach this: "If the thrower
+  attempts to call a time-out while play is live and when their team has no remaining
+  time-outs, play is stopped." (an injury stoppage is not live play, and the player need not
+  be the thrower). 19.2.1.2 (bleeding wound) has the same structure.
+- Strongest counter-argument (mine): "must choose either A or B" with B unavailable plainly
+  leaves A, so the player must be substituted. Why it only partly succeeds: that settles the
+  intended outcome, but not the consequence if the player stays on and charges a time-out
+  the team does not have, which is the case 20.4 handles for throwers.
+- Possible resolutions: (a) state that substitution is mandatory when no time-outs remain;
+  (b) extend 20.4's penalty to this case.
 
 ---
 

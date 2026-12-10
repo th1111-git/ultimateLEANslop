@@ -570,7 +570,7 @@ theorem reach_s7 : Reachable false (sLive (.uttered 7)) := reachable_path (count
 def sTen : State := { start with phase := .stopped, count := .uttered 10 }
 theorem reach_ten : Reachable false sTen := reachable_path (counted 10) (by decide)
 
-/-! ### Real conflicts: two (or three) rules apply and disagree -/
+/-! ### Real conflicts and ambiguous wording: two (or three) rules or readings disagree -/
 
 /-- At "five" the marker is injured (not by an opponent) and play stops; the injury is a
 "Call" (Definitions), so 9.5.5 sets the restart to "six". -/
@@ -615,8 +615,9 @@ theorem gap010_check_violation (frames : Bool) :
   ⟨(Core.r_9_5_2 _ _ 7 rfl rfl).toRules frames, (Core.r_9_5_5_2 _ _ rfl).toRules frames,
     by decide⟩
 
--- GAP-011: at "five", the thrower and the marker both call fouls and both are accepted
--- (offsetting fouls, 17.9.1): 9.5.1 gives "one", 9.5.2 gives "six".
+-- GAP-011: the thrower released at "five"; a receiver and their defender call fouls on each
+-- other, both accepted (offsetting fouls, 17.9.1), disc back to the thrower: 9.5.1 gives
+-- "one", 9.5.2 gives "six". (The pass in flight is not modelled; `s5` is the thrower's count.)
 theorem gap011_offsetting (frames : Bool) :
     Rules frames (sLive (.uttered 5)) (.call .offsettingFouls .accepted)
       (stopAt (sLive (.uttered 5)) 1) ∧
@@ -626,8 +627,9 @@ theorem gap011_offsetting (frames : Bool) :
   ⟨(Core.r_9_5_1 _ _ rfl).toRules frames, (Core.r_9_5_2 _ _ 6 rfl rfl).toRules frames,
     by decide⟩
 
--- GAP-012: at "seven", an offensive player is injured (not by an opponent) and charges a
--- time-out (19.1.2): 9.5.5 (injury is a call) gives "six", 20.3.6 gives "eight".
+-- GAP-012 (ambiguous wording): at "seven", an offensive player is injured (not by an
+-- opponent) and charges a time-out (19.1.2). If that is a 20.3 time-out, 20.3.6 gives "eight";
+-- as an injury call, 9.5.5 gives "six". The model encodes both readings, taking no side.
 theorem gap012_injury_timeout (frames : Bool) :
     Rules frames (sLive (.uttered 7)) (.call (.injury .offence true) .accepted)
       (stopAt (sLive (.uttered 7)) 6) ∧
