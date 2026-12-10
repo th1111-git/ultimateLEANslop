@@ -4,13 +4,14 @@ Gaps, contradictions and ambiguities in the WFDF Rules of Ultimate 2025-2028
 (`refs/WFDF-Rules-of-Ultimate-2025-2028.pdf`), found by formalisation.
 Quotations are verbatim from that PDF.
 
-## Section 9 (stall count): 10 gaps
+## Section 9 (stall count): 9 gaps, 1 observation
 
 | Type | Gaps |
 |---|---|
 | Real conflicts: two rules apply and disagree | GAP-004, GAP-006, GAP-007, GAP-010 |
-| Missing cases: the text gives no answer | GAP-003, GAP-008, GAP-009, GAP-005, GAP-001 (weakest) |
+| Missing cases: the text gives no answer | GAP-003, GAP-008, GAP-009, GAP-005 |
 | Unstated assumption: everyone "knows" it, the text never says it | GAP-002 |
+| Observation (modelling note, not a rule gap) | GAP-001 |
 
 Each gap has one minimal counterexample, a compiled Lean theorem `gapNNN_*` in
 `UltimateLEAN/StallCount.lean`, on a state **proved reachable** from the start of play
@@ -33,10 +34,10 @@ by an explicit path (`reachable_path ... (by decide)`).
 
 | | all states | reachable states |
 |---|---|---|
-| frames off | 10 gaps + after-ten + 3 frame cases | 10 gaps + after-ten + 3 frame cases |
-| frames on  | 10 gaps + after-ten | 10 gaps + after-ten |
+| frames off | all 10 families + after-ten + 3 frame cases | all 10 families + after-ten + 3 frame cases |
+| frames on  | all 10 families + after-ten | all 10 families + after-ten |
 
-- **Reachability removed no gap.** All 10 occur in reachable states.
+- **Reachability removed no gap.** All 10 families (9 gaps + GAP-001) occur in reachable states.
 - **"Counting after ten" (formerly part of GAP-001) is a modelling artefact, and is no
   longer counted as a gap.** Reachability alone did not remove it. What removed most of it
   was transcribing 13.2.2's "results in a stoppage of play" (`r_13_2_2`), which the first
@@ -46,7 +47,7 @@ by an explicit path (`reachable_path ... (by decide)`).
   treats calls and checks as independent inputs. The count it restarts with is really the
   unanswered GAP-002 question. Removing the path completely needs a "call pending" field.
 - **The frame defaults cover up exactly three reachable situations**, none of them one of
-  the 10 gaps (`frame_covers_*`): establishing a pivot when none is required, a delay
+  the 10 families (`frame_covers_*`): establishing a pivot when none is required, a delay
   warning outside 8.5, a check when play is not stopped. Without frames these have no
   successor; with frames they are no-ops. Whether these deserve rule text is a separate
   question; they are not stall-count gaps.
@@ -206,27 +207,6 @@ Other modelling choices that could hide or create gaps:
   without stopping play; (c) restrict 15.11's "as if an accepted breach" to calls that
   stopped play.
 
-### GAP-001: No resulting state when the marker counts illegally
-
-- Rules involved: 9.1, 9.3, 18.1.1.1.1
-- Type: missing case (weakest: arguably the rules intend the fast-count call to be the
-  whole answer, and only a state model needs more)
-- Situation: The marker is 5 m from the thrower (or a teammate is double-teaming, or the
-  count is paused after a travel) and says the next number anyway.
-- What the text says: 9.1: "The marker administers a stall count on the thrower by
-  announcing “Stalling” and then counting from one (1) to ten (10)." 9.3: "The marker may
-  only start and continue a stall count when: 9.3.1. Play is live, or once a pivot point is
-  established after a turnover; 9.3.2. They are within three (3) metres of the thrower’s
-  pivot point, or the pivot location if the thrower is not at that location; and 9.3.3. All
-  defenders are legally positioned (Section 18.1)." 9.3 is a prohibition: it never says
-  what the count *is* after an illegal utterance (does the number count? 9.6.1 and 18.1.3
-  refer to numbers "fully uttered", legal or not). The remedy is a separate call,
-  18.1.1.1.1 "starts or continues the stall count illegally".
-- Lean evidence (reachable, frames on and off): `gap001_illegal_count` on the reachable state of path `[pivotEstablished, markerLeaves]` (marker out of range); event `utter` has no successor.
-- Possible resolutions: (a) illegally uttered numbers still count (so 9.6.1/18.1.3 use
-  them); (b) they are void and the count stays where it was; (c) declare this out of scope
-  for a state model, since the only consequence is the availability of a fast-count call.
-
 ---
 
 ## Unstated assumption
@@ -251,6 +231,33 @@ Other modelling choices that could hide or create gaps:
 - Possible resolutions: (a) a new thrower always starts at "Stalling one"; (b) state that
   the count belongs to the thrower and ends when the thrower releases the disc; (c) exclude
   possession-changing calls from 9.5.
+
+---
+
+## Observations
+
+### GAP-001: No resulting state when the marker counts illegally
+
+- Rules involved: 9.1, 9.3, 18.1.1.1.1
+- Type: observation (moved out of the gaps: the rules consistently treat the uttered
+  number as the count, e.g. 13.2.2 "first starts to say the word “ten”", 9.6.1 / 18.1.3
+  "fully uttered", and make illegality a matter for a fast-count call; only a state model
+  needs the reading spelled out)
+- Situation: The marker is 5 m from the thrower (or a teammate is double-teaming, or the
+  count is paused after a travel) and says the next number anyway.
+- What the text says: 9.1: "The marker administers a stall count on the thrower by
+  announcing “Stalling” and then counting from one (1) to ten (10)." 9.3: "The marker may
+  only start and continue a stall count when: 9.3.1. Play is live, or once a pivot point is
+  established after a turnover; 9.3.2. They are within three (3) metres of the thrower’s
+  pivot point, or the pivot location if the thrower is not at that location; and 9.3.3. All
+  defenders are legally positioned (Section 18.1)." 9.3 is a prohibition: it never says
+  what the count *is* after an illegal utterance (does the number count? 9.6.1 and 18.1.3
+  refer to numbers "fully uttered", legal or not). The remedy is a separate call,
+  18.1.1.1.1 "starts or continues the stall count illegally".
+- Lean evidence (reachable, frames on and off): `gap001_illegal_count` on the reachable state of path `[pivotEstablished, markerLeaves]` (marker out of range); event `utter` has no successor.
+- Possible resolutions: (a) illegally uttered numbers still count (so 9.6.1/18.1.3 use
+  them); (b) they are void and the count stays where it was; (c) declare this out of scope
+  for a state model, since the only consequence is the availability of a fast-count call.
 
 ---
 
