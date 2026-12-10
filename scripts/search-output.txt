@@ -1,0 +1,189 @@
+reachable states: 456 of 1056 (frames on: 456)
+families over ALL states, frames off: [ART-after-ten, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
+families over ALL states, frames on : [ART-after-ten, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
+families over REACHABLE, frames off : [ART-after-ten, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
+families over REACHABLE, frames on  : [ART-after-ten, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
+--- minimal reachable counterexample per family (frames off) ---
+ART-after-ten [T] path=[call (stallOut false) (contested),
+ check,
+ utter,
+ utter,
+ utter,
+ check]
+    state={ phase := live,
+  count := uttered 10,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=utter
+    successors=[]
+FRAME-check [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=check
+    successors=[]
+FRAME-delayWarning [T] path=[pivotEstablished]
+    state={ phase := live,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=delayWarning
+    successors=[]
+FRAME-pivot [T] path=[pivotEstablished]
+    state={ phase := live,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=pivotEstablished
+    successors=[]
+GAP-001 [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=utter
+    successors=[]
+GAP-002 [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=pass (PassResult.complete)
+    successors=[]
+GAP-003 [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call
+  (marking (MarkingKind.fastCount))
+  (contested)
+    successors=[]
+GAP-004 [D] path=[pivotEstablished, utter]
+    state={ phase := live,
+  count := uttered 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call (pick (offence)) (retracted)
+    successors=[{ phase := stopped,
+   count := restartAt 2,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false },
+ { phase := stopped,
+   count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false }]
+GAP-005 [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call
+  (marking (MarkingKind.fastCount))
+  (retracted)
+    successors=[]
+GAP-006 [D] path=[call (stallOut false) (contested)]
+    state={ phase := stopped,
+  count := restartAt 8,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=markerSwitch true
+    successors=[{ phase := stopped,
+   count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false },
+ { phase := stopped,
+   count := restartAt 8,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false }]
+GAP-007 [D] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call (stallOut true) (accepted)
+    successors=[{ phase := stopped,
+   count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false },
+ { phase := stopped,
+   count := restartAt 8,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false }]
+GAP-008 [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call
+  (marking (MarkingKind.fastCount))
+  (accepted)
+    successors=[]
+GAP-009 [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=timeOut false false
+    successors=[]
+GAP-010 [D] path=[call (stallOut false) (contested)]
+    state={ phase := stopped,
+  count := restartAt 8,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call
+  (checkViolation (offence))
+  (retracted)
+    successors=[{ phase := stopped,
+   count := restartAt 8,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false },
+ { phase := stopped,
+   count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false }]

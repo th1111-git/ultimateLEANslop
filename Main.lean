@@ -1,4 +1,4 @@
 import UltimateLEAN
 
 def main : IO Unit :=
-  IO.println s!"Hello, {hello}!"
+  IO.println "ultimateLEAN: see UltimateLEAN/StallCount.lean"
