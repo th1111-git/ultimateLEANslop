@@ -1,0 +1,15 @@
+name = "ultimateLEAN"
+version = "0.1.0"
+defaultTargets = ["ultimatelean"]
+
+[[lean_lib]]
+name = "UltimateLEAN"
+
+[[lean_exe]]
+name = "ultimatelean"
+root = "Main"
+
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible"
+rev = "v4.36.0"
