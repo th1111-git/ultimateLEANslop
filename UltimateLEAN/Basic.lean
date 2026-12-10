@@ -54,8 +54,14 @@ def Side.other : Side → Side
   | .offence => .defence
   | .defence => .offence
 
+/-- Outcome of a pass, as far as the stall count cares.
+* `completeNewMarker`  – completed; a different defender marks the new thrower.
+* `completeSameMarker` – completed; the same defender marks the new thrower.
+* `incomplete`         – a turnover; the marker is necessarily a different player, since
+  "Defensive player: Any player whose team is not in possession of the disc." (Definitions) -/
 inductive PassResult
-  | complete
+  | completeNewMarker
+  | completeSameMarker
   | incomplete
   deriving DecidableEq, Repr
 
@@ -107,8 +113,12 @@ inductive Call
   | turnover (caller : Side)
   /-- 14.2 goal call. -/
   | goal (caller : Side)
-  /-- 19.1 injury stoppage. -/
-  | injury (caller : Side)
+  /-- 17.9 offsetting fouls: accepted fouls by offensive and defensive players on the same
+  play (17.9.1), or contact treated as offsetting fouls (17.9.2). -/
+  | offsettingFouls
+  /-- 19.1 injury stoppage; the flag is 19.1.2's choice "to charge their own team with a
+  time-out" (an input). -/
+  | injury (caller : Side) (chargedTimeOut : Bool)
   /-- 19.2 technical stoppage. -/
   | technical (caller : Side)
   deriving DecidableEq, Repr

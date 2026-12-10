@@ -60,24 +60,28 @@ def stopAt (s : State) (n : Fin 11) : State :=
 
 /-! ## Classifying calls -/
 
-/-- The team whose breach is being called, if the call is a breach at all.
-Turnovers are not breaches ("A turnover is not considered a violation", Definitions);
-nor are injury / technical stoppages. -/
-def Call.breacher : Call → Option Side
-  | .marking _ | .markingViolation | .contact => some .defence
-  | .travel => some .offence
-  -- GAP (GAP-004): 18.3 does not say whose breach a pick is; we take the
-  -- obstructing player's team, which is an input.
-  | .pick o => some o
-  | .checkViolation b | .foul b | .violation b => some b
-  | .stallOut _ | .turnover _ | .goal _ | .injury _ | .technical _ => none
+/-- Is the call a breach by `side`? Turnovers are not breaches ("A turnover is not
+considered a violation", Definitions); nor are injury / technical stoppages. -/
+def Call.breaches : Call → Side → Bool
+  | .marking _, s | .markingViolation, s | .contact, s => s == .defence
+  | .travel, s => s == .offence
+  -- GAP-004 (observation): 18.3 never says whose breach a pick is ("prevented ... by
+  -- another player", of either team), so a pick is not encoded as anyone's breach.
+  | .pick _, _ => false
+  | .checkViolation b, s | .foul b, s | .violation b, s => s == b
+  -- 17.9.1 "accepted fouls are called by offensive and defensive players": both teams.
+  | .offsettingFouls, _ => true
+  | .stallOut _, _ | .turnover _, _ | .goal _, _ | .injury _ _, _ | .technical _, _ => false
 
-/-- Who makes the call (15.4-15.6, 13.3, 14.2, 19.1.1, 19.2.1). -/
-def Call.caller : Call → Side
-  | .marking _ | .markingViolation | .contact => .offence
-  | .travel | .pick _ | .stallOut _ => .defence
-  | .checkViolation b | .foul b | .violation b => b.other
-  | .turnover c | .goal c | .injury c | .technical c => c
+/-- Who makes the call (15.4-15.6, 13.3, 14.2, 19.1.1, 19.2.1). Offsetting fouls are two
+calls, one by each team, so there is no single caller (15.9.3 / 15.11 cannot be applied to
+the pair as one event). -/
+def Call.caller : Call → Option Side
+  | .marking _ | .markingViolation | .contact => some .offence
+  | .travel | .pick _ | .stallOut _ => some .defence
+  | .checkViolation b | .foul b | .violation b => some b.other
+  | .turnover c | .goal c | .injury c _ | .technical c => some c
+  | .offsettingFouls => none
 
 /-- 15.2 "A breach of the rules regarding a Marking or Travel breach is an infraction.
 Infractions do not stop play." 17.6.1.3 also names "Contact" an infraction. -/
@@ -106,13 +110,17 @@ def Call.isCheckViolation : Call → Bool
   | .checkViolation _ => true
   | _ => false
 
+def Call.isInjuryTimeOut : Call → Bool
+  | .injury _ true => true
+  | _ => false
+
 def Call.isMarking : Call → Bool
   | .marking _ => true
   | _ => false
 
 /-- "an accepted breach by" `side`, after a stoppage in play. -/
 def accBreach (c : Call) (res : Resolution) (side : Side) : Bool :=
-  stops c res && res == .accepted && c.breacher == some side
+  stops c res && res == .accepted && c.breaches side
 
 def g_9_5_1 (c : Call) (res : Resolution) : Bool := accBreach c res .defence
 def g_9_5_2 (c : Call) (res : Resolution) : Bool := accBreach c res .offence
@@ -131,10 +139,10 @@ def g_9_5_5 (c : Call) (res : Resolution) : Bool :=
   stops c res && (!coveredElsewhere c res || c.isPick) && !c.isCheckViolation
 
 def g_15_9_3 (c : Call) (res : Resolution) (side : Side) : Bool :=
-  res == .incorrect && c.callStops && c.caller == side
+  res == .incorrect && c.callStops && c.caller == some side
 
 def g_15_11 (c : Call) (res : Resolution) (side : Side) : Bool :=
-  res == .retracted && c.callStops && c.caller == side
+  res == .retracted && c.callStops && c.caller == some side
 
 /-! ## The rules: transcribed clauses (`Core`) -/
 
@@ -190,9 +198,19 @@ inductive Core : State → Event → State → Prop
      Game" or using a pre-stall for breaches of 8.5.1) or may call a "Violation"." -/
   | r_8_5_2 {s : State} (hg : (s.phase == .awaitingPivot) = true) :
       Core s .delayWarning { s with delayWarned := true }
-  /- GAP (GAP-002): no rule says what happens to the stall count when the thrower
-     releases a pass (completed: a new thrower; incomplete: a turnover). The count is
-     reset only by 9.4 (marker change), so there is no constructor for `pass`. -/
+  /- 9.4 "If ... a different player becomes the marker, the stall count must be restarted at
+     "Stalling one (1)"."  A completed pass to a thrower marked by a different defender.
+     (Other fields are unchanged: no rule addresses them.) -/
+  | r_9_4_pass_newMarker {s : State} :
+      Core s (.pass .completeNewMarker) { s with count := .restartAt 1 }
+  /- 9.4 again, after a turnover (13.1.1 "the disc contacts the ground while it is not in the
+     possession of an offensive player"): the new marker is a player of the other team, so
+     necessarily "a different player becomes the marker". Play is dead until the pivot (8.1.2).
+     GAP (GAP-002): a completed pass where the SAME defender marks the new thrower has no
+     reset rule, so there is no constructor for `pass .completeSameMarker`. -/
+  | r_9_4_turnover {s : State} :
+      Core s (.pass .incomplete)
+        { s with phase := .awaitingPivot, count := .restartAt 1, delayWarned := false }
   /- 9.5.1 "After an accepted breach by the defence the stall count restarts at
      "Stalling one (1)"." -/
   | r_9_5_1 {s : State} (c : Call) (res : Resolution) (hg : g_9_5_1 c res = true) :
@@ -220,6 +238,13 @@ inductive Core : State → Event → State → Prop
      count resumes at the same count that was determined prior to that violation." -/
   | r_9_5_5_2 {s : State} (c : Call) (res : Resolution) (hg : c.isCheckViolation = true) :
       Core s (.call c res) { s with phase := .stopped }
+  /- 19.1.2 "If the injury was not caused by an opponent, the player must choose either to be
+     substituted, or to charge their own team with a time-out."  With the time-out charged,
+     20.3.6 "The stall count restarts at maximum nine (9)." also applies.
+     GAP (GAP-012): an injury is a "Call" (Definitions), so 9.5.5 (max six) applies too. -/
+  | r_19_1_2_timeOut {s : State} (c : Call) (res : Resolution) (n : Fin 11)
+      (hg : c.isInjuryTimeOut = true) (hn : maxN? 9 s.count = some n) :
+      Core s (.call c res) (stopAt s n)
   -- TODO 9.5.5.1 (thrower call + separate receiving breach) needs two simultaneous calls.
   /- 13.4.1 "If the thrower still has possession of the disc, but they believe a fast count
      occurred in such a manner that they did not have a reasonable opportunity to call fast
@@ -330,7 +355,10 @@ def coreCandidates (s : State) : Event → List State
       opt (s.phase == .awaitingPivot) { s with phase := .live, delayWarned := false } ++
       opt (s.phase == .live && s.paused) { s with paused := false }
   | .delayWarning => opt (s.phase == .awaitingPivot) { s with delayWarned := true }
-  | .pass _ => []
+  | .pass .completeNewMarker => [{ s with count := .restartAt 1 }]
+  | .pass .completeSameMarker => []
+  | .pass .incomplete =>
+      [{ s with phase := .awaitingPivot, count := .restartAt 1, delayWarned := false }]
   | .call c res =>
       opt (g_9_5_1 c res) (stopAt s 1) ++
       optO (g_9_5_2 c res) (maxN? 9 s.count) (stopAt s) ++
@@ -338,6 +366,7 @@ def coreCandidates (s : State) : Event → List State
       opt (g_9_5_4 res) (stopAt s 1) ++
       optO (g_9_5_5 c res) (maxN? 6 s.count) (stopAt s) ++
       opt c.isCheckViolation { s with phase := .stopped } ++
+      optO c.isInjuryTimeOut (maxN? 9 s.count) (stopAt s) ++
       opt (c == .stallOut true) (stopAt s 1) ++
       opt (c == .stallOut true) (stopAt s 8) ++
       opt (g_15_9_3 c res .defence) (stopAt s 1) ++
@@ -383,6 +412,10 @@ theorem core_iff (s s' : State) (e : Event) : Core s e s' ↔ s' ∈ coreCandida
       · exact .r_9_1 n hg hn
       · exact .r_13_2_2 hg
     case markerLeaves => subst h; exact .r_9_4_leave
+    case pass r =>
+      cases r <;> simp only [List.mem_singleton, List.not_mem_nil] at h <;> subst h
+      · exact .r_9_4_pass_newMarker
+      · exact .r_9_4_turnover
     case markerReturns => subst h; exact .fact_markerReturns
     case markerSwitch b =>
       rcases h with rfl | ⟨hg, rfl⟩
@@ -396,8 +429,8 @@ theorem core_iff (s s' : State) (e : Event) : Core s e s' ↔ s' ∈ coreCandida
     case delayWarning => obtain ⟨hg, rfl⟩ := h; exact .r_8_5_2 hg
     case call c res =>
       rcases h with ⟨hg, rfl⟩ | ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, rfl⟩ |
-        ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, rfl⟩ |
-        ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ |
+        ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, rfl⟩ |
+        ⟨hg, rfl⟩ | ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ | ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩ |
         ⟨hg, n, hn, rfl⟩ | ⟨hg, rfl⟩
       · exact .r_9_5_1 c res hg
       · exact .r_9_5_2 c res n hg hn
@@ -405,6 +438,7 @@ theorem core_iff (s s' : State) (e : Event) : Core s e s' ↔ s' ∈ coreCandida
       · exact .r_9_5_4 c res hg
       · exact .r_9_5_5 c res n hg hn
       · exact .r_9_5_5_2 c res hg
+      · exact .r_19_1_2_timeOut c res n hg hn
       · exact .r_13_4_1_defBreach c res hg
       · exact .r_13_4_1_contested c res hg
       · exact .r_15_9_3_def c res hg
@@ -508,10 +542,9 @@ theorem noSuccessor_of_nil {frames : Bool} {s : State} {e : Event}
 
 /-! ## Witnesses: one minimal, *reachable* counterexample per gap
 
-Each witness state is proved reachable from `start` by an explicit path, so these are
-situations a real game can get into. `scripts/Search.lean` checks exhaustively (BFS over
-all reachable states, frames on and off) that every failure belongs to one of these
-families. -/
+Each witness state is proved reachable from `start` by an explicit path. `scripts/Search.lean`
+checks exhaustively (BFS over all reachable states, frames on and off) that every failure
+belongs to one of these families. Sections follow GAPS.md. -/
 
 /-- Live play with the given count, everything else as at the start. -/
 def sLive (c : StallCount) : State := { start with phase := .live, count := c }
@@ -537,24 +570,22 @@ theorem reach_s7 : Reachable false (sLive (.uttered 7)) := reachable_path (count
 def sTen : State := { start with phase := .stopped, count := .uttered 10 }
 theorem reach_ten : Reachable false sTen := reachable_path (counted 10) (by decide)
 
-/-! ### Real conflicts: two rules apply and disagree -/
+/-! ### Real conflicts: two (or three) rules apply and disagree -/
 
--- GAP-004: at "seven", an accepted pick caused by an offensive player:
--- 9.5.2 gives "Stalling eight", 9.5.5 ("including pick") gives "Stalling six".
-theorem gap004_pick (frames : Bool) :
-    Rules frames (sLive (.uttered 7)) (.call (.pick .offence) .accepted)
-      (stopAt (sLive (.uttered 7)) 8) ∧
-    Rules frames (sLive (.uttered 7)) (.call (.pick .offence) .accepted)
-      (stopAt (sLive (.uttered 7)) 6) ∧
-    stopAt (sLive (.uttered 7)) 8 ≠ stopAt (sLive (.uttered 7)) 6 :=
-  ⟨(Core.r_9_5_2 _ _ 8 rfl rfl).toRules frames, (Core.r_9_5_5 _ _ 6 rfl rfl).toRules frames,
-    by decide⟩
+/-- At "five" the marker is injured (not by an opponent) and play stops; the injury is a
+"Call" (Definitions), so 9.5.5 sets the restart to "six". -/
+def sInjured : State := stopAt (sLive (.uttered 5)) 6
+theorem reach_injured : Reachable false sInjured :=
+  reachable_path (counted 5 ++ [.call (.injury .defence false) .accepted]) (by decide)
 
--- GAP-006: at "five", the marker is substituted: 9.4 restarts at one, 19.3.1 keeps five.
+-- GAP-006 (three-way): the injured marker is then substituted. 9.4 restarts at "one";
+-- 19.3.1 has the substitute take on "the stall count" (here: the "six" 9.5.5 set). The third
+-- reading, 19.3.1 freezing the count at the "five" reached before the stoppage (overriding
+-- 9.5.5), is not a separate constructor: in the model 9.5.5 has already applied.
 theorem gap006_substitute_marker (frames : Bool) :
-    Rules frames (sLive (.uttered 5)) (.markerSwitch true) (sLive (.restartAt 1)) ∧
-    Rules frames (sLive (.uttered 5)) (.markerSwitch true) (sLive (.uttered 5)) ∧
-    sLive (.restartAt 1) ≠ sLive (.uttered 5) :=
+    Rules frames sInjured (.markerSwitch true) { sInjured with count := .restartAt 1 } ∧
+    Rules frames sInjured (.markerSwitch true) sInjured ∧
+    { sInjured with count := .restartAt 1 } ≠ sInjured :=
   ⟨(Core.r_9_4_switch true).toRules frames, (Core.r_19_3_1 true rfl).toRules frames, by decide⟩
 
 -- GAP-007: the marker reaches "ten" (stall-out, play stops); the thrower says the count was
@@ -573,9 +604,8 @@ def pathCheckViolation : List Event :=
 theorem reach_s6_after_restart : Reachable false (sLive (.uttered 6)) :=
   reachable_path pathCheckViolation (by decide)
 
--- GAP-010: ... and then the defence calls a check violation (an offensive player moved
--- before the check, 10.7.3), which the offence accepts:
--- 9.5.2 gives "Stalling seven", 9.5.5.2 keeps the count as it was.
+-- GAP-010: ... then the defence calls a check violation (an offensive player moved before the
+-- check, 10.7.3), accepted: 9.5.2 gives "seven", 9.5.5.2 keeps the count as it was.
 theorem gap010_check_violation (frames : Bool) :
     Rules frames (sLive (.uttered 6)) (.call (.checkViolation .offence) .accepted)
       (stopAt (sLive (.uttered 6)) 7) ∧
@@ -584,6 +614,28 @@ theorem gap010_check_violation (frames : Bool) :
     stopAt (sLive (.uttered 6)) 7 ≠ { sLive (.uttered 6) with phase := .stopped } :=
   ⟨(Core.r_9_5_2 _ _ 7 rfl rfl).toRules frames, (Core.r_9_5_5_2 _ _ rfl).toRules frames,
     by decide⟩
+
+-- GAP-011: at "five", the thrower and the marker both call fouls and both are accepted
+-- (offsetting fouls, 17.9.1): 9.5.1 gives "one", 9.5.2 gives "six".
+theorem gap011_offsetting (frames : Bool) :
+    Rules frames (sLive (.uttered 5)) (.call .offsettingFouls .accepted)
+      (stopAt (sLive (.uttered 5)) 1) ∧
+    Rules frames (sLive (.uttered 5)) (.call .offsettingFouls .accepted)
+      (stopAt (sLive (.uttered 5)) 6) ∧
+    stopAt (sLive (.uttered 5)) 1 ≠ stopAt (sLive (.uttered 5)) 6 :=
+  ⟨(Core.r_9_5_1 _ _ rfl).toRules frames, (Core.r_9_5_2 _ _ 6 rfl rfl).toRules frames,
+    by decide⟩
+
+-- GAP-012: at "seven", an offensive player is injured (not by an opponent) and charges a
+-- time-out (19.1.2): 9.5.5 (injury is a call) gives "six", 20.3.6 gives "eight".
+theorem gap012_injury_timeout (frames : Bool) :
+    Rules frames (sLive (.uttered 7)) (.call (.injury .offence true) .accepted)
+      (stopAt (sLive (.uttered 7)) 6) ∧
+    Rules frames (sLive (.uttered 7)) (.call (.injury .offence true) .accepted)
+      (stopAt (sLive (.uttered 7)) 8) ∧
+    stopAt (sLive (.uttered 7)) 6 ≠ stopAt (sLive (.uttered 7)) 8 :=
+  ⟨(Core.r_9_5_5 _ _ 6 rfl rfl).toRules frames,
+    (Core.r_19_1_2_timeOut _ _ 8 rfl rfl).toRules frames, by decide⟩
 
 /-! ### Missing cases: the text gives no answer -/
 
@@ -608,12 +660,30 @@ theorem gap009_no_timeouts (frames : Bool) :
     NoSuccessor frames (sLive (.uttered 5)) (.timeOut false false) := by
   cases frames <;> exact noSuccessor_of_nil (by decide)
 
--- GAP-005: at "five", the defence calls travel and then retracts it (15.11).
+-- GAP-005: at "five", the defence calls travel and then retracts it (15.11); no pass was
+-- completed, so 18.1.2.1 does not apply (and it covers marking infractions only).
 theorem gap005_retracted_travel (frames : Bool) :
     NoSuccessor frames (sLive (.uttered 5)) (.call .travel .retracted) := by
   cases frames <;> exact noSuccessor_of_nil (by decide)
 
--- GAP-001: the marker leaves the 3 m radius and keeps counting (9.3.2).
+/-! ### Unstated assumption -/
+
+-- GAP-002: at "five", a completed pass, and the same defender marks the new thrower:
+-- no rule restarts the count.
+theorem gap002_same_marker (frames : Bool) :
+    NoSuccessor frames (sLive (.uttered 5)) (.pass .completeSameMarker) := by
+  cases frames <;> exact noSuccessor_of_nil (by decide)
+-- By contrast, after a turnover 9.4 does restart the count (the marker must change).
+theorem turnover_restarts :
+    Core (sLive (.uttered 5)) (.pass .incomplete)
+      { sLive (.uttered 5) with phase := .awaitingPivot, count := .restartAt 1 } :=
+  .r_9_4_turnover
+
+/-! ### Observations (not counted as gaps) -/
+
+-- GAP-001: the marker leaves the 3 m radius and keeps counting (9.3.2): the model has no
+-- resulting state; the rules treat the uttered number as the count and give the thrower a
+-- fast-count call.
 theorem reach_out_of_range :
     Reachable false { sLive (.restartAt 1) with markerInRange := false } :=
   reachable_path [.pivotEstablished, .markerLeaves] (by decide)
@@ -621,33 +691,38 @@ theorem gap001_illegal_count (frames : Bool) :
     NoSuccessor frames { sLive (.restartAt 1) with markerInRange := false } .utter := by
   cases frames <;> exact noSuccessor_of_nil (by decide)
 
-/-! ### Unstated assumption -/
+-- GAP-004: with a pick no longer encoded as anyone's breach, the accepted-pick conflict is
+-- gone. What remains: a pick that is retracted (15.11 → as if the caller's team breached,
+-- "one") vs 9.5.5 "including pick" ("six"); similarly for 9.5.4 and 15.9.3.
+theorem gap004_retracted_pick (frames : Bool) :
+    Rules frames (sLive (.uttered 7)) (.call (.pick .offence) .retracted)
+      (stopAt (sLive (.uttered 7)) 1) ∧
+    Rules frames (sLive (.uttered 7)) (.call (.pick .offence) .retracted)
+      (stopAt (sLive (.uttered 7)) 6) ∧
+    stopAt (sLive (.uttered 7)) 1 ≠ stopAt (sLive (.uttered 7)) 6 :=
+  ⟨(Core.r_15_11_def _ _ rfl).toRules frames, (Core.r_9_5_5 _ _ 6 rfl rfl).toRules frames,
+    by decide⟩
 
--- GAP-002: at "five", the thrower completes a pass: nothing says what count the new
--- thrower faces (unstated, not contradictory).
-theorem gap002_pass (frames : Bool) :
-    NoSuccessor frames (sLive (.uttered 5)) (.pass .complete) := by
-  cases frames <;> exact noSuccessor_of_nil (by decide)
--- GAP-002 (literal consequence): after an accepted stall-out at "ten", 9.5.5 restarts the
--- (new offence's) count at "Stalling six".
-theorem gap002_stallout_six :
-    Core sTen (.call (.stallOut false) .accepted) (stopAt sTen 6) :=
-  .r_9_5_5 _ _ 6 rfl rfl
+/-! ### Modelling artefacts -/
 
-/-! ### Artefact: counting after "ten" -/
-
--- Reachable only by restarting play with a check after "ten" WITHOUT any stall-out call,
--- which 13.3 forbids ("they must make the appropriate call immediately"); the model lets
--- calls and checks happen independently. The restarted count is really GAP-002.
+-- Counting after "ten": reachable only by restarting play with a check after "ten" WITHOUT
+-- any stall-out call, which 13.3 forbids ("they must make the appropriate call
+-- immediately"); calls and checks are independent inputs in the model.
 theorem art_after_ten_reach : Reachable false (sLive (.uttered 10)) :=
   reachable_path (counted 10 ++ [.check]) (by decide)
 theorem art_after_ten (frames : Bool) : NoSuccessor frames (sLive (.uttered 10)) .utter := by
   cases frames <;> exact noSuccessor_of_nil (by decide)
 
+-- Retracting offsetting fouls: offsetting fouls are two calls, the model has one event, so a
+-- retraction (of one of them) has no single caller for 15.11 / 15.9.3.
+theorem art_offsetting_retracted (frames : Bool) :
+    NoSuccessor frames (sLive (.uttered 5)) (.call .offsettingFouls .retracted) := by
+  cases frames <;> exact noSuccessor_of_nil (by decide)
+
 /-! ### What the frame defaults cover up
 
 Without frames these reachable situations have no successor; with frames they are no-ops.
-None of them is one of the ten gaps. -/
+None of them is a gap or observation above. -/
 
 theorem frame_covers_check :
     NoSuccessor false (sLive (.restartAt 1)) .check ∧
@@ -665,12 +740,12 @@ theorem frame_covers_delayWarning :
 /-! ### The key theorems fail on reachable states, with or without frames -/
 
 theorem not_total (frames : Bool) : ¬ Total frames := fun h =>
-  let ⟨_, hr⟩ := h _ (reach_s5.anyFrames frames) (.pass .complete)
-  gap002_pass frames _ hr
+  let ⟨_, hr⟩ := h _ (reach_s5.anyFrames frames) (.pass .completeSameMarker)
+  gap002_same_marker frames _ hr
 
 theorem not_deterministic (frames : Bool) : ¬ Deterministic frames := fun h =>
   let w := gap006_substitute_marker frames
-  w.2.2 (h _ (reach_s5.anyFrames frames) _ _ _ w.1 w.2.1)
+  w.2.2 (h _ (reach_injured.anyFrames frames) _ _ _ w.1 w.2.1)
 
 
 end UltimateLEAN

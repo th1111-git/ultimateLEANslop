@@ -4,14 +4,18 @@ Gaps, contradictions and ambiguities in the WFDF Rules of Ultimate 2025-2028
 (`refs/WFDF-Rules-of-Ultimate-2025-2028.pdf`), found by formalisation.
 Quotations are verbatim from that PDF.
 
-## Section 9 (stall count): 9 gaps, 1 observation
+## Section 9 (stall count): 10 gaps, 2 observations
 
-| Type | Gaps |
-|---|---|
-| Real conflicts: two rules apply and disagree | GAP-004, GAP-006, GAP-007, GAP-010 |
-| Missing cases: the text gives no answer | GAP-003, GAP-008, GAP-009, GAP-005 |
-| Unstated assumption: everyone "knows" it, the text never says it | GAP-002 |
-| Observation (modelling note, not a rule gap) | GAP-001 |
+| Type | Gaps | Strength |
+|---|---|---|
+| Real conflicts: rules apply and disagree | GAP-006 (three-way), GAP-011, GAP-007, GAP-010, GAP-012 | strong, strong, moderate, moderate, moderate |
+| Missing cases: the text gives no answer | GAP-003, GAP-008, GAP-009, GAP-005 | strong, strong, strong, weak |
+| Unstated assumption | GAP-002 | weak |
+| Observations (not counted) | GAP-001, GAP-004 | — |
+
+Strength reflects the independent review (below): **strong** = no textual counter-argument
+succeeds; **moderate** = a plausible reading resolves it, but the text does not state that
+reading; **weak** = narrow residue, or a sensible default the text nearly states.
 
 Each gap has one minimal counterexample, a compiled Lean theorem `gapNNN_*` in
 `UltimateLEAN/StallCount.lean`, on a state **proved reachable** from the start of play
@@ -27,91 +31,120 @@ by an explicit path (`reachable_path ... (by decide)`).
   through `Rules`. `Total frames` and `Deterministic frames` quantify over reachable states
   only. `not_total` and `not_deterministic` are proved for **both** settings of `frames`.
 - `scripts/Search.lean` does a BFS over all reachable states (456 of the 1056 in the type)
-  and checks every event, with frames on and off; every failure falls into a named family,
-  none unclassified. Output: `scripts/search-output.txt`.
+  and checks every event, with frames on and off; every failure falls into a named family
+  (gap, observation, artefact or frame case), none unclassified.
+  Output: `scripts/search-output.txt`.
+- An independent reviewer (a fresh agent that saw only `refs/` and this file, not the Lean
+  code) tried to refute each entry from the rule text. Its strongest counter-argument is
+  quoted in each entry. It confirmed every quotation in this file word for word. GAP-011 and
+  GAP-012 were added after that review, on its suggestion; their counter-arguments are mine
+  and they have not been independently reviewed.
 
 ### What the filters showed
 
-| | all states | reachable states |
-|---|---|---|
-| frames off | all 10 families + after-ten + 3 frame cases | all 10 families + after-ten + 3 frame cases |
-| frames on  | all 10 families + after-ten | all 10 families + after-ten |
+- **Reachability removed no gap.** Every family below occurs in reachable states.
+- **Two modelling artefacts** (not gaps):
+  - *Counting after "ten".* Reaching "ten" stops play (`r_13_2_2`, transcribing 13.2's
+    "results in a stoppage of play"). It stays reachable by one path only: "ten" → stoppage
+    → check *with no stall-out call at all* (`art_after_ten_reach`), which 13.3 forbids
+    ("they must make the appropriate call immediately"). Calls and checks are independent
+    inputs in the model; removing the path needs a "call pending" field.
+  - *Retracting offsetting fouls.* Offsetting fouls are two calls; the model has one event,
+    so a retraction has no single caller (`art_offsetting_retracted`).
+- **The frame defaults cover up exactly three reachable situations**, none of them a gap or
+  observation (`frame_covers_*`): establishing a pivot when none is required, a delay
+  warning outside 8.5, a check when play is not stopped.
+- `fact_markerReturns` / `fact_positioning` stay in `Core`: they set the positional fact the
+  event describes (9.3.2 / 9.3.3), not a no-op.
 
-- **Reachability removed no gap.** All 10 families (9 gaps + GAP-001) occur in reachable states.
-- **"Counting after ten" (formerly part of GAP-001) is a modelling artefact, and is no
-  longer counted as a gap.** Reachability alone did not remove it. What removed most of it
-  was transcribing 13.2.2's "results in a stoppage of play" (`r_13_2_2`), which the first
-  version had missed: reaching "ten" now stops play. It stays reachable by one path:
-  "ten" → stoppage → check *with no stall-out call at all* (`art_after_ten_reach`).
-  13.3 forbids that path ("they must make the appropriate call immediately"), but the model
-  treats calls and checks as independent inputs. The count it restarts with is really the
-  unanswered GAP-002 question. Removing the path completely needs a "call pending" field.
-- **The frame defaults cover up exactly three reachable situations**, none of them one of
-  the 10 families (`frame_covers_*`): establishing a pivot when none is required, a delay
-  warning outside 8.5, a check when play is not stopped. Without frames these have no
-  successor; with frames they are no-ops. Whether these deserve rule text is a separate
-  question; they are not stall-count gaps.
-- `fact_markerReturns` / `fact_positioning` stay in `Core`. They are not no-ops: they set
-  the positional fact the event describes (9.3.2 / 9.3.3).
-
-Other modelling choices that could hide or create gaps:
-- Who breached on a pick is an input (see GAP-004).
+Other modelling choices:
+- A pick is not encoded as anyone's breach (see GAP-004).
 - Calls are modelled as already resolved (`accepted | contested | retracted | noEffect |
   incorrect`); the contest-then-agree lifecycle is not modelled.
-- Continuation after a pass (16.2, 18.1.5, 18.2.6, 13.4.2-3, 9.5.5.1) is out of scope.
-- Calls are inputs at any time, so the *shortest* BFS counterexamples can be odd (e.g. a
-  stall-out call before any count). The witnesses below were picked as short reachable
-  situations that occur in real play.
+- Continuation after a pass (16.2, 18.1.5, 18.2.6, 13.4.2-3, 9.5.5.1) is out of scope; so is
+  the change of possession caused by turnover *calls* (the model applies 9.5 to them
+  literally).
 
 ---
 
 ## Real conflicts
 
-### GAP-004: "Pick" is both an "accepted breach" and an "other call"
+### GAP-006: Substituted marker: restart at one (9.4), take on the count (19.3.1), or max six (9.5.5)?
 
-- Rules involved: 9.5.1, 9.5.2, 9.5.4, 9.5.5, 15.9.3, 15.11, 18.3.1
-- Type: contradiction (and ambiguous wording: whose breach is a pick?)
-- Situation: At "Stalling seven", a defender is obstructed by an offensive player and calls
-  "Pick"; the offence accepts.
-- What the text says: 9.5.2: "After an accepted breach by the offence the stall count
-  restarts at maximum nine (9)." 9.5.5: "After all other calls, including “pick”, the stall
-  count restarts at maximum six (6)." 18.3.1: "If a defensive player is guarding one
-  offensive player and they are prevented from moving towards/with that player by another
-  player, that defensive player may call “Pick”." 18.3 is titled "“Pick” Violations"
-  and 15.3 makes every non-foul, non-infraction breach a violation, so an accepted pick
-  reads as an accepted breach (by the obstructor's team, which can even be the defence)
-  while 9.5.5 names it explicitly as an "other call". The same clash occurs with 9.5.4
-  (agreed no effect), 15.11 (retracted) and 15.9.3 (incorrect stoppage).
-- Lean evidence (reachable, frames on and off): `gap004_pick`: path `counted 7`, event `call (pick offence) accepted` has two successors, "Stalling eight" (9.5.2) and "Stalling six" (9.5.5). (Model choice: the obstructor's team is taken as the breaching team, an input; see `Call.breacher`.)
-- Possible resolutions: (a) 9.5.5's explicit mention wins (pick is always max 6); (b) pick
-  is a breach and 9.5.1/9.5.2 apply, and "including pick" is dropped; (c) state that a pick
-  is not a breach by anyone.
-
-### GAP-006: Substituting the marker: restart at one (9.4) or keep the count (19.3.1)?
-
-- Rules involved: 9.4, 19.3.1
-- Type: contradiction
-- Situation: At "Stalling five", the marker is injured and substituted.
+- Rules involved: 9.4, 19.3.1, 9.5.5, Definitions ("Call")
+- Type: contradiction (three-way)
+- Strength: strong
+- Situation: At "Stalling five", the marker is injured (not by an opponent) and play stops;
+  the marker is substituted.
 - What the text says: 9.4: "If ... a different player becomes the marker, the stall count
   must be restarted at “Stalling one (1)”." 19.3.1: "Substitute players take on the full
   state (location, possession, stall count etc) of the player they are substituting and may
-  make a call on their behalf."
-- Lean evidence (reachable, frames on and off): `gap006_substitute_marker`: path `counted 5`, event `markerSwitch true` has two successors (restart at one / keep five). `not_deterministic` uses this witness.
-- Possible resolutions: (a) 19.3.1 is specific and overrides 9.4; (b) 9.4 applies and
-  "stall count" in 19.3.1 means the thrower's side only; (c) clarify in either rule.
+  make a call on their behalf." Definitions, "Call": "A clearly communicated statement that a
+  foul, infraction, violation, turnover or injury has occurred." So the injury stoppage is a
+  call, and 9.5.5 "After all other calls, including “pick”, the stall count restarts at
+  maximum six (6)" applies. Three candidate answers: "one" (9.4); "six" (9.5.5); "five", the
+  count the substituted player had, if 19.3.1 is read as freezing it.
+- Reviewer's strongest counter-argument: by the Introduction ("some rules cover specific
+  situations and override the general case"), 19.3.1 is specific and overrides 9.4. Why it
+  fails: 20.3.6 ("if the marker has been switched, the stall count restarts at “Stalling one
+  (1)”") shows the authors treat a change of marker as a reset, and each rule is specific
+  along a different axis (substitution vs change of marker), so specificity does not rank
+  them.
+- Lean evidence (reachable, frames on and off): `gap006_substitute_marker`: path
+  `counted 5 ++ [injury call]` (9.5.5 sets the restart to six), then `markerSwitch true` has
+  two successors: "one" (9.4) and "six" (19.3.1 keeping the current state). The "freeze at
+  five" reading is not a separate constructor, since 9.5.5 has already applied in the model.
+  `not_deterministic` uses this witness.
+- Possible resolutions: (a) 19.3.1 overrides 9.4 (then: does it also override 9.5.5?);
+  (b) 9.4 applies to substitutions too; (c) clarify in 19.3.1 which "stall count" is taken
+  on.
+
+### GAP-011: Offsetting fouls are accepted breaches by both teams
+
+- Rules involved: 17.9.1, 17.9.2, 9.5.1, 9.5.2, 15.12
+- Type: contradiction
+- Strength: strong
+- Situation: At "Stalling five", the thrower and the marker each call a foul on the other
+  (or both vie for the same spot, 17.9.2), and both fouls are accepted.
+- What the text says: 17.9.1: "If accepted fouls are called by offensive and defensive
+  players on the same play, these are offsetting fouls, and the disc must be returned to the
+  last non-disputed thrower." 17.9.2: "If there is non-minor contact that is caused by two or
+  more opposing players moving towards a single point simultaneously, this must be treated
+  as offsetting fouls." 9.5.1: "After an accepted breach by the defence the stall count
+  restarts at “Stalling one (1)”." 9.5.2: "After an accepted breach by the offence the stall
+  count restarts at maximum nine (9)." Both apply; 17.9.1 settles possession only. 15.12
+  ("resolved in reverse sequence") does not help when the fouls are simultaneous.
+- Strongest counter-argument (mine; not independently reviewed): "offsetting" means the
+  fouls cancel, so neither is an accepted breach and the stoppage falls under 9.5.5 ("all
+  other calls", max six). Why it does not settle it: nothing in 17.9 says the fouls cancel
+  for 9.5; it only says the disc goes back. Cancelling would also give a third answer (six).
+- Lean evidence (reachable, frames on and off): `gap011_offsetting`: path `counted 5`, event
+  `call offsettingFouls accepted` has two successors, "one" (9.5.1) and "six" (9.5.2).
+- Possible resolutions: (a) offsetting fouls restart at "Stalling one" (defence breach
+  dominates); (b) max nine; (c) treat as an "other call" (max six); state it in 17.9 or 9.5.
 
 ### GAP-007: Stall-out with an unanswerable fast count: "either" 9.5.1 "or" 9.5.3
 
-- Rules involved: 13.4.1, 9.5.1, 9.5.3
+- Rules involved: 13.4.1, 9.5.1, 9.5.3, 15.10
 - Type: ambiguous wording
+- Strength: moderate
 - Situation: The marker counts "...eight-nine-ten" too fast for the thrower to call fast
-  count; the defence calls stall-out while the thrower still holds the disc.
+  count; the stall-out stops play while the thrower still holds the disc.
 - What the text says: 13.4.1: "If the thrower still has possession of the disc, but they
   believe a fast count occurred in such a manner that they did not have a reasonable
   opportunity to call fast count before a stall-out, the play is treated as either an
   accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)." No criterion says
   which, or who chooses; the outcomes are "Stalling one" vs "Stalling eight".
-- Lean evidence (reachable, frames on and off): `gap007_either`: path `counted 10` (the tenth number is "ten": stall-out, play stops, 13.2.2), event `call (stallOut true) contested` has two successors, "Stalling one" and "Stalling eight".
+- Reviewer's strongest counter-argument: the two options are named by call outcomes
+  ("accepted ..." / "contested ..."), and 15.10 defines contesting ("If the player against
+  whom the foul, infraction or violation has been called disagrees that it occurred, or does
+  not think it is a correct call, they may call “Contest”."), so the natural reading is 9.5.1
+  if the defence accepts the fast-count claim, 9.5.3 if it contests. Why it only partly
+  succeeds: that criterion is strongly implied by how calls work everywhere else, but
+  13.4.1 never states it, and "treated as either" could also mean a choice.
+- Lean evidence (reachable, frames on and off): `gap007_either`: path `counted 10` (the
+  tenth number is "ten": stall-out, play stops, 13.2.2), event `call (stallOut true)
+  contested` has two successors, "one" and "eight".
 - Possible resolutions: (a) 9.5.1 if the defence agrees there was a fast count, 9.5.3 if
   not; (b) the thrower chooses; (c) one fixed outcome.
 
@@ -119,19 +152,51 @@ Other modelling choices that could hide or create gaps:
 
 - Rules involved: 9.5.5.2, 9.5.1, 9.5.2, 9.5.4, 15.9.3, 15.11, 10.7
 - Type: contradiction
-- Situation: At the restart after a stoppage, the thrower moves before the check; the
-  defence calls a check violation (10.7.3) and the offence accepts.
+- Strength: moderate
+- Situation: After a restart, the marker has said "six"; the defence calls a check violation
+  because an offensive player was moving before the check (10.7.3), and the offence accepts.
 - What the text says: 9.5.5.2: "If there is a violation called related to The Check
   (Section 10.), the stall count resumes at the same count that was determined prior to
   that violation." 9.5.2: "After an accepted breach by the offence the stall count restarts
   at maximum nine (9)." 9.5.5.2 is introduced by "However:" under 9.5.5, so it clearly
   overrides 9.5.5 (the model encodes this), but nothing says it overrides 9.5.1/9.5.2/9.5.4
-  or 15.9.3/15.11. Read narrowly (a sub-case of "all other calls"), it would apply only to
-  check violations that are *not* accepted breaches; read on its own wording, it applies to
-  every check violation.
-- Lean evidence (reachable, frames on and off): `gap010_check_violation`: path `pathCheckViolation` (at "seven" an offensive foul is contested, restart at six, check, marker says "six"), then an accepted check violation by the offence has two successors: "Stalling seven" (9.5.2) and "same count" (9.5.5.2). Note: if the violation is called *before* the marker says anything after the check, 9.5.2 has no x (GAP-003) and only 9.5.5.2 applies, so the conflict needs at least one number to have been said.
+  or 15.9.3/15.11.
+- Reviewer's strongest counter-argument: specific overrides general (Introduction): check
+  violations are a subset of 9.5.2's "accepted breach by the offence", and 10.7.5 gives them
+  their own possession rule too. Why it only partly succeeds: the subset argument is strong,
+  but nesting 9.5.5.2 under 9.5.5's "However:" is textual evidence that its scope is limited
+  to 9.5.5, and the Introduction gives no ranking method.
+- Lean evidence (reachable, frames on and off): `gap010_check_violation`: path
+  `pathCheckViolation` (at "seven" an offensive foul is contested, restart at six, check,
+  marker says "six"), then an accepted check violation by the offence has two successors:
+  "seven" (9.5.2) and "same count" (9.5.5.2). If the violation is called *before* the marker
+  says anything after the check, 9.5.2 has no x (GAP-003) and only 9.5.5.2 applies.
 - Possible resolutions: (a) 9.5.5.2 applies to every check violation; (b) only to those not
   covered by 9.5.1-9.5.4; (c) move 9.5.5.2 out of 9.5.5 to make its scope explicit.
+
+### GAP-012: Injury charged as a time-out: max six (9.5.5) or max nine (20.3.6)?
+
+- Rules involved: 19.1.2, 20.3, 20.3.6, 9.5.5, Definitions ("Call")
+- Type: contradiction
+- Strength: moderate
+- Situation: At "Stalling seven", an offensive player is injured (not by an opponent) and
+  chooses to charge their team with a time-out instead of being substituted.
+- What the text says: 19.1.2: "If the injury was not caused by an opponent, the player must
+  choose either to be substituted, or to charge their own team with a time-out." The injury
+  is a "Call" (Definitions: "...turnover or injury has occurred"), so 9.5.5 gives "maximum
+  six (6)". As a time-out, 20.3.6 gives "The stall count restarts at maximum nine (9)."
+  "Six" vs "eight".
+- Strongest counter-argument (mine; not independently reviewed): 20.3's list is introduced
+  by "After such a time-out:", and "such" refers to 20.3's own time-out ("After the pull only
+  a thrower with possession of the disc may call a time-out."), not one charged under 19.1.2,
+  which may be any injured player. Then only 9.5.5 applies. Why it does not settle it: a
+  charged time-out is still a time-out with its 75 seconds, and the text never says which of
+  its consequences carry over.
+- Lean evidence (reachable, frames on and off): `gap012_injury_timeout`: path `counted 7`,
+  event `call (injury offence true) accepted` has two successors, "six" (9.5.5) and
+  "eight" (20.3.6 via 19.1.2).
+- Possible resolutions: (a) an injury time-out follows 20.3 in full; (b) only 9.5.5; (c) say
+  which in 19.1.2.
 
 ---
 
@@ -141,68 +206,91 @@ Other modelling choices that could hide or create gaps:
 
 - Rules involved: 9.6.1, 9.5.2, 9.5.5, 20.3.6 (also via 15.9.3 / 15.11 → 9.5.2; 7.5.1 → 20.3.6)
 - Type: missing case
-- Situation: The marker has just said "Stalling" (or has restarted after a call and not yet
-  said "one"), and the offence commits an accepted foul / a contested call happens / the
-  thrower takes a time-out. A false start (7.5.1: "play restarts ... as if a time-out had
-  been called") always hits this case: no count exists before the pull.
+- Strength: strong
+- Situation: The pivot is established but the marker has not yet said "one" (or play has
+  just restarted after a call), and the offence commits an accepted foul / a contested call
+  happens / the thrower takes a time-out. A false start (7.5.1: "play restarts ... as if a
+  time-out had been called") always hits this case: no count exists before the pull.
 - What the text says: 9.6.1: "If “x” is the last agreed number fully uttered prior to the
   call, then the stall count resumes at “Stalling (x plus one)” or “Stalling n”, whichever
   of those two numbers is lower." With no number fully uttered, x does not exist.
-- Lean evidence (reachable, frames on and off): `gap003_no_x`: path `counted 0` (pivot established, nothing said yet), event accepted offensive foul has no successor.
+- Reviewer's strongest counter-argument: read 9.1 "counting from one (1)" as an implied
+  x = 0; or, literally, with no x, "Stalling n" is the only defined option. Why it fails: the
+  two readings give opposite answers ("one" vs "six"/"nine") and neither is stated; the 1.12
+  / 13.3 fallbacks ("returned to the last non-disputed thrower") settle possession, not the
+  count.
+- Lean evidence (reachable, frames on and off): `gap003_no_x`: path `counted 0` (pivot
+  established, nothing said yet), event accepted offensive foul has no successor.
 - Possible resolutions: (a) treat "no number uttered" as x = 0 (resume at "Stalling one");
-  (b) carry the previously determined restart value forward (so a second call during a
-  stoppage reuses it); (c) say so explicitly in 9.6.
+  (b) carry the previously determined restart value forward; (c) say so explicitly in 9.6.
 
 ### GAP-008: 18.1.3 "minus one" can be undefined, or produce "zero"
 
-- Rules involved: 18.1.3, 9.1, 18.1.1.1.5
+- Rules involved: 18.1.3, 9.1, 18.1.1.1.2, 18.2.5.3
 - Type: missing case
-- Situation: (a) The marker has said only "Stalling" (or has just restarted) when the
-  thrower calls "Straddle". (b) The marker has said "Stalling one" when the thrower calls
-  "Disc space".
+- Strength: strong
+- Situation: (a) The marker has said nothing yet when the thrower calls "Straddle".
+  (b) The marker has said "Stalling one" when the thrower calls "Disc space".
 - What the text says: 18.1.3: "After all marking infractions listed in 18.1.1 and where
   play has not stopped, the marker must resume the stall count with the number last fully
   uttered before the call, minus one (1)." In (a) there is no such number; in (b) the result
   is zero, but 9.1 counts "from one (1) to ten (10)". It also does not say whether the
   marker must say "Stalling" again (18.1.1.1.2 calls it a fast count to "not start or
   restart the stall count with “Stalling”"; 18.2.5.3 exempts only travel).
-- Lean evidence (reachable, frames on and off): `gap008_nothing`: path `counted 0`, accepted straddle has no successor. `gap008_zero`: path `counted 1`, accepted straddle gives a compiled transition to "Stalling zero".
+- Reviewer's strongest counter-argument: none succeeds; "where play has not stopped" and the
+  separate contact rule (17.6.1.3, "resume ... at one") remove other overlaps, but nothing
+  defines x with no number uttered, and "zero" conflicts with 9.1.
+- Lean evidence (reachable, frames on and off): `gap008_nothing`: path `counted 0`, accepted
+  straddle has no successor. `gap008_zero`: path `counted 1`, accepted straddle gives a
+  compiled transition to "Stalling zero".
 - Possible resolutions: (a) floor at "Stalling one"; (b) x = 0 when nothing was uttered;
   (c) say whether "Stalling" must be repeated.
 
 ### GAP-009: Time-out with none remaining: base count undefined, and "seconds" added to a count
 
 - Rules involved: 20.4, 20.3.6, 9.5
-- Type: ambiguous wording / missing case
+- Type: missing case
+- Strength: strong (the part about attempts during dead play: weak)
 - Situation: At "Stalling five", the thrower calls a time-out, but their team has none
   left. (Also: the same attempt during a stoppage, when play is not live.)
 - What the text says: 20.4: "If the thrower attempts to call a time-out while play is live
   and when their team has no remaining time-outs, play is stopped. The marker must add two
   (2) seconds to the stall count they would have restarted play on before restarting play
   with a check. If this results in a stall count of ten (10) or above, this is a "stall-out"
-  turnover." "The stall count they would have restarted play on" is not defined: it is not
-  a granted time-out (20.3.6, max 9), and not a call (9.5.5, max 6). "Two seconds" is added
-  to a count of numbers. The attempt when play is not live is not covered at all.
-- Lean evidence (reachable, frames on and off): `gap009_no_timeouts`: path `counted 5`, event `timeOut false false` has no successor; there is no constructor for 20.4.
+  turnover." "the stall count they would have restarted play on" is not defined: it is not
+  a granted time-out (20.3.6, max 9), and a time-out is not a "Call" in the Definitions
+  (9.5.5). "Two seconds" is added to a count of numbers.
+- Reviewer's strongest counter-argument: play stops, so 9.5 governs; "two seconds" can be
+  read as two numbers given 9.1's one-second intervals; during dead play the restart
+  already runs under 9.5, so "nothing extra" is defensible. Why it mostly fails: the base
+  count still points to no rule.
+- Lean evidence (reachable, frames on and off): `gap009_no_timeouts`: path `counted 5`,
+  event `timeOut false false` has no successor; there is no constructor for 20.4.
 - Possible resolutions: (a) base = 20.3.6 value, + 2; (b) base = 9.5.5 value, + 2;
   (c) base = last number uttered, + 2; and state what happens when play is dead.
 
-### GAP-005: Retracting (or wrongly making) an infraction call has no stall-count outcome
+### GAP-005: Retracting a travel or contact call, or a marking infraction with no pass
 
-- Rules involved: 15.2, 15.9.3, 15.11, 9.5, 18.1.3, 17.6.1.3, 18.2.5
+- Rules involved: 15.2, 15.9.3, 15.11, 9.5, 18.1.2.1, 18.1.3, 17.6.1.3, 18.2.5
 - Type: missing case
-- Situation: At "Stalling five", the defence calls "Travel"; then the caller realises it
-  was wrong and calls "Retracted". Same for a thrower who calls "Straddle" or "Contact"
-  and retracts.
+- Strength: weak
+- Situation: At "Stalling five", the defence calls "Travel" and then calls "Retracted". Same
+  for a thrower who calls "Contact", or "Straddle" with no pass thrown, and retracts.
 - What the text says: 15.11: "If a player making any call subsequently determines that
   their call was incorrect, they can retract the call, by calling "Retracted". Play resumes
   as if an accepted breach has been caused by that player." 15.2: "Infractions do not stop
-  play." 9.5 only applies "After a stoppage in play", and the infraction rules (18.1.3,
-  17.6.1.3, 18.2.5) cover only the infraction itself, not "an accepted breach" by the
-  caller. 15.9.3 ("The stall count resumes as if an accepted breach has been caused by the
-  player who initiated the stoppage incorrectly.") presupposes a stoppage, which an
-  infraction does not cause.
-- Lean evidence (reachable, frames on and off): `gap005_retracted_travel`: path `counted 5`, event `call travel retracted` has no successor.
+  play." 9.5 only applies "After a stoppage in play". 18.1.2.1 covers one case: "If a pass
+  has been completed, a contested or retracted marking infraction must be treated as a
+  violation by the offence, and the disc must be returned to the thrower." Not covered:
+  retracted travel and contact infractions, and retracted marking infractions where no pass
+  was completed. 15.9.3 presupposes a stoppage, which an infraction does not cause.
+- Reviewer's strongest counter-argument: infractions do not stop play, so "Play resumes" has
+  nothing to resume; 9.1/9.3 then say the marker simply continues, and the travel pause
+  (18.2.5.2) ends at once because the pivot was correct. Why it only partly succeeds: that
+  default gives a count, but it makes 15.11's "as if an accepted breach" sentence empty for
+  infractions, and leaves open whether a minus-one already applied under 18.1.3 is undone.
+- Lean evidence (reachable, frames on and off): `gap005_retracted_travel`: path
+  `counted 5`, event `call travel retracted` has no successor.
 - Possible resolutions: (a) the count simply continues; (b) apply 9.5.1/9.5.2 values
   without stopping play; (c) restrict 15.11's "as if an accepted breach" to calls that
   stopped play.
@@ -211,26 +299,31 @@ Other modelling choices that could hide or create gaps:
 
 ## Unstated assumption
 
-### GAP-002: Nothing says what happens to the count when the thrower changes
+### GAP-002: A completed pass where the same defender marks the new thrower
 
-- Rules involved: 9.1, 9.4, 12.2, 13.1, 9.5.5
+- Rules involved: 9.1, 9.3.1, 9.4, 12.2, 18.1.1.1.5
 - Type: unstated assumption (not a contradiction: every player assumes a new thrower gets a
-  fresh count; the text never says so)
-- Situation: At "Stalling five", the thrower completes a pass. Or the pass is incomplete
-  (turnover). What count does the next thrower face?
+  fresh count; the text never says so in this case)
+- Strength: weak
+- Situation: At "Stalling five", the thrower completes a pass, and the same defender who
+  was marking now marks the new thrower (e.g. a switch-heavy zone).
 - What the text says: 9.1: the stall count is administered "on the thrower"; 12.2 "After
   establishing possession, that player becomes the thrower." The only reset rule is 9.4:
   "If the marker moves beyond the appropriate three (3) metre radius, or a different player
-  becomes the marker, the stall count must be restarted at “Stalling one (1)”." The reset
-  is tied to the *marker* changing, not the thrower. If the same defender marks the new
-  thrower, no rule restarts the count. Related: for calls that change possession with a
-  stoppage (accepted stall-out, turnover, goal), 9.5.5 "After all other calls ... the stall
-  count restarts at maximum six (6)" applies literally, so after an accepted stall-out at
-  ten the *new* offence's thrower would restart at "Stalling six".
-- Lean evidence (reachable, frames on and off): `gap002_pass`: path `counted 5` (pivot, marker says one to five), event `pass .complete` has no successor; there is no `pass` constructor. Literal consequence: `gap002_stallout_six` (accepted stall-out at "ten" → restart at six).
+  becomes the marker, the stall count must be restarted at “Stalling one (1)”." Covered
+  cases (now in the model): after a turnover the marker is necessarily a different player
+  (the defence changes), so 9.4 restarts the count (`turnover_restarts`); after a completed
+  pass to a thrower with a different marker, 9.4 applies too. Only the same-marker case has
+  no reset rule.
+- Reviewer's strongest counter-argument: 9.3.1 speaks of *starting* a count, 9.1 says a
+  count runs "from one (1)", 18.1.1.1.5 ("does not start the stall count from the correct
+  number") presupposes a start number, and 9.5 "resumed" presupposes the same thrower. Why
+  it only partly succeeds: these strongly imply a fresh count for a new thrower, but none of
+  them says when an old count ends.
+- Lean evidence (reachable, frames on and off): `gap002_same_marker`: path `counted 5`,
+  event `pass completeSameMarker` has no successor. `not_total` uses this witness.
 - Possible resolutions: (a) a new thrower always starts at "Stalling one"; (b) state that
-  the count belongs to the thrower and ends when the thrower releases the disc; (c) exclude
-  possession-changing calls from 9.5.
+  the count belongs to the thrower and ends when the thrower releases the disc.
 
 ---
 
@@ -239,25 +332,45 @@ Other modelling choices that could hide or create gaps:
 ### GAP-001: No resulting state when the marker counts illegally
 
 - Rules involved: 9.1, 9.3, 18.1.1.1.1
-- Type: observation (moved out of the gaps: the rules consistently treat the uttered
-  number as the count, e.g. 13.2.2 "first starts to say the word “ten”", 9.6.1 / 18.1.3
-  "fully uttered", and make illegality a matter for a fast-count call; only a state model
-  needs the reading spelled out)
+- Type: observation (modelling note, not a rule gap)
 - Situation: The marker is 5 m from the thrower (or a teammate is double-teaming, or the
   count is paused after a travel) and says the next number anyway.
-- What the text says: 9.1: "The marker administers a stall count on the thrower by
-  announcing “Stalling” and then counting from one (1) to ten (10)." 9.3: "The marker may
-  only start and continue a stall count when: 9.3.1. Play is live, or once a pivot point is
-  established after a turnover; 9.3.2. They are within three (3) metres of the thrower’s
-  pivot point, or the pivot location if the thrower is not at that location; and 9.3.3. All
-  defenders are legally positioned (Section 18.1)." 9.3 is a prohibition: it never says
-  what the count *is* after an illegal utterance (does the number count? 9.6.1 and 18.1.3
-  refer to numbers "fully uttered", legal or not). The remedy is a separate call,
-  18.1.1.1.1 "starts or continues the stall count illegally".
-- Lean evidence (reachable, frames on and off): `gap001_illegal_count` on the reachable state of path `[pivotEstablished, markerLeaves]` (marker out of range); event `utter` has no successor.
-- Possible resolutions: (a) illegally uttered numbers still count (so 9.6.1/18.1.3 use
-  them); (b) they are void and the count stays where it was; (c) declare this out of scope
-  for a state model, since the only consequence is the availability of a fast-count call.
+- What the text says: 9.3: "The marker may only start and continue a stall count when:
+  9.3.1. Play is live, or once a pivot point is established after a turnover; 9.3.2. They
+  are within three (3) metres of the thrower’s pivot point, or the pivot location if the
+  thrower is not at that location; and 9.3.3. All defenders are legally positioned (Section
+  18.1)." 9.3 is a prohibition; it does not say what the count is after an illegal
+  utterance. The remedy is a call, 18.1.1.1.1 "starts or continues the stall count
+  illegally".
+- Reviewer's strongest counter-argument (accepted, hence the move): each situation has a
+  rule (9.4 for leaving the radius, 9.3.3 with 18.1.3.1 "must not resume counting until any
+  illegal positioning has been corrected", 18.2.5.2 for the pause), and the text consistently
+  treats the number actually said as the count: 13.2.2 "first starts to say the word “ten”",
+  9.6.1 "last agreed number fully uttered", 18.1.3 "number last fully uttered". Illegality
+  only gives the thrower a call.
+- Lean evidence: `gap001_illegal_count` (path `[pivotEstablished, markerLeaves]`, `utter`
+  has no successor). The model could adopt the reviewer's reading (uttered numbers count).
+- Possible resolutions: model illegal utterances as counting, with the fast-count call as
+  the only consequence.
+
+### GAP-004: Pick: resolved by 9.5.5; residual: whose breach is a pick?
+
+- Rules involved: 9.5.5, 18.3.1, 18.3.2, 9.5.4, 15.9.3, 15.11
+- Type: observation (the original "pick is both an accepted breach and an other call"
+  conflict is resolved)
+- What the text says: 9.5.5: "After all other calls, including “pick”, the stall count
+  restarts at maximum six (6)." The Introduction: "some rules cover specific situations and
+  override the general case." 18.3.1 allows obstruction "by another player" of either team,
+  and the only remedy is positional (18.3.2: "the obstructed player may move to the agreed
+  position they would have otherwise occupied if the obstruction had not occurred").
+- Reviewer's verdict (accepted): refuted at its core. 9.5.5 names pick itself, and the
+  conflict with 9.5.1/9.5.2 only appeared because the model assumed the obstructor's team
+  "breached". Residual: no rule says whose breach a pick is. The model now encodes a pick
+  as no one's breach.
+- Remaining overlap in the model: a *retracted* pick (15.11, "as if an accepted breach" by
+  the caller → "one") vs 9.5.5 "including pick" ("six"); similarly 9.5.4 and 15.9.3. The
+  reviewer judged these weaker still ("all other" = not covered by 9.5.1-9.5.4).
+- Lean evidence: `gap004_retracted_pick` (path `counted 7`, retracted pick: "one" vs "six").
 
 ---
 
@@ -277,6 +390,7 @@ them yet.
 - "Accepted" (9.5) and "not contested" (17.6.1.3) are used for apparently the same
   outcome; "Contact" is called an infraction although 15.2 limits infractions to Marking and
   Travel breaches.
-- 19.1.2: an injury charged as a team time-out could fall under 20.3.6 or 9.5.5.
+- 15.7: a discussion with no call is "deemed to have been made" as a call of unspecified
+  kind, so it falls to 9.5.5 by default (reviewer's note).
 - 9.5.5.1 (call involving the thrower plus a separate receiving breach) needs two
   simultaneous calls and is still a TODO in the model.

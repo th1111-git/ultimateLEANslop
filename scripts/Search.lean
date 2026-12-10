@@ -19,11 +19,13 @@ def allCalls : List Call :=
   ([MarkingKind.fastCount, .straddle, .discSpace, .wrapping, .doubleTeam, .vision].map .marking) ++
   [.markingViolation, .contact, .travel] ++ sides.map .pick ++ bools.map .stallOut ++
   sides.map .checkViolation ++ sides.map .foul ++ sides.map .violation ++ sides.map .turnover ++
-  sides.map .goal ++ sides.map .injury ++ sides.map .technical
+  sides.map .goal ++ (sides.flatMap fun c => bools.map (.injury c)) ++ sides.map .technical ++
+  [.offsettingFouls]
 def allRes : List Resolution := [.accepted, .contested, .retracted, .noEffect, .incorrect]
 def allEvents : List Event :=
   [.utter, .markerLeaves, .markerReturns] ++ bools.map .markerSwitch ++ bools.map .positioning ++
-  [.pivotEstablished, .delayWarning, .pass .complete, .pass .incomplete] ++
+  [.pivotEstablished, .delayWarning, .pass .completeNewMarker, .pass .completeSameMarker,
+   .pass .incomplete] ++
   (allCalls.flatMap fun c => allRes.map (.call c)) ++ [.check] ++
   (bools.flatMap fun a => bools.map (.timeOut a))
 
@@ -48,7 +50,8 @@ def totFamily (s : State) : Event → String
   | .delayWarning => "FRAME-delayWarning"
   | .check => "FRAME-check"
   | .call c r =>
-      if c.isInfraction && (r == .retracted || r == .incorrect) then "GAP-005"
+      if c == .offsettingFouls && (r == .retracted || r == .incorrect) then "ART-offsetting-one-event"
+      else if c.isInfraction && (r == .retracted || r == .incorrect) then "GAP-005"
       else if c.isMarking && r == .accepted then "GAP-008"
       else if isRestart s.count then "GAP-003" else "UNCLASSIFIED"
   | .timeOut true false => if isRestart s.count then "GAP-003" else "UNCLASSIFIED"
@@ -56,7 +59,9 @@ def totFamily (s : State) : Event → String
 
 def detFamily : Event → String
   | .markerSwitch true => "GAP-006"
-  | .call (.pick _) _ => "GAP-004"
+  | .call (.pick _) _ => "GAP-004-obs"
+  | .call .offsettingFouls _ => "GAP-011"
+  | .call (.injury _ true) _ => "GAP-012"
   | .call (.stallOut true) _ => "GAP-007"
   | .call (.checkViolation _) _ => "GAP-010"
   | _ => "UNCLASSIFIED"

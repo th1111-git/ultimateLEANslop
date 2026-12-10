@@ -1,8 +1,8 @@
 reachable states: 456 of 1056 (frames on: 456)
-families over ALL states, frames off: [ART-after-ten, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
-families over ALL states, frames on : [ART-after-ten, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
-families over REACHABLE, frames off : [ART-after-ten, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
-families over REACHABLE, frames on  : [ART-after-ten, GAP-001, GAP-002, GAP-003, GAP-004, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010]
+families over ALL states, frames off: [ART-after-ten, ART-offsetting-one-event, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
+families over ALL states, frames on : [ART-after-ten, ART-offsetting-one-event, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
+families over REACHABLE, frames off : [ART-after-ten, ART-offsetting-one-event, FRAME-check, FRAME-delayWarning, FRAME-pivot, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
+families over REACHABLE, frames on  : [ART-after-ten, ART-offsetting-one-event, GAP-001, GAP-002, GAP-003, GAP-004-obs, GAP-005, GAP-006, GAP-007, GAP-008, GAP-009, GAP-010, GAP-011, GAP-012]
 --- minimal reachable counterexample per family (frames off) ---
 ART-after-ten [T] path=[call (stallOut false) (contested),
  check,
@@ -17,6 +17,15 @@ ART-after-ten [T] path=[call (stallOut false) (contested),
   defenceLegal := true,
   delayWarned := false }
     event=utter
+    successors=[]
+ART-offsetting-one-event [T] path=[]
+    state={ phase := awaitingPivot,
+  count := restartAt 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call (offsettingFouls) (retracted)
     successors=[]
 FRAME-check [T] path=[]
     state={ phase := awaitingPivot,
@@ -61,7 +70,7 @@ GAP-002 [T] path=[]
   markerInRange := true,
   defenceLegal := true,
   delayWarned := false }
-    event=pass (PassResult.complete)
+    event=pass (completeSameMarker)
     successors=[]
 GAP-003 [T] path=[]
     state={ phase := awaitingPivot,
@@ -74,7 +83,7 @@ GAP-003 [T] path=[]
   (marking (MarkingKind.fastCount))
   (contested)
     successors=[]
-GAP-004 [D] path=[pivotEstablished, utter]
+GAP-004-obs [D] path=[pivotEstablished, utter]
     state={ phase := live,
   count := uttered 1,
   paused := false,
@@ -183,6 +192,46 @@ GAP-010 [D] path=[call (stallOut false) (contested)]
    delayWarned := false },
  { phase := stopped,
    count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false }]
+GAP-011 [D] path=[pivotEstablished, utter]
+    state={ phase := live,
+  count := uttered 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call (offsettingFouls) (accepted)
+    successors=[{ phase := stopped,
+   count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false },
+ { phase := stopped,
+   count := restartAt 2,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false }]
+GAP-012 [D] path=[pivotEstablished, utter]
+    state={ phase := live,
+  count := uttered 1,
+  paused := false,
+  markerInRange := true,
+  defenceLegal := true,
+  delayWarned := false }
+    event=call (injury (offence) true) (noEffect)
+    successors=[{ phase := stopped,
+   count := restartAt 1,
+   paused := false,
+   markerInRange := true,
+   defenceLegal := true,
+   delayWarned := false },
+ { phase := stopped,
+   count := restartAt 2,
    paused := false,
    markerInRange := true,
    defenceLegal := true,
