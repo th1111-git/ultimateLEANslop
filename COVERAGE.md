@@ -33,7 +33,7 @@ are not in `refs/`; their rules are not covered here.
 | 1.3.7 | UNMAPPED | | |
 | 1.3.8 | UNMAPPED | | |
 | 1.3.9 | UNMAPPED | | |
-| 1.3.10 | UNMAPPED | | |
+| 1.3.10 | INPUT | `UltimateLEAN.Play.Event.call` | whether a call is made is the caller's judgment |
 | 1.4 | UNMAPPED | | |
 | 1.5 | UNMAPPED | | |
 | 1.5.1 | UNMAPPED | | |
@@ -53,16 +53,16 @@ are not in `refs/`; their rules are not covered here.
 | 1.7.1 | UNMAPPED | | |
 | 1.7.2 | UNMAPPED | | |
 | 1.7.3 | UNMAPPED | | |
-| 1.7.4 | UNMAPPED | | |
+| 1.7.4 | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit`; stop via `Core.r_16_1_attempt`; missing procedure A25 |
 | 1.8 | UNMAPPED | | |
 | 1.9 | UNMAPPED | | |
-| 1.10 | UNMAPPED | | |
-| 1.10.1 | UNMAPPED | | |
-| 1.10.2 | UNMAPPED | | |
-| 1.11 | UNMAPPED | | |
-| 1.12 | UNMAPPED | | |
-| 1.12.1 | UNMAPPED | | |
-| 1.12.2 | UNMAPPED | | |
+| 1.10 | INPUT | `UltimateLEAN.Play.Event.respond` | who discusses; responses carry no responder |
+| 1.10.1 | INPUT | `UltimateLEAN.Play.Event.respond` | informing a team-mate precedes `retract` / `accept` |
+| 1.10.2 | INPUT | `UltimateLEAN.Play.Event.respond` | who may take part in the discussion |
+| 1.11 | INPUT | `UltimateLEAN.Play.Event.call`, `UltimateLEAN.Play.Event.respond` | players make and resolve all calls |
+| 1.12 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_1_12` |  |
+| 1.12.1 | INPUT | `UltimateLEAN.Play.Event.respond` | folded into `cannotAgree t` |
+| 1.12.2 | INPUT | `UltimateLEAN.Play.Event.respond` | folded into `cannotAgree t` |
 | 2.1 | UNMAPPED | | |
 | 2.2 | UNMAPPED | | |
 | 2.3 | UNMAPPED | | |
@@ -99,7 +99,7 @@ are not in `refs/`; their rules are not covered here.
 | 7.4 | UNMAPPED | | |
 | 7.5 | UNMAPPED | | |
 | 7.5.1 | UNMAPPED | | |
-| 7.5.2 | UNMAPPED | | |
+| 7.5.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_7_5_2_ground` | partial: brick restart P5; stop at the call is `Core.r_16_1_call` |
 | 7.6 | UNMAPPED | | |
 | 7.7 | UNMAPPED | | |
 | 7.8 | UNMAPPED | | |
@@ -143,22 +143,22 @@ are not in `refs/`; their rules are not covered here.
 | 9.5.5.2 | UNMAPPED | | |
 | 9.6 | UNMAPPED | | |
 | 9.6.1 | UNMAPPED | | |
-| 10.1 | UNMAPPED | | |
-| 10.2 | UNMAPPED | | |
-| 10.2.1 | UNMAPPED | | |
-| 10.2.2 | UNMAPPED | | |
-| 10.2.2.1 | UNMAPPED | | |
-| 10.2.2.2 | UNMAPPED | | |
-| 10.2.2.3 | UNMAPPED | | |
-| 10.2.3 | UNMAPPED | | |
+| 10.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_5_discIn`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2`, `UltimateLEAN.Play.Calls.Core.r_10_6_2` | plus theorem `Calls.stopped_exits` |
+| 10.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
+| 10.2.1 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
+| 10.2.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
+| 10.2.2.1 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
+| 10.2.2.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
+| 10.2.2.3 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
+| 10.2.3 | INPUT | `UltimateLEAN.Play.Event.check` | `stationaryPositioned` judgment |
 | 10.3 | UNMAPPED | | |
-| 10.4 | UNMAPPED | | |
-| 10.5 | UNMAPPED | | |
-| 10.6 | UNMAPPED | | |
-| 10.6.1 | UNMAPPED | | |
-| 10.6.1.1 | UNMAPPED | | |
-| 10.6.1.2 | UNMAPPED | | |
-| 10.6.2 | UNMAPPED | | |
+| 10.4 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_4` |  |
+| 10.5 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_5_warning`, `UltimateLEAN.Play.Calls.Core.r_10_5_discIn` |  |
+| 10.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2`, `UltimateLEAN.Play.Calls.Core.r_10_6_2` |  |
+| 10.6.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2` |  |
+| 10.6.1.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_6_1_1` |  |
+| 10.6.1.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_6_1_2` |  |
+| 10.6.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_6_2` |  |
 | 10.7 | UNMAPPED | | |
 | 10.7.1 | UNMAPPED | | |
 | 10.7.2 | UNMAPPED | | |
@@ -207,7 +207,7 @@ are not in `refs/`; their rules are not covered here.
 | 13.1.2 | UNMAPPED | | |
 | 13.1.3 | UNMAPPED | | |
 | 13.1.4 | UNMAPPED | | |
-| 13.2 | UNMAPPED | | |
+| 13.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_2_stop` | partial: turnover itself P3 |
 | 13.2.1 | UNMAPPED | | |
 | 13.2.2 | UNMAPPED | | |
 | 13.2.3 | UNMAPPED | | |
@@ -215,7 +215,7 @@ are not in `refs/`; their rules are not covered here.
 | 13.2.5 | UNMAPPED | | |
 | 13.2.6 | UNMAPPED | | |
 | 13.2.7 | UNMAPPED | | |
-| 13.3 | UNMAPPED | | |
+| 13.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_3_call`, `UltimateLEAN.Play.Calls.Core.r_13_3_contest`, `UltimateLEAN.Play.Calls.Core.r_13_3_unresolved` |  |
 | 13.4 | UNMAPPED | | |
 | 13.4.1 | UNMAPPED | | |
 | 13.4.2 | UNMAPPED | | |
@@ -243,39 +243,39 @@ are not in `refs/`; their rules are not covered here.
 | 14.1 | UNMAPPED | | |
 | 14.1.1 | UNMAPPED | | |
 | 14.1.2 | UNMAPPED | | |
-| 14.2 | UNMAPPED | | |
+| 14.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_14_2_call`, `UltimateLEAN.Play.Calls.Core.r_14_2_contest`, `UltimateLEAN.Play.Calls.Core.r_14_2_retract` |  |
 | 14.3 | UNMAPPED | | |
 | 14.4 | UNMAPPED | | |
-| 15.1 | UNMAPPED | | |
+| 15.1 | TYPE/CONST | `UltimateLEAN.Play.CallType.foul` | non-minor contact is a judgment |
 | 15.1.1 | UNMAPPED | | |
-| 15.2 | UNMAPPED | | |
-| 15.3 | UNMAPPED | | |
-| 15.4 | UNMAPPED | | |
-| 15.5 | UNMAPPED | | |
-| 15.5.1 | UNMAPPED | | |
-| 15.6 | UNMAPPED | | |
-| 15.7 | UNMAPPED | | |
-| 15.8 | UNMAPPED | | |
-| 15.9 | UNMAPPED | | |
-| 15.9.1 | UNMAPPED | | |
-| 15.9.2 | UNMAPPED | | |
+| 15.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_2` | category is `CallType.infraction` |
+| 15.3 | TYPE/CONST | `UltimateLEAN.Play.CallType.violation` |  |
+| 15.4 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` | no consequence stated (A22) |
+| 15.5 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` |  |
+| 15.5.1 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` |  |
+| 15.6 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` |  |
+| 15.7 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_7` | first sentence's stop is `Core.r_16_1_call` |
+| 15.8 | INPUT | `UltimateLEAN.Play.Event.respond` | via `incorrect t` |
+| 15.9 | INPUT | `UltimateLEAN.Play.Event.respond` | `incorrect t` |
+| 15.9.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_1` |  |
+| 15.9.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_2` |  |
 | 15.9.3 | UNMAPPED | | |
-| 15.10 | UNMAPPED | | |
-| 15.11 | UNMAPPED | | |
+| 15.10 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_10` |  |
+| 15.11 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_11` | partial: count P2 |
 | 15.12 | UNMAPPED | | |
-| 15.13 | UNMAPPED | | |
-| 16.1 | UNMAPPED | | |
-| 16.2 | UNMAPPED | | |
-| 16.2.1 | UNMAPPED | | |
-| 16.2.2 | UNMAPPED | | |
-| 16.2.3 | UNMAPPED | | |
-| 16.2.4 | UNMAPPED | | |
-| 16.2.4.1 | UNMAPPED | | |
-| 16.2.4.2 | UNMAPPED | | |
-| 16.2.4.2.1 | UNMAPPED | | |
-| 16.3 | UNMAPPED | | |
-| 16.3.1 | UNMAPPED | | |
-| 16.3.2 | UNMAPPED | | |
+| 15.13 | EXCLUDED |  | refers to the WFDF Hand Signals, absent from `refs/` (S7); manner of communicating, no state |
+| 16.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_1_call`, `UltimateLEAN.Play.Calls.Core.r_16_1_attempt` |  |
+| 16.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_2`, `UltimateLEAN.Play.Calls.Core.r_16_2_3_called`, `UltimateLEAN.Play.Calls.Core.r_16_2_3_occurs` |  |
+| 16.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_1` |  |
+| 16.2.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_2` |  |
+| 16.2.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_3_called`, `UltimateLEAN.Play.Calls.Core.r_16_2_3_occurs` |  |
+| 16.2.4 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_pull` |  |
+| 16.2.4.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_late`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_late_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_playOn` |  |
+| 16.2.4.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_2`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_late`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_late_pull` |  |
+| 16.2.4.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_1` |  |
+| 16.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_1`, `UltimateLEAN.Play.Calls.Core.r_16_3_2` | "not superseded" lives in the Calls Textual layer |
+| 16.3.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_1` |  |
+| 16.3.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_2` |  |
 | 17.1 | UNMAPPED | | |
 | 17.1.1 | UNMAPPED | | |
 | 17.2 | UNMAPPED | | |
@@ -297,7 +297,7 @@ are not in `refs/`; their rules are not covered here.
 | 17.6.1 | UNMAPPED | | |
 | 17.6.1.1 | UNMAPPED | | |
 | 17.6.1.2 | UNMAPPED | | |
-| 17.6.1.3 | UNMAPPED | | |
+| 17.6.1.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_17_6_1_3` | partial: stall reset P2 |
 | 17.7 | UNMAPPED | | |
 | 17.7.1 | UNMAPPED | | |
 | 17.7.2 | UNMAPPED | | |
@@ -324,15 +324,15 @@ are not in `refs/`; their rules are not covered here.
 | 18.1.1.5.1 | UNMAPPED | | |
 | 18.1.1.5.2 | UNMAPPED | | |
 | 18.1.1.6 | UNMAPPED | | |
-| 18.1.2 | UNMAPPED | | |
+| 18.1.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_1_2`, `UltimateLEAN.Play.Calls.Core.r_18_1_2_contactReading` |  |
 | 18.1.2.1 | UNMAPPED | | |
 | 18.1.3 | UNMAPPED | | |
 | 18.1.3.1 | UNMAPPED | | |
-| 18.1.4 | UNMAPPED | | |
-| 18.1.4.1 | UNMAPPED | | |
-| 18.1.4.2 | UNMAPPED | | |
-| 18.1.4.3 | UNMAPPED | | |
-| 18.1.4.4 | UNMAPPED | | |
+| 18.1.4 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_1_4` |  |
+| 18.1.4.1 | INPUT | `UltimateLEAN.Play.Event.call` | `MVGround.notCorrected` |
+| 18.1.4.2 | INPUT | `UltimateLEAN.Play.Event.call` | `MVGround.noCount` |
+| 18.1.4.3 | INPUT | `UltimateLEAN.Play.Event.call` | `MVGround.egregious` |
+| 18.1.4.4 | INPUT | `UltimateLEAN.Play.Event.call` | `MVGround.pattern` |
 | 18.1.5 | UNMAPPED | | |
 | 18.2 | UNMAPPED | | |
 | 18.2.1 | UNMAPPED | | |
@@ -348,13 +348,13 @@ are not in `refs/`; their rules are not covered here.
 | 18.2.4.3 | UNMAPPED | | |
 | 18.2.4.4 | UNMAPPED | | |
 | 18.2.4.5 | UNMAPPED | | |
-| 18.2.5 | UNMAPPED | | |
+| 18.2.5 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_5` | sub-clauses 18.2.5.1–.3 stay UNMAPPED (P2/P7) |
 | 18.2.5.1 | UNMAPPED | | |
 | 18.2.5.2 | UNMAPPED | | |
 | 18.2.5.3 | UNMAPPED | | |
-| 18.2.6 | UNMAPPED | | |
-| 18.2.7 | UNMAPPED | | |
-| 18.2.8 | UNMAPPED | | |
+| 18.2.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_6` | partial: remedy P7 |
+| 18.2.7 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_7` |  |
+| 18.2.8 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_8` |  |
 | 18.3 | UNMAPPED | | |
 | 18.3.1 | UNMAPPED | | |
 | 18.3.1.1 | UNMAPPED | | |
@@ -367,9 +367,9 @@ are not in `refs/`; their rules are not covered here.
 | 19.1.3 | UNMAPPED | | |
 | 19.1.4 | UNMAPPED | | |
 | 19.1.5 | UNMAPPED | | |
-| 19.1.6 | UNMAPPED | | |
+| 19.1.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_19_1_6`, `UltimateLEAN.Play.Calls.Core.r_19_1_6_end` | partial: "completion or turnover stands" P6 |
 | 19.2 | UNMAPPED | | |
-| 19.2.1 | UNMAPPED | | |
+| 19.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_19_2_1` | 19.2.1.1/.2 stay UNMAPPED (P6) |
 | 19.2.1.1 | UNMAPPED | | |
 | 19.2.1.2 | UNMAPPED | | |
 | 19.2.2 | UNMAPPED | | |
@@ -388,3 +388,7 @@ are not in `refs/`; their rules are not covered here.
 | 20.3.5 | UNMAPPED | | |
 | 20.3.6 | UNMAPPED | | |
 | 20.4 | UNMAPPED | | |
+| Def:Call | TYPE/CONST | `UltimateLEAN.Play.CallType` | Definitions "Call"; terms list vs 14.2, 19.2.1 (A18) |
+| Def:Stoppage of play | TYPE/CONST | `UltimateLEAN.Play.Calls.stoppageOfPlayDef` | compared with 10.1 by `Calls.stoppage_lists` (A17) |
+| Def:Affect the play | INPUT | `UltimateLEAN.Play.Event.claimAffected`, `UltimateLEAN.Play.Event.respond` | judgment |
+| Def:Spirit Stoppage | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit` |

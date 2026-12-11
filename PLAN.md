@@ -738,3 +738,4 @@ Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer 
 
 **Arbiter decisions (pointers)**
 
+- DEC-001 (P1, D1 then D3, AUTO-DECISION, revised by arbiter): 16.2.4 "the pass" after the pull has two readings, both encoded; slot field `throwInvolved : none | pull | pass`, view pull flag on `held` / `caught` / `onGround`; candidate A5 ambiguous wording, provisional.

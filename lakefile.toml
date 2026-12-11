@@ -17,3 +17,7 @@ rev = "v4.36.0"
 [[lean_exe]]
 name = "search"
 root = "scripts.Search"
+
+[[lean_exe]]
+name = "callssearch"
+root = "scripts.CallsSearch"

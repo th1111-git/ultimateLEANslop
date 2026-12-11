@@ -93,4 +93,26 @@ inductive Role
   | otherDefender
   deriving DecidableEq, Repr
 
+/-- A side relative to possession (PLAN.md §3.1). "Offensive player: A player whose team is in
+possession of the disc"; "Defensive player: Any player whose team is not in possession of the
+disc" (Definitions). -/
+inductive Side
+  | offence
+  | defence
+  deriving DecidableEq, Repr
+
+def Side.other : Side → Side
+  | .offence => .defence
+  | .defence => .offence
+
+/-- The side a role plays on. "Thrower: The offensive player in possession of the disc, ...";
+"Receivers: All offensive players other than the thrower"; "Marker: The defensive player who
+may call the stall count on the thrower" (Definitions). `otherDefender` is any other
+defensive player. -/
+def Role.side : Role → Side
+  | .thrower => .offence
+  | .receiver => .offence
+  | .marker => .defence
+  | .otherDefender => .defence
+
 end UltimateLEAN.Play
