@@ -118,6 +118,99 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   marked as a legacy deviation from 18.1.3. No GAP entry, no gap made provisional (D5 not
   triggered: no gap witness depends on this decision).
 
+## DEC-004: Disc state after a turnover transfer when the disc was held (AUTO-DECISION)
+- Phase: P3    Rule applied: D2 (excludes (a) and (c)), then D4 (type of the remaining option); H1–H6 checked, no standing answer covers it, D1 and D3 not applicable
+- Question: E-P3-4 (P3 Step A round 1, escalated by rules-reviewer). `transfer` copies
+  `disc = held _`, so after a called transfer (13.2.x reading (a) or (b), 13.2.1) the new
+  offence "holds" the disc: `throwerTeam current` becomes the new team, `def_throw` and Calls'
+  A-pass let it pass without any pick-up, and StallCount sees `held`. The text is silent on how
+  the new team gets the disc: 13.1 / 13.2 "transfers possession of the disc from one team to the
+  other"; Definitions, "Possession of the disc": the disc is "picked up, or is given to them".
+- Options considered: (a) keep `held` (all downstream consequences provisional); (b) new
+  `DiscState.awarded (pull : Bool)`: possession has passed to the team, no player of it has yet
+  picked up or been given the disc, left by `pickUp`; (c) `onGround`.
+- Decision: (b). `held` and `onGround` are both physical claims the text does not make: because
+  `held` is read relative to `offence`, copying it is not "leaving the disc as it is" but asserting
+  that a player of the new offence holds it (the act the definition requires is skipped); (c)
+  asserts the disc is on the ground. Both are invented defaults, which D2 forbids in Core. (b)
+  records only what the text states (team possession changed; the definition's act has not yet
+  happened). D3 does not apply (no competing readings). D4 then fixes the type: (a) one owner,
+  Possession; (b) least state among the admissible options: one constructor with the DEC-001 pull
+  flag (2 values; DiscState 17 → 19); (c) literal: the definition's "picked up, or is given".
+  The missing case stays logged (B7: no rule sequences how the new team gets the disc).
+- Why: D2 is the first rule that applies and rules out (a) and (c) as invented physical defaults;
+  D4 only chooses among what D2 leaves. The reviewer's D4 point that (a) adds no state is not
+  reached, since D4 ranks only admissible options. Proof convenience was not considered.
+- Affects:
+  - `Pos.DiscState`: add `awarded (pull : Bool)`. `transfer` maps `held p ↦ awarded p` and leaves
+    every other disc state unchanged (in air, caught, on ground stay physical);
+    `firstPossessor := false` when the result is `awarded`.
+  - Clauses whose own text puts the disc in a player's hands keep `held`: `r_13_1_2`
+    (interceptor's possession), `r_1_12_disc` (13.3 / 1.12 "returned to the last non-disputed
+    thrower").
+  - `def_pickUp` / `r_13_5`: guard `disc = onGround p ∨ disc = awarded p` → `held p`
+    (E-P3-5: `pickUp` covers "picked up (or is given)"); `firstPossessor` as proposed.
+  - `throwerTeam`: `awarded` → current `none`, previous `lastThrower` (as `onGround`, B9).
+  - `Calls.DiscView` (P1 touch): add `awarded (pull : Bool)`; the projection is literal. Calls'
+    `isHeld` is false on it (A-pass not available); `Assume_Calls` A-pick allows `pickUp` from it.
+    StallCount reads the same `DiscView`, so its `held` guards do not fire on it. P1 and P2
+    verdicts are re-run (regression); any changed verdict is reported, not patched.
+  - Invariants (§5.2): add `awarded` wherever `onGround` appears for "disc loose" and to
+    `pivotReq ≠ none → disc ∈ {...}`.
+  - Raw slice: 470,016 → 525,312 (with DEC-005: 656,640).
+  - Gaps: B7 stays a missing case, witness now an `awarded` state; provisional (D5, depends on
+    DEC-004), as is any gap whose witness passes through `awarded`.
+
+## DEC-005: Owners of 13.4.2 and 13.4.3, and whether "the turnover stands" must be expressible (AUTO-DECISION)
+- Phase: P3    Rule applied: D4 (a) for the owners; D1 for the order in 13.4.3; D4 (b) for the type; H1–H6 checked, no standing answer covers it, D2 does not apply (the text is not silent)
+- Question: Q2 (P3 Step A round 1, escalated by rules-reviewer). P3 §1.6 assigns 13.4.1–13.4.3
+  to "P2 / P7", but neither phase lists 13.4.2 / 13.4.3 (P2 did 13.4.1 only). 13.4.3's "the
+  turnover stands" is a possession effect after a contest, and contest is outside Possession's
+  alphabet; a later `cannotAgree` triggers `r_1_12_disc` (13.3 return). Who owns them, and must
+  the types express "stands"?
+- Options considered: owners Calls / Possession / Infractions (P7) / StallCount; for "stands":
+  no record, a guard that blocks `r_1_12_disc`, or a one-value record in `PCall`.
+- Decision:
+  1. **13.4.2 → Calls** (P1 touch, done in P3). "the thrower can contest if ..." changes only
+     whether a contest is open (`slot`, `wasContested`), which Calls owns. New constructor
+     `Calls.Core.r_13_4_2` on `respond contest`, guard `slot.kind = turnover stallOut` and "the
+     thrower made a completed pass", effect identical to `r_13_3_contest`. The thrower's belief
+     ("not a stall-out" / "fast count") is the judgment carried by the `respond contest` input
+     itself (CLAUDE.md 2), no new parameter. "made a completed pass" is a read-only view bit
+     derived from Possession's slice (e.g. `lastThrowLate` and the pass caught by the offence);
+     if it cannot be derived from existing fields, it returns to the reviewer, no new field is
+     added silently.
+  2. **13.4.3 → Possession.** Its effects, "the turnover stands" (`offence`) and "play restarts
+     with a check" (`checkRequired`), are Possession fields. Possession reads Calls through the
+     view (new derived bit `stallOutContested := slot.kind = turnover stallOut ∧ wasContested`)
+     and the tier-1 outcome `contestOpened (turnover stallOut) _`; this does not put `respond`
+     in Possession's alphabet. The text does not fix the order of contest and pass (D1): encode
+     both, `r_13_4_3_afterContest` on the incomplete-pass events (`discDown`, interception
+     `possessionEstablished`, `discOut`) when `stallOutContested`, and `r_13_4_3_afterPass` on
+     `contestOpened (turnover stallOut)` when the stalled thrower's later pass is already
+     incomplete; drop the second only if Step B shows it unreachable (reported). Effect:
+     reading (a) path (`pcall = called13_2 true`): `offence` unchanged; reading (b) path
+     (`called13_2 false`): `transfer`; both set `checkRequired := true` and
+     `pcall := stallOutStands`. Overlaps with the 13.1 clauses on the same events are reported,
+     not resolved.
+  3. **"Stands" must be expressible.** `PCall` gains one value `stallOutStands` (4 → 5). It is
+     never used as a guard that blocks `r_1_12_disc` (that would be a precedence choice in Core).
+     It exists so that a later 13.3 return (`cannotAgree` → `r_1_12_disc`) reversing a turnover
+     that 13.4.3 says stands is visible: predicate `clash_13_4_3_13_3` and a reachable witness,
+     logged as a candidate contradiction (13.4.3 vs 13.3 / 1.12), provisional (D5, depends on
+     DEC-004 / DEC-005). Without the record the reversal would happen silently.
+- Why: the text is explicit, so D2 does not apply; ownership is D4 (a), one owner per state field,
+  decided by which fields each clause changes (Calls' contest slot vs Possession's `offence` /
+  `checkRequired`). The unordered "contests ... but also attempts a pass" is two readings (D1).
+  D4 (b): one extra `PCall` value is the least state that keeps the 13.4.3 / 13.3 conflict
+  visible. Proof convenience was not considered.
+- Affects: P3 §1.6 row 13.4 (owners: 13.4.1 StallCount, done; 13.4.2 Calls; 13.4.3 Possession);
+  §1 clause table and COVERAGE.md (13.4.2 TRANSITION `Calls.Core.r_13_4_2`; 13.4.3 TRANSITION
+  `Pos.Core.r_13_4_3_afterContest`, `Pos.Core.r_13_4_3_afterPass`); `Pos.PCall`; `Pos.View`
+  (`stallOutContested`); `CallsView` (completed-pass bit); raw slice ×5/4; new candidate clash
+  13.4.3 vs 13.3, provisional.
+- Annotation (P3 Step A review, rules-reviewer): the clause in Decision 2 "this does not put `respond` in Possession's alphabet" (and the premise in Question that contest is outside it) is wrong. `contestOpened` only arises on a `respond contest` event, so `alphabet_sound` forces `respond contest` into Possession's alphabet. Its intent, that an ordinary contest has no possession effect, is kept as the named frame class QP3-contest (listed in REPORT.md). The decision (owners, both orders, `stallOutStands`) is unchanged.
+
 ## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
 - Phase: P2    Rule applied: D8    Revisit in: P5
 - Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'
