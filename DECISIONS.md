@@ -38,3 +38,52 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   Candidate A5 is re-logged as ambiguous wording (R1 missing case vs R2), still provisional
   (depends on DEC-001, D5). The residue of the D4 version (a foul during the pull called after
   the catch was recorded with `passInvolved = true`) is removed by the view's pull flag.
+
+## DEC-002: Type of the "breach side at the call" for 9.5.1 / 9.5.2 / 15.9.3 / 15.11 (AUTO-DECISION)
+- Phase: P2    Rule applied: D1 (the readings), then D4 (the type and owner); D3 not applicable
+- Question: proposal P2 Step A, candidate S3: possession can change between a call and its
+  resolution (breach while the pass is in the air, interception, 16.2.4.2 stops play). 9.5.1
+  "an accepted breach by the defence", 9.5.2 "an accepted breach by the offence", and 15.9.3 /
+  15.11 "as if an accepted breach has been caused by [that player]" do not say whether
+  "defence" / "offence" means the side at the time of the breach (R1) or at the restart (R2).
+  The proposal adds `offenceAtCall : Team` to `Stall.PendingSC`. Is that the right type?
+- Options considered: (a) `offenceAtCall : Team` in StallCount's snapshot, set by
+  `fact_callMade` / `fact_timeOut` from the view's `offence`, never updated; (b)
+  `offenceChanged : Bool` in StallCount, flipped whenever the offence changes; (c) add the
+  field to Calls' `PendingCall` and output both sides in `resolved`; (d) no field, encode only
+  R2 (current offence).
+- Decision: (a). Option (d) is excluded by D1: both readings are supported by the text
+  (9.5 speaks of the breach, which happened under the old possession; 9.5 also speaks of the
+  restart, under the new one), so both are encoded as overlapping clauses via `breachSides`,
+  and 9.5.1 and 9.5.2 (and the `_def` / `_off` pairs of 15.9.3 and 15.11) both fire when the
+  sides differ. R1 cannot be expressed without some record of the offence at the call, because
+  Calls stores `callerTeam` absolutely and reports `callerSide` relative to the current
+  offence only. Among (a)–(c), D4: (a) one owner per field: (a) is a snapshot owned and written
+  only by StallCount; (b) makes StallCount track offence changes, which Possession owns
+  (a second owner of the same fact); (c) changes the approved Calls slice for a fact only
+  StallCount reads. (b) least state: (a) and (b) both add a factor of 2 (raw slice 77,616 as
+  proposed). (c) closest to the text: "the defence" names a team, so a `Team` snapshot is the
+  literal record. (a) wins on (a) and (c).
+- Why: D1 decides that both readings are encoded; it does not fix the type. The readings do
+  not need incompatible types (both are expressible once the at-call offence is stored), so D3
+  does not apply; the remaining choice of type and owner is D4, decided by priority (a) one
+  owner, then (c) literal text. Proof convenience was not considered.
+- Affects: `Stall.PendingSC.offenceAtCall`, `fact_callMade`, `fact_timeOut`, `breachSides`,
+  `r_9_5_1`, `r_9_5_2`, `r_15_9_3_def` / `_off`, `r_15_11_def` / `_off` (15.11 has the same
+  two readings as 15.9.3, so it must also use both sides; the proposal's table marks only
+  15.9.3 with S3, which the implementer must align). Provisional (D5, depends on DEC-002):
+  candidate S3, and any witness of a 9.5.1 / 9.5.2, 15.9.3 `_def` / `_off` or 15.11
+  `_def` / `_off` overlap that exists only through the at-call side (offence changed between
+  call and resolution). S8, S2 and the other S-candidates do not depend on this field and are
+  not made provisional by it.
+
+## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
+- Phase: P2    Rule applied: D8    Revisit in: P5
+- Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'
+  equals `Legacy.start`", listed in P2's scope (PLAN §6, refinement theorems 5.1 (1–4)).
+- Reason: the pull and the transition to the first pick-up belong to StartOfPlay (7, 8.1.1),
+  which does not exist until P5. In P2 the start state `start₂` is a stand-in that already has
+  the pull landed (`disc := onGround true`), so the theorem would only restate the stand-in's
+  definition, not prove that the real pull sequence reaches the legacy start. P2 proves
+  theorems 1, 3 and 4 against `start₂`; theorem 2 is proved in P5 against the real
+  StartOfPlay path from the global `start`. The build is not affected (no `sorry`, H3).

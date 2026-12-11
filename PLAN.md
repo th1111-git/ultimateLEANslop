@@ -739,3 +739,5 @@ Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer 
 **Arbiter decisions (pointers)**
 
 - DEC-001 (P1, D1 then D3, AUTO-DECISION, revised by arbiter): 16.2.4 "the pass" after the pull has two readings, both encoded; slot field `throwInvolved : none | pull | pass`, view pull flag on `held` / `caught` / `onGround`; candidate A5 ambiguous wording, provisional.
+- DEC-002 (P2, D1 then D4, AUTO-DECISION): S3 breach side "defence/offence" read both at the call and at the restart; StallCount snapshot field `offenceAtCall : Team`; S3 and at-call-only 9.5.1/9.5.2, 15.9.3, 15.11 overlaps provisional.
+- DEFERRED-001 (P2, D8, revisit P5): refinement theorem 2 (§5.1, pull/land/pick up = `Legacy.start`) moved to P5, since StartOfPlay does not exist before P5.
