@@ -34,17 +34,53 @@ theorem core_iff {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event} {s' :
     {o : CallOutcome} : Core c v s e s' o ↔ fire c v s e = some (s', o) :=
   ⟨core_fire, fire_core⟩
 
-/-! ## Alphabet (proposal §3.6) -/
+/-! ## Alphabet (proposal §3.6; P2 §3.8) -/
 
-/-- The Calls alphabet: every event that some Calls clause mentions. In P1 this is every
-event; later phases add events outside it (`utter`, `markerLeaves`, `timeOut`, ...). -/
+/-- The Calls alphabet: every event that some Calls clause mentions. The StallCount events
+added in P2 (`utter`, `markerLeaves`, `timeOut`, ...) are outside it. -/
 def alphabet : Event → Bool
   | .call .. | .discuss | .respond _ | .claimAffected | .playOn
   | .limitExceeded .playOnWindow | .verify _ | .delayWarning .check _ | .check .. | .pass
-  | .possessionEstablished | .pickUp | .discDown _ => true
+  | .possessionEstablished _ | .pickUp | .discDown _ => true
+  | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
+  | .pivotEstablished _ | .claimFastCount | .timeOut _ | .timeOutEnds => false
 
-theorem alphabet_all (e : Event) : alphabet e = true := by
-  cases e <;> first | rfl | (rename_i k; cases k; rfl) | (rename_i k _; cases k; rfl)
+/-- The P1 events (every constructor of `Event` up to `discDown`). -/
+def isP1Event : Event → Bool
+  | .call .. | .discuss | .respond _ | .claimAffected | .playOn | .limitExceeded _ | .verify _
+  | .delayWarning .. | .check .. | .pass | .possessionEstablished _ | .pickUp | .discDown _ => true
+  | _ => false
+
+/-- **`alphabet_iff`** (P2 §3.8): the Calls alphabet is exactly the P1 events. -/
+theorem alphabet_iff (e : Event) : alphabet e = true ↔ isP1Event e = true := by
+  cases e with
+  | limitExceeded k => cases k; exact Iff.rfl
+  | delayWarning k _ => cases k; exact Iff.rfl
+  | _ => exact Iff.rfl
+
+/-- No Calls clause fires on an event outside the alphabet. -/
+theorem fire_outside (c : Clause) (v : CallsView) (s : CallsSlice) {e : Event}
+    (he : alphabet e = false) : fire c v s e = none := by
+  cases e with
+  | limitExceeded k => cases k; simp [alphabet] at he
+  | delayWarning k _ => cases k; simp [alphabet] at he
+  | _ =>
+    first
+    | (simp [alphabet] at he; done)
+    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, establishingTeam, incompletePass, Event.endsInjuryContinuation,
+        guardIf])
+
+theorem core_alphabet {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event}
+    {s' : CallsSlice} {o : CallOutcome} (h : Core c v s e s' o) : alphabet e = true := by
+  cases he : alphabet e
+  · rw [core_iff, fire_outside c v s he] at h; cases h
+  · rfl
+
+/-- `calls_ignores_newMarker` (P2 §3.8): the Calls step does not depend on the `newMarker`
+flag of `possessionEstablished`. -/
+theorem calls_ignores_newMarker (c : Clause) (v : CallsView) (s : CallsSlice) (b b' : Bool) :
+    fire c v s (.possessionEstablished b) = fire c v s (.possessionEstablished b') := by
+  cases c <;> rfl
 
 /-! ## Candidates -/
 
@@ -100,7 +136,15 @@ def stage : Stage (CallsView × CallsSlice) Event Unit CallsSlice CallOutcome wh
   alphabet := alphabet
 
 /-- `calls_alphabet_sound`: a Core clause only fires on alphabet events. -/
-theorem calls_alphabet_sound : stage.AlphabetSound := fun _ e _ _ _ _ => alphabet_all e
+theorem calls_alphabet_sound : stage.AlphabetSound :=
+  fun _ _ _ _ _ ⟨_, h⟩ => core_alphabet h
+
+theorem noCore_outside {v : CallsView} {s : CallsSlice} {e : Event} (he : alphabet e = false) :
+    NoCore v s e := fun _ _ _ h => by rw [core_alphabet h] at he; cases he
+
+theorem coreCandidates_outside {v : CallsView} {s : CallsSlice} {e : Event}
+    (he : alphabet e = false) : coreCandidates v s e = [] :=
+  noCore_iff.1 (noCore_outside he)
 
 /-- `calls_mono`: more frames never remove results. -/
 theorem calls_mono : Mono stage.rel := stage.rel_mono
@@ -129,8 +173,7 @@ theorem rules_iff {m : FrameMode} {g : CallsView × CallsSlice} {e : Event} {s :
       exact Or.inl (Or.inl ⟨(cl, s, o), mem_coreCandidates.2 hcl, rfl⟩)
     | alphabet ha he =>
       simp only [stage] at he
-      rw [alphabet_all] at he
-      cases he
+      simp [candidates, ha, he, stage]
     | frame hs ha hf =>
       cases hf with
       | situational hn =>
@@ -144,8 +187,13 @@ theorem rules_iff {m : FrameMode} {g : CallsView × CallsSlice} {e : Event} {s :
     rcases h with (⟨⟨cl, s', o'⟩, hm, he⟩ | h) | h
     · cases he
       exact .core ⟨cl, mem_coreCandidates.1 hm⟩
-    · rw [alphabet_all] at h
-      simp at h
+    · split at h
+      · rename_i hc
+        simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
+        simp only [List.mem_singleton, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl, rfl⟩ := h
+        exact .alphabet hc.1 hc.2
+      · simp at h
     · split at h
       · rename_i hc
         simp only [Bool.and_eq_true, List.isEmpty_iff] at hc
@@ -154,12 +202,13 @@ theorem rules_iff {m : FrameMode} {g : CallsView × CallsSlice} {e : Event} {s :
         exact .frame hc.1.1 hc.1.2 (.situational (noCore_iff.2 hc.2))
       · simp at h
 
-/-- In P1 the alphabet is every event, so the `alphabet` mode equals `coreOnly`. -/
+/-- On Calls-alphabet events (every P1 event) the `alphabet` mode equals `coreOnly`
+(restricted in P2, §3.8). -/
 theorem step_alphabet_iff_coreOnly {g : CallsView × CallsSlice} {e : Event} {s : CallsSlice}
-    {o : CallOutcome} {c : Bool} :
+    {o : CallOutcome} {c : Bool} (he : alphabet e = true) :
     stage.Step .alphabet g e () s o c ↔ stage.Step .coreOnly g e () s o c := by
   rw [rules_iff, rules_iff]
-  simp [candidates, alphabet_all, FrameMode.alphabetOn, FrameMode.situationalOn]
+  simp [candidates, he, FrameMode.alphabetOn, FrameMode.situationalOn]
 
 /-- Every frame step leaves the slice unchanged and fires no Core clause. -/
 theorem step_frame_unchanged {m : FrameMode} {g : CallsView × CallsSlice} {e : Event}
@@ -174,7 +223,7 @@ theorem step_cases {m : FrameMode} {g : CallsView × CallsSlice} {e : Event} {s 
     (c = true ∧ ∃ cl, Core cl g.1 g.2 e s o) ∨ (c = false ∧ s = g.2 ∧ o = .quiet ∧ NoCore g.1 g.2 e) := by
   cases h with
   | core hc => exact Or.inl ⟨rfl, hc⟩
-  | alphabet _ he => simp [stage, alphabet_all] at he
+  | alphabet _ he => exact Or.inr ⟨rfl, rfl, rfl, noCore_outside he⟩
   | frame _ _ hf => cases hf with
     | situational hn => exact Or.inr ⟨rfl, rfl, rfl, hn⟩
 

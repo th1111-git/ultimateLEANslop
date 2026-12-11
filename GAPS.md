@@ -88,17 +88,17 @@ configuration):
   configurations.
 - **Determinism still fails under every configuration** (`not_deterministicP`, via GAP-011).
 
-| Gap | none | Textual | +SpecificText | +SpecificEncoding | weakest layer a resolution depends on |
-|---|---|---|---|---|---|
-| GAP-006 substituted marker | stands | stands | stands | **resolved** (19.3.1) | SpecificEncoding; **stands under all layers in encoding B** |
-| GAP-011 offsetting fouls | stands | stands | stands | stands | — |
-| GAP-007 13.4.1 either/or | stands | partly (only the "no effect" case) | partly | partly | Textual |
-| GAP-010 check violation | stands | partly (only the "no effect" case) | partly | partly | Textual |
-| GAP-012 injury time-out | stands | partly (only the "no effect" case) | partly | partly | Textual |
-| GAP-003, 008, 009, 005 (missing) | stands | stands | stands | stands | — (precedence only removes options) |
-| GAP-013 (missing, reading only) | not modelled | | | | — |
-| GAP-002 (unstated) | stands | stands | stands | stands | — |
-| GAP-004 residual (observation) | stands | partly (only the "no effect" case) | partly | partly | Textual |
+| Gap | none | Textual | +SpecificText | +SpecificEncoding | weakest layer a resolution depends on | Play model (P2, StallCount layers: none / Textual) |
+|---|---|---|---|---|---|---|
+| GAP-006 substituted marker | stands | stands | stands | **resolved** (19.3.1) | SpecificEncoding; **stands under all layers in encoding B** | stands / stands (`gap006_stands_all`) |
+| GAP-011 offsetting fouls | stands | stands | stands | stands | — | deferred to P7 |
+| GAP-007 13.4.1 either/or | stands | partly (only the "no effect" case) | partly | partly | Textual | stands / stands at the witness (`gap007_T_stands`); no-effect instances not separately checked |
+| GAP-010 check violation | stands | partly (only the "no effect" case) | partly | partly | Textual | stands / stands at the witness (`gap010_T_stands`); no-effect instances not separately checked |
+| GAP-012 injury time-out | stands | partly (only the "no effect" case) | partly | partly | Textual | stands / stands at the witness (`gap012_T_stands`); no-effect instances not separately checked |
+| GAP-003, 008, 009, 005 (missing) | stands | stands | stands | stands | — (precedence only removes options) | stands / stands (no result; frame cover under `full` only) |
+| GAP-013 (missing, reading only) | not modelled | | | | — | deferred to P6 |
+| GAP-002 (unstated) | stands | stands | stands | stands | — | stands / stands (no result; frame cover under `full` only) |
+| GAP-004 residual (observation) | stands | partly (only the "no effect" case) | partly | partly | Textual | stands / partly (`gap004_T_stands`, `textual_noEffect`) |
 
 "partly" = the Textual layer removes only the case where both teams agree the call had no
 effect (9.5.4 wins); every accepted / contested / retracted / incorrect instance stands
@@ -112,6 +112,15 @@ is 9.4-only (`Robustness.incomparableB`). No Specific* pair is then admissible, 
 changes from "resolved under SpecificEncoding" to "stands under every layer"
 (`gap006_verdict_changes`). The only resolution the specificity principle produced is an
 artefact of the event encoding.
+
+**P2 (full model, 2026-12-12): frame cover.** Under `full` mode, StallCount's situational frame
+("no clause applies, so the count is unchanged") gives a result for the failing steps of
+GAP-001, 002, 003, 005, 008 (a) and 009, so the P2 composite has a result there; the Core
+relation has none (`NoResultWitness.noCore`, `frameCovers`). The legacy frames covered none of
+these. This is a consequence of the frame convention (PLAN §4.5); it changes no gap's Type or
+Strength. The "Play model" column above uses the StallCount layers of
+`Play/StallPrecedence.lean` (Textual: 9.5.4 over every other resolution clause; no Specific*
+pairs).
 
 ---
 
@@ -146,6 +155,8 @@ artefact of the event encoding.
 - Possible resolutions: (a) 19.3.1 overrides 9.4 (then: does it also override 9.5.5?);
   (b) 9.4 applies to substitutions too; (c) clarify in 19.3.1 which "stall count" is taken
   on.
+- P2 (full model, 2026-12-12): persists, **verdict change (reported, not a reclassification)**. `UltimateLEAN.Play.P2.gap006`: path `counted 5 ++ [call injury marker, respond accept]` (α = `sInjured`, `p006_alpha`), then `substitute marker`: "one" (`r_9_4_sub`) vs "six" (`r_19_3_1`). Per mode: alphabet fails; full fails. The Play model uses encoding B (substitution is its own event, PLAN §8), so the gap **stands under every StallCount layer** (`gap006_stands_all`, `gap006_encodings`); legacy encoding A stays resolved under TSE. Also the witness of `not_det2_full` / `not_det2_alphabet`.
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**. 19.3.1 vs 20.3.6: the scopes cross (any role vs any cause), so "stands under every layer" is textually sound.
 
 ### GAP-011: Offsetting fouls are accepted breaches by both teams
 
@@ -185,6 +196,7 @@ artefact of the event encoding.
   with offsetting fouls both teams called.
 - Possible resolutions: (a) offsetting fouls restart at "Stalling one" (defence breach
   dominates); (b) max nine; (c) treat as an "other call" (max six); state it in 17.9 or 9.5.
+- P2 (full model, 2026-12-12): witness deferred to P7 (two pending calls; the real scenario is both fouls while the pass is in the air). The legacy witness `gap011_offsetting` stands unchanged.
 
 ### GAP-010: A check violation that is also an accepted breach (or agreed no effect, etc.)
 
@@ -211,6 +223,8 @@ artefact of the event encoding.
   says anything after the check, 9.5.2 has no x (GAP-003) and only 9.5.5.2 applies.
 - Possible resolutions: (a) 9.5.5.2 applies to every check violation; (b) only to those not
   covered by 9.5.1-9.5.4; (c) move 9.5.5.2 out of 9.5.5 to make its scope explicit.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap010`: path `counted 7 ++ [call (foul receiving) marker, respond contest, respond (cannotAgree current), check defenderTouch true, utter, call (violation check) marker]` (α = `sLive (uttered 6)`), then `respond accept`: "seven" (9.5.2) vs the snapshot "six" (9.5.5.2). Per mode: alphabet fails; full fails. Stands under Textual (`gap010_T_stands`).
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (moderate). 9.5.5.2 sits under 9.5.5 "However:", and 9.6 lists only "9.5.2, 9.5.5, or 20.3.6". Side note: a receiving foul by the marker at "seven" in the P2 path is barely plausible under 17.2.1.
 
 ---
 
@@ -240,6 +254,8 @@ artefact of the event encoding.
   contested` has two successors, "one" and "eight".
 - Possible resolutions: (a) 9.5.1 if the defence agrees there was a fast count, 9.5.3 if
   not; (b) the thrower chooses; (c) one fixed outcome.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap007`: path `counted 10 ++ [call (turnover stallOut) marker]` (α = `sTen`, `p007_alpha`), then `claimFastCount, respond contest`, then `respond (cannotAgree current)`: "one" vs "eight" (9.5.3 / 13.4.1). Per mode: alphabet fails; full fails. Stands under Textual (`gap007_T_stands`). The legacy artefact "counting after ten" is gone (`art_after_ten_gone`, S4).
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the contested witness.** `gap007` (claim contested, no agreement) is weakened (refuter, 9.5.3 "contested stall-out"): 15.10 settles that case as "a contested stall-out (9.5.3)", i.e. eight. New witness: `UltimateLEAN.Play.P2.gap007_accepted` (path `p007 ++ [claimFastCount]`, then `respond accept`): "one" (`r_13_4_1_defBreach`, 9.5.1) vs "eight" (`r_13_4_1_contested`); alphabet fails, full fails.
 
 ### GAP-012: What does "charge their own team with a time-out" bring with it?
 
@@ -273,6 +289,8 @@ artefact of the event encoding.
 - Possible resolutions: (a) state in 19.1.2 that a charged time-out only reduces the team's
   allowance (then 9.5.5); (b) state that it is a full 20.3 time-out (then 20.3.6); (c) the
   same clarification for 19.2.1.2.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap012`: path `counted 7 ++ [call injury receiver, injuryChoiceTO]`, then `respond accept`: "six" vs "eight". Per mode: alphabet fails; full fails. Stands under Textual (`gap012_T_stands`). Candidate S10 (P6 ordering) noted in the P2 report.
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the receiver witness.** `gap012` is weakened (refuter, 20.3 "After the pull only a thrower with possession of the disc may call a time-out"): an injured receiver cannot charge a time-out, so 20.3.6 is out of reach. New witness: `UltimateLEAN.Play.P2.gap012_thrower` (path `counted 7 ++ [call injury thrower, injuryChoiceTO]`, then `respond accept`: "six" (9.5.5) vs "eight" (20.3.6 via 19.1.2); alphabet fails, full fails).
 
 ---
 
@@ -299,6 +317,8 @@ artefact of the event encoding.
   established, nothing said yet), event accepted offensive foul has no successor.
 - Possible resolutions: (a) treat "no number uttered" as x = 0 (resume at "Stalling one");
   (b) carry the previously determined restart value forward; (c) say so explicitly in 9.6.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap003`: path `base ++ [call (foul receiving) marker]`, then `respond accept`: 9.5.2 has no x (no number uttered before the call; snapshot E-2). Per mode: alphabet fails; full covered by situational frame (Core: fails). S9 (time-out x) noted in the P2 report.
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands; P2 witness weakened.** `gap003` is weakened (refuter, 15.4 / 13.2.1): the marker claims a receiving foul (15.4 "Only the player fouled may claim a foul"), and an accepted offensive receiving foul is a turnover with stoppage (13.2.1, 17.2.2), so 9.4 may apply instead of 9.5.2. New witness with no turnover: `UltimateLEAN.Play.P2.gap003_injury` (path `base ++ [call injury thrower]`, then `respond accept`: 9.5.5 "maximum six" has no x; alphabet fails, full covered by situational frame, Core fails). A time-out with nothing uttered (S9) is a further instance.
 
 ### GAP-008: 18.1.3 "minus one" can be undefined, or produce "zero"
 
@@ -321,6 +341,8 @@ artefact of the event encoding.
   compiled transition to "Stalling zero".
 - Possible resolutions: (a) floor at "Stalling one"; (b) x = 0 when nothing was uttered;
   (c) say whether "Stalling" must be repeated.
+- P2 (full model, 2026-12-12): persists, both parts. (a) `UltimateLEAN.Play.P2.gap008a`: path `base ++ [call (infraction straddle) thrower]`, then `respond accept`: no result (alphabet fails; full covered by situational frame, Core: fails). (b) `gap008b`: after one utterance, the accepted infraction is a Core transition to "Stalling zero" (`r_18_1_3`) in every mode; the gap is the value.
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (both parts). (a) 18.1.3 "resume the stall count" presupposes a running count, but this is not stated; (b) no counter: "one" minus one is zero.
 
 ### GAP-009: Time-out with none remaining: base count undefined, and "seconds" added to a count
 
@@ -344,6 +366,8 @@ artefact of the event encoding.
   event `timeOut false false` has no successor; there is no constructor for 20.4.
 - Possible resolutions: (a) base = 20.3.6 value, + 2; (b) base = 9.5.5 value, + 2;
   (c) base = last number uttered, + 2; and state what happens when play is dead.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap009`: path `counted 5`, then `timeOut thrower` not granted: no StallCount result (alphabet fails; full covered by situational frame, Core: fails). **New:** the dead-play part (the same after a stopping call) has its first witness, `gap009_dead` (path `counted 5 ++ [call (foul receiving) marker]`).
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**; the dead-play part is weak: `gap009_dead` is weak because 20.4 applies only "while play is live", so the attempt in dead play plausibly has no effect.
 
 ### GAP-005: Retracting a travel or contact call, or a marking infraction with no pass
 
@@ -370,6 +394,8 @@ artefact of the event encoding.
 - Possible resolutions: (a) the count simply continues; (b) apply 9.5.1/9.5.2 values
   without stopping play; (c) restrict 15.11's "as if an accepted breach" to calls that
   stopped play.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap005`: path `counted 5 ++ [call (infraction travel) marker true]`, then `respond retract`: no result. Per mode: alphabet fails; full covered by situational frame (Core: fails).
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak). 15.2 "Infractions do not stop play" and 9.5 apply only "After a stoppage in play", so after a retracted travel the count may simply continue; this leaves 15.11 with nothing to do for infractions, as the entry says.
 
 ### GAP-013: Injured player who must "choose" a time-out the team no longer has
 
@@ -393,6 +419,7 @@ artefact of the event encoding.
   the team does not have, which is the case 20.4 handles for throwers.
 - Possible resolutions: (a) state that substitution is mandatory when no time-outs remain;
   (b) extend 20.4's penalty to this case.
+- P2 (full model, 2026-12-12): deferred to P6 (time-out accounting). No P2 witness; the entry is unchanged.
 
 ---
 
@@ -423,6 +450,8 @@ artefact of the event encoding.
   event `pass completeSameMarker` has no successor. `not_total` uses this witness.
 - Possible resolutions: (a) a new thrower always starts at "Stalling one"; (b) state that
   the count belongs to the thrower and ends when the thrower releases the disc.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap002`: path `counted 5 ++ [pass, catch offence]`, then `possessionEstablished false`: no StallCount result; Calls has no clause either (`gap002_calls`, QP1-5). Per mode: alphabet fails; full covered by situational frame (Core: fails). Also the StallCount-stage witness of `not_total_stall_alphabet`. Candidate S6 (P3) may extend this gap.
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak), with a counter the entry omitted: 9.4, a marker who "moves beyond the appropriate three (3) metre radius" restarts at one; following the disc almost always leaves the radius, so only a short pass with the marker inside both radii escapes 9.4.
 
 ---
 
@@ -451,6 +480,8 @@ artefact of the event encoding.
   has no successor). The model could adopt the reviewer's reading (uttered numbers count).
 - Possible resolutions: model illegal utterances as counting, with the fast-count call as
   the only consequence.
+- P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap001` (Play/PlayGaps.lean): from `start₂`, path `[pickUp, pivotEstablished true, markerLeaves]`, then `utter`: the StallCount stage has no result under `alphabet` (and `coreOnly`) on every produced input; α of the state = the legacy witness. Per mode: alphabet fails; full covered by StallCount's situational frame (Core: fails). Witness given the P2 stand-in contract (D7).
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (observation). In the P2 path `markerLeaves` already triggers 9.4; under `full` the frame's "count unchanged" differs from the reading that uttered numbers count (18.1.3 "number last fully uttered"; 13.2.2).
 
 ### GAP-004: Pick: resolved by 9.5.5; residual: whose breach is a pick?
 
@@ -470,6 +501,8 @@ artefact of the event encoding.
   the caller → "one") vs 9.5.5 "including pick" ("six"); similarly 9.5.4 and 15.9.3. The
   reviewer judged these weaker still ("all other" = not covered by 9.5.1-9.5.4).
 - Lean evidence: `gap004_retracted_pick` (path `counted 7`, retracted pick: "one" vs "six").
+- P2 (full model, 2026-12-12): residual persists. `UltimateLEAN.Play.P2.gap004`: path `counted 7 ++ [call (violation pick) marker]`, then `respond retract`: "one" (15.11) vs "six" (9.5.5), two Core results under alphabet and full; composite has two successors. Per mode: alphabet fails; full fails. Precedence: stands under the StallCount Textual layer (`gap004_T_stands`); the no-effect instance is resolved by Textual (`textual_noEffect`).
+- P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak observation). "After all other calls" in 9.5.5 may mean calls not covered by 9.5.1–9.5.4; a retracted pick then resumes "as if an accepted breach" (15.11) under 9.5.1.
 
 ---
 

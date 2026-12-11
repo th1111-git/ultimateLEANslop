@@ -24,7 +24,7 @@ def assumeB (v : CallsView) (e : Event) : Bool :=
   (!v.goalScored || !v.disc.isInAir) &&
   match e with
   | .pass => v.disc.isHeld
-  | .possessionEstablished => v.disc.isCaught
+  | .possessionEstablished _ => v.disc.isCaught
   | .pickUp => v.disc.isOnGround
   | .discDown _ => v.disc.isInAir || v.disc.isCaught
   | .call t _ a _ => t.wfAgainst a
@@ -153,7 +153,7 @@ def otherEvents : List Event :=
   [.discuss] ++ Response.all.map .respond ++ [.claimAffected, .playOn,
    .limitExceeded .playOnWindow] ++ sides.map .verify ++ sides.map (.delayWarning .check) ++
   (CheckAct.all.flatMap fun a => bools.map (.check a)) ++
-  [.pass, .possessionEstablished, .pickUp, .discDown .central]
+  [.pass, .possessionEstablished false, .pickUp, .discDown .central]
 
 /-- Representative events: every non-call event (one zone), and the calls of the
 representative types (`calls_call_factors`) by the thrower, a receiver and the marker

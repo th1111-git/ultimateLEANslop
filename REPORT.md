@@ -250,3 +250,35 @@ the calls that touch it.
   other's gaps. That rulebook is not in `refs/` yet, and nothing here relies on it.
 - **Other sections.** The same method applies to fouls (Section 17) and turnovers
   (Section 13). Section 13 also defines possession changes the stall count depends on.
+
+## 9. Refinement findings (P2; DEC-003, DEFERRED-002)
+
+The Play model (P2: Calls + StallCount + stand-in, from `start₂`, mode `full`) was compared
+with the frozen legacy stall-count model through the abstraction `alpha`. By DEC-003 the
+approved statements `Theorem1` (six fixed Δ classes) and `Theorem3ii` (approved exclusions)
+are kept unchanged; their refutations are the P2 result. These are refinement findings, not
+rule gaps (no GAP entry).
+
+- **`not_theorem1`** (`UltimateLEAN/Play/RefineFindings.lean`). Six reachable families of Play
+  steps that are no stutter, no legacy step and in no Δ class: `t1_checkAfterTimeOut` (a check
+  ending a time-out taken before the pivot leaves play dead under 8.1.2), `t1_stallOutNoStop`
+  (a stall-out call that does not stop play, then claim and acceptance: "eight" with no phase
+  change), `t1_pivotInStoppage` (a pivot established during a stoppage resets the warning),
+  `t1_pivotResumes` (one pivot ends 8.1.2 and resumes a paused count; legacy needs two steps),
+  `t1_warnInStoppage` (an 8.5.2 warning during a stoppage before the pivot),
+  `t1_passInStoppage` (a pass in a stoppage that began before the pivot). Cause: the legacy
+  model has one `phase` field and cannot express several 8.1.x dead-play conditions at once,
+  nor a stall-out call that does not stop play.
+- **`not_thm3`**. Four reachable counterexamples to theorem 3 (ii): `t3_checkHiddenPivot`,
+  `t3_delayWarningHiddenPivot`, `t3_pivotPaused` (same cause), and `t3_markingInStoppage`: a
+  marking infraction accepted while play is stopped. 18.1.3 applies only "where play has not
+  stopped"; the Play clause follows that wording, while the legacy step applies "minus one"
+  in a stoppage. This one is the **legacy model breaking 18.1.3's wording**; the Play guard is
+  not changed (H4).
+- **Positive part.** Theorems 3 (ii), 3b and 4 are proved at seven anchor states
+  (`thm3_anchors`, `thm3b_anchors`, `thm4_anchors`). On the full closure of 352 legacy states
+  (`scripts/stall-search-output.txt`), 3b and 4 have no failure; their universal kernel proofs
+  are DEFERRED-002.
+- **`reachable_abs₂`** assumes the refuted `Theorem1`. It proves nothing until it is restated.
+- Extra Δ classes / exclusions (`DeltaR`, `Theorem1R`, `Theorem3iiR`) may only be added as
+  separate definitions after rules-reviewer approval (DEC-003). They are not results.

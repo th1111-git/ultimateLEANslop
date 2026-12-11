@@ -73,7 +73,7 @@ inductive CheckAct
   | warnedDiscIn (stationaryPositioned : Bool)
   deriving DecidableEq, Repr
 
-/-- Events (1,065 values).
+/-- Events (1,084 values).
 * `call t caller againstThrower timing`: a call of type `t` by a player in role `caller`;
   `againstThrower` says whether it is called against the thrower (16.2.1);
 * `discuss`: play stops for a discussion without any call (15.7);
@@ -84,8 +84,16 @@ inductive CheckAct
 * `verify side`: that side's verifier confirms its team-mates are ready and positioned (10.4);
 * `delayWarning k giver`: a delay warning given by `giver` (10.5);
 * `check act withinReach`: a check, with the judgment "a defender within reach" (10.6.1);
-* `pass`, `possessionEstablished`, `pickUp`, `discDown z`: physical events shared with
-  Possession (P3) and Field (P4); `z` is ignored by Calls. -/
+* `pass`, `possessionEstablished newMarker`, `pickUp`, `discDown z`: physical events shared
+  with Possession (P3) and Field (P4); `z` and `newMarker` are ignored by Calls. `newMarker`
+  (P2, encoding choice E-1): when a receiver establishes possession, a different defender
+  becomes the marker (9.4); it mirrors the legacy `completeNewMarker | completeSameMarker`;
+* StallCount (P2, proposal P2 §3.7): `utter` (9.1); `markerLeaves` / `markerReturns` (9.4,
+  9.3.2); `markerSwitch`: a different player becomes the marker (9.4); `substitute r`: the
+  player in role `r` is substituted (19.3.1, decision Q15); `positioning legal` (9.3.3);
+  `pivotEstablished correct`: a pivot is established, at the correct location or not
+  (18.2.5.2); `claimFastCount`: the thrower's 13.4.1 claim; `timeOut caller` (20.3, 20.4);
+  `timeOutEnds` (20.3.6). -/
 inductive Event
   | call (t : CallType) (caller : Role) (againstThrower : Bool) (timing : CallTiming)
   | discuss
@@ -97,9 +105,19 @@ inductive Event
   | delayWarning (k : DelayKind) (giver : Side)
   | check (act : CheckAct) (withinReach : Bool)
   | pass
-  | possessionEstablished
+  | possessionEstablished (newMarker : Bool)
   | pickUp
   | discDown (z : Zone)
+  | utter
+  | markerLeaves
+  | markerReturns
+  | markerSwitch
+  | substitute (r : Role)
+  | positioning (legal : Bool)
+  | pivotEstablished (correct : Bool)
+  | claimFastCount
+  | timeOut (caller : Role)
+  | timeOutEnds
   deriving DecidableEq, Repr
 
 end UltimateLEAN.Play

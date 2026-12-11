@@ -108,13 +108,13 @@ are not in `refs/`; their rules are not covered here.
 | 7.11 | UNMAPPED | | |
 | 7.11.1 | UNMAPPED | | |
 | 7.12 | UNMAPPED | | |
-| 8.1 | UNMAPPED | | |
-| 8.1.1 | UNMAPPED | | |
-| 8.1.2 | UNMAPPED | | |
-| 8.1.3 | UNMAPPED | | |
-| 8.1.4 | UNMAPPED | | |
+| 8.1 | TYPE/CONST | `UltimateLEAN.Play.dead` | disjunction of the 8.1.x definitions |
+| 8.1.1 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_1` | disc not in play; view field from the P2 stand-in, owner P5 |
+| 8.1.2 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_2` | pivot required after a turnover; view field from the P2 stand-in, owner P3 |
+| 8.1.3 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_3` | Calls status + other stoppage |
+| 8.1.4 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_4` | disc on the ground; view field from the P2 stand-in, owner P3 |
 | 8.1.5 | UNMAPPED | | |
-| 8.2 | UNMAPPED | | |
+| 8.2 | TYPE/CONST | `UltimateLEAN.Play.live` |  |
 | 8.3 | UNMAPPED | | |
 | 8.4 | UNMAPPED | | |
 | 8.4.1 | UNMAPPED | | |
@@ -123,26 +123,26 @@ are not in `refs/`; their rules are not covered here.
 | 8.5.1.1 | UNMAPPED | | |
 | 8.5.1.2 | UNMAPPED | | |
 | 8.5.2 | UNMAPPED | | |
-| 8.5.2.1 | UNMAPPED | | |
+| 8.5.2.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1` | guard (`retrievalWarned`, P3 view) |
 | 8.5.3 | UNMAPPED | | |
 | 8.5.4 | UNMAPPED | | |
-| 9.1 | UNMAPPED | | |
+| 9.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1` | interval is J (fast count) |
 | 9.2 | UNMAPPED | | |
-| 9.3 | UNMAPPED | | |
-| 9.3.1 | UNMAPPED | | |
-| 9.3.2 | UNMAPPED | | |
-| 9.3.3 | UNMAPPED | | |
-| 9.4 | UNMAPPED | | |
-| 9.5 | UNMAPPED | | |
-| 9.5.1 | UNMAPPED | | |
-| 9.5.2 | UNMAPPED | | |
-| 9.5.3 | UNMAPPED | | |
-| 9.5.4 | UNMAPPED | | |
-| 9.5.5 | UNMAPPED | | |
+| 9.3 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1` | guard `mayCount` |
+| 9.3.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1`, `UltimateLEAN.Play.Stall.Core.r_9_1_pivotAfterTurnover` | first disjunct: guard `live`; second disjunct: separate constructor (S13) |
+| 9.3.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1`, `UltimateLEAN.Play.Stall.Core.fact_markerReturns` |  |
+| 9.3.3 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1`, `UltimateLEAN.Play.Stall.Core.fact_positioning` |  |
+| 9.4 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_4_leave`, `UltimateLEAN.Play.Stall.Core.r_9_4_switch`, `UltimateLEAN.Play.Stall.Core.r_9_4_sub`, `UltimateLEAN.Play.Stall.Core.r_9_4_completion`, `UltimateLEAN.Play.Stall.Core.r_9_4_turnover` |  |
+| 9.5 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_1`, `UltimateLEAN.Play.Stall.Core.r_9_5_2`, `UltimateLEAN.Play.Stall.Core.r_9_5_3`, `UltimateLEAN.Play.Stall.Core.r_9_5_4`, `UltimateLEAN.Play.Stall.Core.r_9_5_5` | head: "after a stoppage" guard |
+| 9.5.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_1` |  |
+| 9.5.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_2` |  |
+| 9.5.3 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_3` |  |
+| 9.5.4 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_4` |  |
+| 9.5.5 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_5` |  |
 | 9.5.5.1 | UNMAPPED | | |
-| 9.5.5.2 | UNMAPPED | | |
-| 9.6 | UNMAPPED | | |
-| 9.6.1 | UNMAPPED | | |
+| 9.5.5.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_5_2` |  |
+| 9.6 | TYPE/CONST | `UltimateLEAN.maxN?` | legacy definition reused |
+| 9.6.1 | TYPE/CONST | `UltimateLEAN.maxN?`, `UltimateLEAN.Play.Stall.PendingSC.x` | snapshot (E-2) |
 | 10.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_5_discIn`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2`, `UltimateLEAN.Play.Calls.Core.r_10_6_2` | plus theorem `Calls.stopped_exits` |
 | 10.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
 | 10.2.1 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
@@ -216,8 +216,8 @@ are not in `refs/`; their rules are not covered here.
 | 13.2.6 | UNMAPPED | | |
 | 13.2.7 | UNMAPPED | | |
 | 13.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_3_call`, `UltimateLEAN.Play.Calls.Core.r_13_3_contest`, `UltimateLEAN.Play.Calls.Core.r_13_3_unresolved` |  |
-| 13.4 | UNMAPPED | | |
-| 13.4.1 | UNMAPPED | | |
+| 13.4 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_13_4_1_defBreach`, `UltimateLEAN.Play.Stall.Core.r_13_4_1_contested` | head |
+| 13.4.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.fact_claimFastCount`, `UltimateLEAN.Play.Stall.Core.r_13_4_1_defBreach`, `UltimateLEAN.Play.Stall.Core.r_13_4_1_contested` |  |
 | 13.4.2 | UNMAPPED | | |
 | 13.4.3 | UNMAPPED | | |
 | 13.5 | UNMAPPED | | |
@@ -259,9 +259,9 @@ are not in `refs/`; their rules are not covered here.
 | 15.9 | INPUT | `UltimateLEAN.Play.Event.respond` | `incorrect t` |
 | 15.9.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_1` |  |
 | 15.9.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_2` |  |
-| 15.9.3 | UNMAPPED | | |
+| 15.9.3 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_15_9_3_def`, `UltimateLEAN.Play.Stall.Core.r_15_9_3_off` |  |
 | 15.10 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_10` |  |
-| 15.11 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_11` | partial: count P2 |
+| 15.11 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_11`, `UltimateLEAN.Play.Stall.Core.r_15_11_def`, `UltimateLEAN.Play.Stall.Core.r_15_11_off` |  |
 | 15.12 | UNMAPPED | | |
 | 15.13 | EXCLUDED |  | refers to the WFDF Hand Signals, absent from `refs/` (S7); manner of communicating, no state |
 | 16.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_1_call`, `UltimateLEAN.Play.Calls.Core.r_16_1_attempt` |  |
@@ -297,7 +297,7 @@ are not in `refs/`; their rules are not covered here.
 | 17.6.1 | UNMAPPED | | |
 | 17.6.1.1 | UNMAPPED | | |
 | 17.6.1.2 | UNMAPPED | | |
-| 17.6.1.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_17_6_1_3` | partial: stall reset P2 |
+| 17.6.1.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_17_6_1_3`, `UltimateLEAN.Play.Stall.Core.r_17_6_1_3` |  |
 | 17.7 | UNMAPPED | | |
 | 17.7.1 | UNMAPPED | | |
 | 17.7.2 | UNMAPPED | | |
@@ -326,8 +326,8 @@ are not in `refs/`; their rules are not covered here.
 | 18.1.1.6 | UNMAPPED | | |
 | 18.1.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_1_2`, `UltimateLEAN.Play.Calls.Core.r_18_1_2_contactReading` |  |
 | 18.1.2.1 | UNMAPPED | | |
-| 18.1.3 | UNMAPPED | | |
-| 18.1.3.1 | UNMAPPED | | |
+| 18.1.3 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_18_1_3` |  |
+| 18.1.3.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1` | guard `defenceLegal` (same fact as 9.3.3) |
 | 18.1.4 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_1_4` |  |
 | 18.1.4.1 | INPUT | `UltimateLEAN.Play.Event.call` | `MVGround.notCorrected` |
 | 18.1.4.2 | INPUT | `UltimateLEAN.Play.Event.call` | `MVGround.noCount` |
@@ -348,9 +348,9 @@ are not in `refs/`; their rules are not covered here.
 | 18.2.4.3 | UNMAPPED | | |
 | 18.2.4.4 | UNMAPPED | | |
 | 18.2.4.5 | UNMAPPED | | |
-| 18.2.5 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_5` | sub-clauses 18.2.5.1–.3 stay UNMAPPED (P2/P7) |
+| 18.2.5 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_5` | 18.2.5.1 and 18.2.5.3 UNMAPPED (P7); 18.2.5.2 mapped in P2 |
 | 18.2.5.1 | UNMAPPED | | |
-| 18.2.5.2 | UNMAPPED | | |
+| 18.2.5.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_18_2_5_2`, `UltimateLEAN.Play.Stall.Core.r_18_2_5_2_resume` |  |
 | 18.2.5.3 | UNMAPPED | | |
 | 18.2.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_6` | partial: remedy P7 |
 | 18.2.7 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_18_2_7` |  |
@@ -363,7 +363,7 @@ are not in `refs/`; their rules are not covered here.
 | 18.3.3.1 | UNMAPPED | | |
 | 19.1 | UNMAPPED | | |
 | 19.1.1 | UNMAPPED | | |
-| 19.1.2 | UNMAPPED | | |
+| 19.1.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_19_1_2_timeOut` | partial: the choice itself is P6 |
 | 19.1.3 | UNMAPPED | | |
 | 19.1.4 | UNMAPPED | | |
 | 19.1.5 | UNMAPPED | | |
@@ -377,7 +377,7 @@ are not in `refs/`; their rules are not covered here.
 | 19.2.3.1 | UNMAPPED | | |
 | 19.2.3.2 | UNMAPPED | | |
 | 19.3 | UNMAPPED | | |
-| 19.3.1 | UNMAPPED | | |
+| 19.3.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_19_3_1` | partial: location / possession / "call on their behalf" P6 |
 | 20.1 | UNMAPPED | | |
 | 20.2 | UNMAPPED | | |
 | 20.3 | UNMAPPED | | |
@@ -386,7 +386,7 @@ are not in `refs/`; their rules are not covered here.
 | 20.3.3 | UNMAPPED | | |
 | 20.3.4 | UNMAPPED | | |
 | 20.3.5 | UNMAPPED | | |
-| 20.3.6 | UNMAPPED | | |
+| 20.3.6 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_20_3_6`, `UltimateLEAN.Play.Stall.Core.r_20_3_6_switch` |  |
 | 20.4 | UNMAPPED | | |
 | Def:Call | TYPE/CONST | `UltimateLEAN.Play.CallType` | Definitions "Call"; terms list vs 14.2, 19.2.1 (A18) |
 | Def:Stoppage of play | TYPE/CONST | `UltimateLEAN.Play.Calls.stoppageOfPlayDef` | compared with 10.1 by `Calls.stoppage_lists` (A17) |

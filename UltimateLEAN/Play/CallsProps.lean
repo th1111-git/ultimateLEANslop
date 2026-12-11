@@ -126,7 +126,8 @@ def Guarantee (v : CallsView) (s : CallsSlice) (e : Event) (s' : CallsSlice) (o 
 
 theorem core_guarantee {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event}
     {s' : CallsSlice} {o : CallOutcome} (h : Core c v s e s' o) : Guarantee v s e s' o := by
-  cases h <;> simp_all [Guarantee, alphabet_all, resolvedOut, withCall, newCall,
+  have ha := core_alphabet h
+  cases h <;> simp_all [Guarantee, resolvedOut, withCall, newCall,
     PendingCall.new, checkedIn] <;>
     (try (cases hk : CallType.toSlotKind ‹CallType› <;> simp_all [SlotKind.isFV]))
 

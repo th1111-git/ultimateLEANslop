@@ -172,13 +172,16 @@ theorem not_det (m : FrameMode) : ¬ DetOn stage.rel m (EnvPM m) := by
 Core clause does. -/
 theorem total_full : TotalOn stage.rel .full (fun _ _ _ => True) := by
   intro g e _ _
+  cases ha : alphabet e
+  · exact ⟨g.2, .quiet, false, .alphabet rfl ha⟩
   rcases h : coreCandidates g.1 g.2 e with _ | ⟨⟨c, s', o⟩, _⟩
-  · exact ⟨g.2, .quiet, false, .frame rfl (alphabet_all e) (.situational (noCore_iff.2 h))⟩
+  · exact ⟨g.2, .quiet, false, .frame rfl ha (.situational (noCore_iff.2 h))⟩
   · exact ⟨s', o, true, .core ⟨c, mem_coreCandidates.1 (h ▸ List.mem_cons_self)⟩⟩
 
 /-- A NoCore witness is a NoResult under `coreOnly` and `alphabet`. -/
 theorem NoCoreWitness.noResult {path : List (CallsView × Event × Clause)} {v : CallsView}
-    {e : Event} (h : NoCoreWitness path v e) {m : FrameMode} (hm : m ≠ .full) :
+    {e : Event} (h : NoCoreWitness path v e) {m : FrameMode} (hm : m ≠ .full)
+    (hal : alphabet e = true) :
     ∃ s, EnvPM m (v, s) e () ∧ NoResult stage.rel m (v, s) e () := by
   obtain ⟨s, hr, ha, hmn, hc⟩ := h
   refine ⟨s, ⟨⟨reachableEnv_path path hr, ha⟩, hmn⟩, fun s' o c hs => ?_⟩
@@ -186,7 +189,7 @@ theorem NoCoreWitness.noResult {path : List (CallsView × Event × Clause)} {v :
   rw [rules_iff] at hs
   cases m with
   | full => exact hm rfl
-  | _ => simp [candidates, hc, alphabet_all, FrameMode.alphabetOn, FrameMode.situationalOn] at hs
+  | _ => simp [candidates, hc, hal, FrameMode.alphabetOn, FrameMode.situationalOn] at hs
 
 /-- A3 (QP1-3 (a)): "Play on" is never called. From `init` after 16.2.4.1 (a late call of a
 foul in the air by the offence, which keeps possession): when the window has passed, no clause
@@ -197,7 +200,7 @@ theorem tw_A3 : NoCoreWitness [(vHeld, foulBy .receiver .breachInAir, .r_16_2_4_
 /-- **Not total under `coreOnly` / `alphabet`** (witness `tw_A3`). -/
 theorem not_total {m : FrameMode} (hm : m ≠ .full) : ¬ TotalOn stage.rel m (EnvPM m) := by
   intro ht
-  obtain ⟨s, hp, hn⟩ := tw_A3.noResult hm
+  obtain ⟨s, hp, hn⟩ := tw_A3.noResult hm rfl
   obtain ⟨s', o, c, h⟩ := ht _ _ _ hp
   exact hn s' o c h
 
@@ -248,9 +251,12 @@ abbrev pCheck : List (CallsView × Event × Clause) :=
 
 /-- **Coverage**: every other event satisfying A-wf is handled by a Core clause on an
 env-reachable slice. -/
-theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvents) :
+theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvents)
+    (hal : alphabet e = true) :
     ∃ path v c, CoveredBy path v c e := by
   cases e with
+  | utter | markerLeaves | markerReturns | markerSwitch | substitute _ | positioning _
+  | pivotEstablished _ | claimFastCount | timeOut _ | timeOutEnds => simp [alphabet] at hal
   | call t r a tm =>
     simp only [wfEvent] at hwf
     cases t with
@@ -299,7 +305,7 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   | pass =>
     exact ⟨[(vHeld, .call (.foul .receiving) .marker true .plain, .r_16_1_call)], vHeld,
       .r_16_2_1, _, rfl, rfl, rfl⟩
-  | possessionEstablished =>
+  | possessionEstablished _ =>
     exact ⟨[(vAir, foulBy .receiver .plain, .r_16_2_3_called)], vCaughtO, .r_16_2_4_1, _, rfl,
       rfl, rfl⟩
   | pickUp =>
@@ -365,7 +371,7 @@ in the air continues (16.2.3); the defence gains possession (16.2.4.2, stopped);
 a combination P3 would never produce, so it is a module-level observation whose realism
 depends on P3. -/
 theorem w_inv_after16242 : (reach [(vAir, .call (.violation .offside) .receiver false .plain,
-    .r_16_2_3_called), (vCaughtD, .possessionEstablished, .r_16_2_4_2),
+    .r_16_2_3_called), (vCaughtD, .possessionEstablished false, .r_16_2_4_2),
     (vCaughtD, .discDown .central, .r_7_5_2_ground)]).map
       (fun s => (s.status, s.slot.map (·.after16242))) = some (.clear, some true) := by decide
 
@@ -401,7 +407,7 @@ the receiving team then catches the pull and establishes possession. Only the re
 `r_16_2_4_1_pull` fires; under reading R1 (the pull is not "the pass" of 16.2.4) no clause
 applies. -/
 theorem tw_A5 : FiringWitness [(vPull, foulBy .receiver .plain, .r_16_2_3_called)] vPullCaughtO
-    .possessionEstablished [.r_16_2_4_1_pull] := ⟨_, rfl, rfl, rfl, by decide⟩
+    (.possessionEstablished false) [.r_16_2_4_1_pull] := ⟨_, rfl, rfl, rfl, by decide⟩
 /-- A5, the 16.2.4.2 side: a foul by the receiving team called while the pull is in the air
 (called by the pulling team, defence); the pull lands and the receiving team picks it up. Only
 the reading-R2 clause `r_16_2_4_2_pull` fires. -/
@@ -421,9 +427,9 @@ theorem tw_A5_late_R1 : ∃ s, runEnv init [] = some s ∧
   exact ⟨_, rfl, by decide⟩
 /-- A5 under reading R1 alone: removing the R2 clauses leaves `tw_A5` without a result. -/
 theorem tw_A5_R1 : ∃ s, runEnv init [(vPull, foulBy .receiver .plain, .r_16_2_3_called)] = some s ∧
-    (coreCandidates vPullCaughtO s .possessionEstablished).length = 1 ∧
-    fire .r_16_2_4_1 vPullCaughtO s .possessionEstablished = none ∧
-    fire .r_16_2_4_2 vPullCaughtO s .possessionEstablished = none := ⟨_, rfl, by decide, rfl, rfl⟩
+    (coreCandidates vPullCaughtO s (.possessionEstablished false)).length = 1 ∧
+    fire .r_16_2_4_1 vPullCaughtO s (.possessionEstablished false) = none ∧
+    fire .r_16_2_4_2 vPullCaughtO s (.possessionEstablished false) = none := ⟨_, rfl, by decide, rfl, rfl⟩
 /-- A8: a discussion stoppage (15.7) has no caller, so nobody can retract it. -/
 theorem tw_A8 : NoCoreWitness [(vNone, .discuss, .r_15_7)] vNone (.respond .retract) :=
   ⟨_, rfl, rfl, rfl, by decide⟩
@@ -452,7 +458,7 @@ theorem tw_A34 : NoCoreWitness pCheck vHeld (.check (.warnedDiscIn true) false) 
 /-- A35: the call is accepted during a 16.2 continuation; possession is then established and
 nothing applies (status stays `continuing`). -/
 theorem tw_A35 : NoCoreWitness [(vAir, foulBy .receiver .plain, .r_16_2_3_called),
-    (vAir, .respond .accept, .q4_accept)] vCaughtO .possessionEstablished :=
+    (vAir, .respond .accept, .q4_accept)] vCaughtO (.possessionEstablished false) :=
   ⟨_, rfl, rfl, rfl, by decide⟩
 /-- QP1-5 (frame class): an ordinary pass, no call pending. -/
 theorem tw_QP1_5 : NoCoreWitness [] vHeld .pass := ⟨_, rfl, rfl, rfl, by decide⟩

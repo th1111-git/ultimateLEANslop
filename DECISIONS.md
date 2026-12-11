@@ -77,6 +77,47 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   call and resolution). S8, S2 and the other S-candidates do not depend on this field and are
   not made provisional by it.
 
+## DEC-003: Refuted refinement theorems 1 and 3 (ii) of P2 (AUTO-DECISION)
+- Phase: P2    Rule applied: D4 (criterion (c)); H1, H4 checked; D1–D3 not applicable
+- Question: Q-P2-1. Theorem 1 with the six approved Δ classes and theorem 3 (ii) with the
+  approved exclusions are false (`not_theorem1`, `not_thm3`, Play/RefineFindings.lean; six
+  theorem 1 families and four theorem 3 (ii) counterexamples, all reachable from `start₂`
+  under `full`). Step A §6.2 says a seventh class "goes back to review as a revision of this
+  Step A; it is not added silently". Which revision is made?
+- Options considered: (a) add Δ classes (widen Δ-checkPivot to "α phase stopped"; new
+  Δ-overlappingDead, Δ-stallOutNoStop) and the matching theorem 3 exclusions; (b) strengthen
+  `Canon` / `dom` to exclude stoppages begun before the pivot; (c) keep the approved statements
+  and record the refutations as the result.
+- Decision: (c), with (a) only as an additional, separately named statement.
+  1. `Theorem1` and `Theorem3ii` stay exactly as approved. `not_theorem1` and `not_thm3` are
+     the P2 refinement result and are reported as refinement findings (not GAPs): the legacy
+     model, frozen under H1, cannot express a stoppage that begins before the pivot
+     (one `phase` field for several simultaneous 8.1.x conditions), nor a stall-out call that
+     does not stop play. `t3_markingInStoppage` is reported separately: the Play clause follows
+     18.1.3 "where play has not stopped" literally, the legacy step does not; the Play guard is
+     not changed (H4).
+  2. The (a) classes may be added only as new definitions (`DeltaR := Delta ∨ new classes`,
+     `Theorem1R`, `Theorem3iiR` with the extra exclusions), each new class with an exact guard,
+     its existing `t1_*` / `t3_*` witness and a plain-language reason. `Delta`, `Theorem1`,
+     `Theorem3ii` are not edited. Per Step A's own text, this is a revision of proposal P2 §6.2
+     and needs rules-reviewer APPROVE before `Theorem1R` / `Theorem3iiR` are reported as
+     claims; until then they are not results.
+  3. Option (b) is rejected: it removes reachable states (stoppages before the pivot, which
+     8.1.2 and the call rules allow) from the claim, so the refuted cases would vanish from the
+     statement instead of being reported.
+- Why: not a reading of rule text and the text is not silent, so D1–D3 do not apply; D4
+  decides. Criteria (a) one owner and (b) least state tie (no option adds a state field; Δ,
+  `Canon`, `dom` are propositions). Criterion (c) closest to the literal text picks (c): it
+  keeps the approved statements and the literal Play guards (18.1.3, 8.1.2), while (b) narrows
+  the claim to fit the legacy model. Proof convenience was not considered.
+- Affects: Play/RefineDefs.lean (new `DeltaR`, `Theorem1R`, `Theorem3iiR` only, after review),
+  Play/Refinement.lean: `reachable_abs₂` is conditional on `Theorem1`, which is refuted, so it
+  is vacuous and must be labelled so (or restated on `Theorem1R` once approved);
+  proposals/P2-stepB-report.md and REPORT.md: a "Refinement findings" section listing the six
+  theorem 1 families and four theorem 3 (ii) counterexamples, with `t3_markingInStoppage`
+  marked as a legacy deviation from 18.1.3. No GAP entry, no gap made provisional (D5 not
+  triggered: no gap witness depends on this decision).
+
 ## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
 - Phase: P2    Rule applied: D8    Revisit in: P5
 - Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'
@@ -87,3 +128,20 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   definition, not prove that the real pull sequence reaches the legacy start. P2 proves
   theorems 1, 3 and 4 against `start₂`; theorem 2 is proved in P5 against the real
   StartOfPlay path from the global `start`. The build is not affected (no `sorry`, H3).
+
+## DEFERRED-002: Kernel proofs of refinement theorems 3b and 4 (and of the revised 1 / 3 (ii)) for every state
+- Phase: P2    Rule applied: D8    Revisit in: P3 (after rules-reviewer decides the DEC-003
+  revision), at the latest P10
+- Item: PLAN.md §5.1 theorems 3b and 4 (proposal P2 §6.2) as universal statements over every
+  canonical state of `Reach2 full`; and, if the DEC-003 revision is approved, `Theorem1R` and
+  `Theorem3iiR` as universal statements.
+- Reason: a per-state kernel check (`thm3B`, about 16 s per state by `decide`) over the 352
+  legacy states of the closure does not fit the phase budget. The approved theorems 1 and
+  3 (ii) are **not** deferred: they are refuted (`not_theorem1`, `not_thm3`), and the
+  refutation is the P2 result (DEC-003); a false statement is a finding, not unfinished work.
+  What is in the build: the executable checks with soundness lemmas (`thm3_of`, `thm3b_of`,
+  `thm4_of`), theorems 3 (ii), 3b and 4 at seven anchor states (`thm3_anchors`,
+  `thm3b_anchors`, `thm4_anchors`), and the exhaustive closure / bounded BFS in
+  `scripts/StallSearch.lean` (`scripts/stall-search-output.txt`: 3b and 4 have no failure on
+  the closure). The corollary `reachable_abs₂` is conditional on the refuted `Theorem1` and is
+  vacuous until restated (DEC-003). No `sorry` (H3); the build passes.

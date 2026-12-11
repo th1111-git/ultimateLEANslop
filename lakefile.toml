@@ -21,3 +21,7 @@ root = "scripts.Search"
 [[lean_exe]]
 name = "callssearch"
 root = "scripts.CallsSearch"
+
+[[lean_exe]]
+name = "stallsearch"
+root = "scripts.StallSearch"

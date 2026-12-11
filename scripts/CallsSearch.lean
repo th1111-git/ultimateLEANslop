@@ -14,6 +14,15 @@ open UltimateLEAN.Play UltimateLEAN.Play.Calls
 
 deriving instance Hashable for Team, InfCat, VioCat, SlotKind, ThrowKind, PendingCall, PlayStatus, CallsSlice
 
+/-- P2 (§3.8): the search uses the single value `possessionEstablished false`, justified by
+`calls_ignores_newMarker`. It is printed as in P1 (the flag is not Calls'), so that
+`scripts/calls-search-output.txt` stays byte-identical. -/
+def evReprP1 : Event → Nat → Std.Format
+  | .possessionEstablished _, _ => "UltimateLEAN.Play.Event.possessionEstablished"
+  | e, p => UltimateLEAN.Play.instReprEvent.reprPrec e p
+
+instance (priority := high) : Repr Event := ⟨evReprP1⟩
+
 abbrev Path := List (CallsView × Event × Clause)
 abbrev Parents := Std.HashMap CallsSlice (Option (CallsSlice × CallsView × Event × Clause))
 
@@ -42,11 +51,11 @@ def slotTag (s : CallsSlice) : String :=
   | some p => s!"{repr p.kind} wc={p.wasContested} ct={p.callerTeam.isSome} at={p.againstThrower} ti={reprStr p.throwInvolved} a16={p.after16242}"
 
 def isPhysical : Event → Bool
-  | .pass | .possessionEstablished | .pickUp | .discDown _ => true
+  | .pass | .possessionEstablished _ | .pickUp | .discDown _ => true
   | _ => false
 
 def isPossession : Event → Bool
-  | .possessionEstablished | .pickUp => true
+  | .possessionEstablished _ | .pickUp => true
   | _ => false
 
 /-- The failure class of a no-Core-clause input (not meaningless), by the candidate IDs of the
