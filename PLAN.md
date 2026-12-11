@@ -695,10 +695,46 @@ Default: (a), only for the rules that mention it.
 | Q8 | Time limits are input events; no clock. |
 | Q9 | "Same play" = from a release (or the pull) until possession is established or the disc is down. Logged as an interpretive choice. |
 | Q10 | Catch and possession are two states (`caught` disc status). |
-| Q11 | (c) + (a): Spirit Stoppage logged as a missing case and excluded from the model. |
-| Q12 | 1.2.1 (captains' override) excluded from `Core`; stated as a scope limit. |
+| Q11 | ~~(c) + (a)~~ **superseded by S5**: 1.7.4 has an observable consequence, so it is mapped as TRANSITION or INPUT; its missing procedure is still logged as a missing case. |
+| Q12 | **Amended by S3**: 1.2.1 is never in `Core`; it is its own switchable layer `CaptainsOverride`, off by default. Results are reported with it off, plus one row with it on. |
 | Q13 | Roles, not individual players. |
 | Q14 | Alphabet vs situational frames accepted, together with the coverage theorem (D2). |
 | Q15 | Substitution is its own event (the `Robustness.lean` encoding) in the new model. The GAP-006 verdict change is reported prominently. |
-| Q16 | No Game layer for now. |
+| Q16 | ~~No Game layer~~ **reversed by S2**: the Game layer (4.2, 4.3, 6.3: score, half time, game end) is in scope as P9. |
 | Q17 | (a): unknowing continuation as explicit events, only where the text mentions it (13.12, 19.2.3). |
+
+**Standing answers for P1 (QP1, from DECISION_POLICY.md)**
+
+| Q | Decision |
+|---|---|
+| QP1-1 | (c): a contest sets `wasContested` and opens discussion; resolution is agree-accept / agree-retract / cannot-agree; a remedy applies once, at resolution. Overlaps between "contested"-worded and agreement-worded rules produce both outcomes (logged; old G5). |
+| QP1-2 | (c): the 16.2.4.1 clause closes the call on the `playOn` event. |
+| QP1-3 | (a): no clause for an elapsed play-on window; logged as missing case A3. |
+| QP1-4 | Literal: 16.1 stops play at the call, 16.2.1 fires on the later pass. Reviewer and refuter must check 16.1/16.2.1 for exceptions before the clash with 8.3 counts. |
+| QP1-5 | (a): ordinary passes are a named frame class ("physical event, no Calls situation"), listed in REPORT.md, never gaps. |
+| QP1-6 | Calls transcribes the stop/continue rules that depend on call type, with call type as a parameter of the call event; Infractions owns only remedies. |
+
+**Whole-rulebook scope (DECISION_POLICY.md S1–S7; overrides earlier scope decisions)**
+
+- **S1.** Every numbered clause of `refs/` is accounted for in `COVERAGE.md`, mapped to exactly
+  one of TRANSITION (constructor), TYPE/CONST (type, field, constant), INPUT (event
+  parameter), META (precedence/frames definition) or EXCLUDED (one-line justification; last
+  resort). Checked by `scripts/coverage.sh`.
+- **S2.** Q16 reversed: Game layer (4.2, 4.3, 6.3) is phase P9.
+- **S3.** 1.2.1 is the switchable layer `CaptainsOverride`, off by default, never in Core.
+- **S4.** Sections 2, 3, 5 are types and constants wherever any rule refers to them; unused
+  dimensions are still TYPE/CONST.
+- **S5.** Section 1: behavioural principles EXCLUDED with justification; clauses with an
+  observable consequence (1.12, 1.7.4, 1.10–1.11, 1.3.10) are TRANSITION or INPUT.
+- **S6.** Division-specific (e.g. mixed) rules that affect play are a switchable layer.
+- **S7.** Appendices not in `refs/` stay out of scope; `COVERAGE.md` says so.
+
+**Added phases.** P9: Game layer (4.2, 4.3, 6.3), CaptainsOverride layer (S3), division layers
+(S6), types/constants for Sections 2, 3, 5 (S4). P10: coverage completion (every UNMAPPED
+clause), Spirit of the Game mapping (S5), final precedence/frames/coverage re-run, DEFERRED
+items revisited, docs. The final docs phase (H6) is P10.
+
+Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer line below.
+
+**Arbiter decisions (pointers)**
+

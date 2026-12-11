@@ -86,8 +86,23 @@ Organise by rulebook section, one file per section under the library folder
   - acceptance is an explicit response;
   - "last non-disputed thrower" ∈ {current, previous};
   - substitution is its own event;
-  - Spirit Stoppage (1.7.4) and 1.2.1 are out of scope;
-  - appendices are absent from `refs/`.
+  - 1.2.1 is the switchable `CaptainsOverride` layer, off by default, never in Core (S3);
+  - Spirit Stoppage (1.7.4) is mapped as TRANSITION or INPUT; its missing procedure is a
+    logged missing case (S5);
+  - the Game layer (4.2, 4.3, 6.3) is in scope as P9 (S2);
+  - Sections 2, 3, 5 are types/constants (S4); division-specific rules are a switchable
+    layer (S6);
+  - appendices are absent from `refs/` and out of scope (S7).
+- Standing P1 answers QP1-1..6 are in PLAN.md §8.
+
+## Whole-rulebook coverage (DECISION_POLICY.md S1)
+
+- Every numbered clause of the PDF has exactly one entry in `COVERAGE.md`: TRANSITION,
+  TYPE/CONST, INPUT, META (each naming a Lean declaration) or EXCLUDED (one-line
+  justification, last resort). `scripts/coverage.sh` checks this and exits non-zero on a
+  missing, duplicate or dangling entry.
+- Interpretive questions are settled by the arbiter under `DECISION_POLICY.md`, recorded in
+  `DECISIONS.md`. Precedence: CLAUDE.md > DECISION_POLICY.md > PLAN.md defaults.
 
 ## The two key theorems (per fragment)
 
