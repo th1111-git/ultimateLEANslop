@@ -83,7 +83,7 @@ theorem not_theorem1_of {g : G2} {e : E2} {g' : G2} (h : T1Counter g e g') : ¬ 
   · exact h.noLegacy hx
   · rw [h.noDelta] at hx; cases hx
 
-def p_TO : List (E2 × Nat) := [ev .pickUp, ev (.timeOut .thrower), (.inr .warn85, 0)]
+def p_TO : List (E2 × Nat) := [ev (.pickUp false), ev (.timeOut .thrower), (.inr .warn85, 0)]
 
 theorem t1_checkAfterTimeOut :
     T1Counter (wit p_TO) (.inl (.check .defenderTouch true))
@@ -91,7 +91,7 @@ theorem t1_checkAfterTimeOut :
   T1Counter.mk' (by decide) (by decide)
 
 def p_SO : List (E2 × Nat) :=
-  [ev (.call (.turnover .stallOut) .thrower false .plain), ev .pickUp, ev .claimFastCount]
+  [ev (.call (.turnover .stallOut) .thrower false .plain), ev (.pickUp false), ev .claimFastCount]
 
 theorem t1_stallOutNoStop :
     T1Counter (wit p_SO) (.inl (.respond .accept)) (wit (p_SO ++ [(.inl (.respond .accept), 1)])) :=
@@ -109,14 +109,14 @@ theorem t1_pivotResumes :
       (wit (p_TR ++ [ev (.pivotEstablished true)])) :=
   T1Counter.mk' (by decide) (by decide)
 
-def p_TO2 : List (E2 × Nat) := [ev .pickUp, ev (.timeOut .thrower)]
+def p_TO2 : List (E2 × Nat) := [ev (.pickUp false), ev (.timeOut .thrower)]
 
 theorem t1_warnInStoppage :
     T1Counter (wit p_TO2) (.inr .warn85) (wit (p_TO2 ++ [(.inr .warn85, 0)])) :=
   T1Counter.mk' (by decide) (by decide)
 
 def p_PS : List (E2 × Nat) :=
-  [ev (.call (.foul .receiving) .thrower true .plain), ev .pickUp, (.inr .warn85, 0)]
+  [ev (.call (.foul .receiving) .thrower true .plain), ev (.pickUp false), (.inr .warn85, 0)]
 
 theorem t1_passInStoppage :
     T1Counter (wit p_PS) (.inl .pass) (wit (p_PS ++ [ev .pass])) :=
@@ -183,7 +183,7 @@ theorem not_thm3_of {g : G2} {e₀ : UltimateLEAN.Event} {s₁ : State} (h : T3C
   exact h.noMatch l g' hl hs hc
 
 def p_MS : List (E2 × Nat) :=
-  [ev .pickUp, (.inr .warn85, 0), ev .utter, ev (.call (.violation .check) .marker false .plain),
+  [ev (.pickUp false), (.inr .warn85, 0), ev .utter, ev (.call (.violation .check) .marker false .plain),
    (.inl (.respond .accept), 1)]
 
 theorem t3_markingInStoppage :
@@ -192,7 +192,7 @@ theorem t3_markingInStoppage :
   T3Counter.mk' (by decide) (by decide) (by decide) (by decide) (by decide)
 
 def p_HP : List (E2 × Nat) :=
-  [ev .pickUp, ev (.call (.turnover .stallOut) .marker false .plain), ev (.respond .contest),
+  [ev (.pickUp false), ev (.call (.turnover .stallOut) .marker false .plain), ev (.respond .contest),
    ev (.respond (.cannotAgree .current))]
 
 theorem t3_checkHiddenPivot :
@@ -204,7 +204,7 @@ theorem t3_delayWarningHiddenPivot :
   T3Counter.mk' (by decide) (by decide) (by decide) (by decide) (by decide)
 
 def p_PP : List (E2 × Nat) :=
-  [ev .pickUp, ev (.call (.infraction .travel) .marker true .plain), ev (.respond .accept)]
+  [ev (.pickUp false), ev (.call (.infraction .travel) .marker true .plain), ev (.respond .accept)]
 
 theorem t3_pivotPaused :
     T3Counter (wit p_PP) .pivotEstablished { alpha (wit p_PP) with phase := .live } :=

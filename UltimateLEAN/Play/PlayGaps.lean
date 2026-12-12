@@ -32,7 +32,7 @@ set_option maxRecDepth 100000
 
 /-- The receiving team picks up the pull and establishes a pivot (`start₂` has the pull on the
 ground). -/
-def base : List (E2 × Nat) := [ev .pickUp, ev (.pivotEstablished true)]
+def base : List (E2 × Nat) := [ev (.pickUp false), ev (.pivotEstablished true)]
 
 /-- ... then the marker says `n` numbers. -/
 def counted (n : Nat) : List (E2 × Nat) := base ++ List.replicate n (ev .utter)
@@ -189,11 +189,11 @@ theorem p006_alpha : alpha (wit p006) = UltimateLEAN.sInjured := by decide
 substituted (its own event, Q15): 9.4 restarts at "one", 19.3.1 keeps the "six". -/
 theorem gap006 : TwoResultWitness (wit p006) (wit p006) [] (.substitute .marker)
     UltimateLEAN.sInjured
-    { (wit p006).stall with count := .restartAt 1 } (wit p006).stall := by
+    (Stall.restartCount (wit p006).stall 1) (wit p006).stall := by
   have h := TwoResultWitness.mk' (p := p006) (pre := []) (e := .substitute .marker)
-    (s₀ := UltimateLEAN.sInjured) (s₁ := { (wit p006).stall with count := .restartAt 1 })
+    (s₀ := UltimateLEAN.sInjured) (s₁ := (Stall.restartCount (wit p006).stall 1))
     (s₂ := (wit p006).stall)
-    (g₁ := { wit p006 with stall := { (wit p006).stall with count := .restartAt 1 } })
+    (g₁ := { wit p006 with stall := (Stall.restartCount (wit p006).stall 1) })
     (g₂ := wit p006)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   simpa using h
@@ -212,7 +212,7 @@ def witA (p : List (E2 × Nat)) : G2 := (runPath2 .alphabet start₂ p).getD sta
 theorem gap006_alphabet_composite :
     Reach2 .alphabet (witA p006A) ∧ TwoSuccessors (Step2 .alphabet) (witA p006A) (.inl (.substitute .marker)) := by
   refine ⟨reach_of_run p006A (by decide), twoSucc_of (g₁ := { witA p006A with
-    stall := { (witA p006A).stall with count := .restartAt 1 } }) (g₂ := witA p006A) (by decide)⟩
+    stall := Stall.restartCount (witA p006A).stall 1 }) (g₂ := witA p006A) (by decide)⟩
 
 /-! ## GAP-007: 13.4.1 "either ... or" -/
 
@@ -482,9 +482,9 @@ theorem total2_full : Total (Step2 .full) start₂ := by
 Calls result (QP1-5, a named frame class, not a gap). -/
 theorem not_total2_alphabet : ¬ Total (Step2 .alphabet) start₂ := by
   intro h
-  obtain ⟨g', hg'⟩ := h start₂ .start (.inl .pickUp)
+  obtain ⟨g', hg'⟩ := h start₂ .start (.inl (.pickUp false))
   rw [step2_iff] at hg'
-  have : cands2 .alphabet start₂ (.inl .pickUp) = [] := by decide
+  have : cands2 .alphabet start₂ (.inl (.pickUp false)) = [] := by decide
   rw [this] at hg'
   exact List.not_mem_nil hg'
 

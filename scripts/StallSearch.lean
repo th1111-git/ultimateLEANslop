@@ -50,8 +50,11 @@ def evs : List E2 :=
 def r1 {α : Type} [Repr α] (x : α) : String :=
   ((repr x).pretty 100000).replace "UltimateLEAN.Play." "" |>.replace "UltimateLEAN." ""
 
+/-- P3 (T-H2): `pickUp false` is printed as in P2 (`Calls.calls_ignores_pickUpFlag`; the P2
+stand-in ignores the flag), so the output diff shows only substantive changes. -/
 def evTag : E2 → String
   | .inl (.call t r a tm) => s!"call ({r1 t}) {r1 r} {a} {r1 tm}"
+  | .inl (.pickUp _) => "Event.pickUp"
   | .inl e => r1 e
   | .inr e => s!"inr ({r1 e})"
 

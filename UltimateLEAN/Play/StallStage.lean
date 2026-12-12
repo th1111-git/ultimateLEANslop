@@ -34,7 +34,7 @@ theorem core_fire {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s
     simp_all [fire, fire_r_9_1, fire_r_9_1_pivotAfterTurnover, fire_r_9_4_leave,
       fire_fact_markerReturns, fire_r_9_4_switch, fire_r_9_4_sub, fire_r_19_3_1,
       fire_fact_positioning, fire_r_9_4_completion, fire_r_9_4_turnover,
-      fire_r_18_2_5_2_resume, fire_fact_callMade, fire_fact_claimFastCount, fire_r_9_5_1,
+      fire_r_18_2_5_2_resume, fire_fact_callMade, fire_fact_claimFastCount, fire_fact_catchDisc, fire_r_9_5_1,
       fire_r_9_5_2, fire_r_9_5_3, fire_r_9_5_4, fire_r_9_5_5, fire_r_9_5_5_2,
       fire_r_19_1_2_timeOut, fire_r_13_4_1_defBreach, fire_r_13_4_1_contested,
       fire_r_15_9_3_def, fire_r_15_9_3_off, fire_r_15_11_def, fire_r_15_11_off,
@@ -61,6 +61,10 @@ theorem fire_core {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s
   case fact_markerReturns =>
     simp only [fire, fire_fact_markerReturns] at h; split at h
     · cases h; exact .fact_markerReturns
+    · cases h
+  case fact_catchDisc =>
+    simp only [fire, fire_fact_catchDisc] at h; split at h
+    · cases h; exact .fact_catchDisc _
     · cases h
   case r_9_4_switch =>
     simp only [fire, fire_r_9_4_switch] at h; split at h
@@ -95,7 +99,7 @@ theorem fire_core {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s
     simp only [fire, fire_fact_callMade] at h
     obtain ⟨hg, rfl⟩ := guardIf_eq_some.1 h
     simp only [Bool.and_eq_true] at hg
-    exact .fact_callMade hg.1 hg.2
+    exact .fact_callMade hg.1.1 hg.1.2 hg.2
   case fact_claimFastCount =>
     simp only [fire, fire_fact_claimFastCount] at h; split at h
     · obtain ⟨p, hp, h⟩ := Option.bind_eq_some_iff.1 h
@@ -219,15 +223,18 @@ theorem core_iff {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s'
 /-! ## Alphabet (proposal §3.9) -/
 
 /-- The StallCount alphabet: the events some StallCount clause mentions. Not in it: `pass`,
-`pickUp`, `playOn`, `check`, `verify`, `delayWarning`, `claimAffected`, `limitExceeded`,
-`respond contest` (a contest has no count consequence, QP1-1). -/
+`pickUp`, `playOn`, `check`, `verify`, `delayWarning`, `limitExceeded`, and the P3 events
+`catchLost`, `intentionalDrop`, `handover`, `unknowingContinuation`.
+P3 touch T-S1: `discOut`, `claimAffected` and `respond contest` join it, because
+`r_9_4_turnover` fires on them when Possession signals a turnover (13.1.3; 16.2.4.2.1 returns;
+13.4.3 after a pass, reading (b)). DEC-008: `catchDisc` joins it (`fact_catchDisc`). -/
 def alphabet : Event → Bool
   | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
   | .pivotEstablished _ | .possessionEstablished _ | .discDown _ | .call .. | .discuss
-  | .claimFastCount | .timeOut _ | .timeOutEnds => true
-  | .respond r => r != .contest
-  | .pass | .pickUp | .playOn | .check .. | .verify _ | .delayWarning .. | .claimAffected
-  | .limitExceeded _ => false
+  | .claimFastCount | .timeOut _ | .timeOutEnds | .discOut | .claimAffected | .respond _
+  | .catchDisc _ => true
+  | .pass | .pickUp _ | .playOn | .check .. | .verify _ | .delayWarning .. | .limitExceeded _
+  | .catchLost | .intentionalDrop _ | .handover | .unknowingContinuation => false
 
 theorem resolvedOf_alphabet {e : Event} {i : Input} {q : Resolved}
     (h : resolvedOf e i = some q) : alphabet e = true := by
@@ -248,7 +255,7 @@ theorem core_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
   cases h <;> first
     | rfl
     | exact resolvedOf_alphabet ‹_›
-    | (rename_i he _; cases e <;> first | rfl | exact he | exact absurd he Bool.false_ne_true)
+    | (cases e <;> simp_all [alphabet, isCallEvent, turnoverEvent₃])
 
 /-! ## Candidates -/
 

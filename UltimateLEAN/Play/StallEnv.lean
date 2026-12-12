@@ -58,7 +58,7 @@ def ocShapeB : Event → CallOutcome → Bool
     match o with
     | .continues => true
     | _ => false
-  | .possessionEstablished _, o | .pickUp, o | .discDown _, o =>
+  | .possessionEstablished _, o | .pickUp _, o | .discDown _, o =>
     match o with
     | .possessionResult _ | .continuationEnded .. => true
     | _ => false
@@ -89,37 +89,81 @@ def turnoverResolution : CallOutcome → Bool
 
 /-- **`Assume_SC`** (proposal §5):
 * AS-oc: `ocShapeB`;
-* AS-turn: the turnover signal only on `discDown`, on `possessionEstablished` with the disc
-  caught by the defence, or on a response resolving a turnover-kind call;
+* AS-turn (P3 touch T-S3): the turnover signal only on the events of `turnoverEvent₃`
+  (Possession's G1), and on `possessionEstablished` only with the disc caught by the defence.
+  (P2's AS-turn allowed `discDown`, `possessionEstablished` after an interception, and a
+  response other than "Contest" resolving a turnover-kind call; it is kept as `asTurnP2` for
+  `stall_P2inputs_unchanged`.)
 * AS-int: not `possessionEstablished false` after an interception (Definitions, "Defensive
   player": the old marker is now an offensive player);
 * AS-to: the time-out signal only on `timeOut`;
 * AS-view: the physical preconditions of `Assume_Calls` that the view can express (pass →
-  held, possession → caught, pick-up → on the ground, disc down → in the air or caught, A-wf),
-  and `pivotRequired → disc ∈ {held, onGround}`, `retrievalWarned → pivotRequired`,
+  held, possession → caught, pick-up → on the ground or awarded (T-S3, DEC-004), disc down →
+  in the air or caught, A-wf), and `pivotRequired → disc ∈ {held, onGround, caught, awarded}`
+  (T-S3: P2 had `{held, onGround}`; `caught` arises after 13.1.1 from a defender's catch,
+  `awarded` after DEC-004), `retrievalWarned → pivotRequired`,
   `pivotAfterTurnover → ¬ pivotRequired`. -/
 def assumeB (v : View) (e : Event) (i : Input) : Bool :=
   let oc := i.1.2
   let sig := i.2
   ocShapeB e oc &&
   (!sig.turnover ||
-    match e with
-    | .discDown _ => true
-    | .possessionEstablished _ => caughtByDefence v.disc
-    | .respond r => r != .contest && turnoverResolution oc
-    | _ => false) &&
+    (turnoverEvent₃ e &&
+      match e with
+      | .possessionEstablished _ => caughtByDefence v.disc
+      | _ => true)) &&
   !(e == .possessionEstablished false && caughtByDefence v.disc) &&
   (!sig.timeOutAvailable || match e with | .timeOut _ => true | _ => false) &&
   (match e with
     | .pass => v.disc.isHeld
     | .possessionEstablished _ => v.disc.isCaught
-    | .pickUp => v.disc.isOnGround
+    | .pickUp _ => v.disc.isOnGround || v.disc.isAwarded
     | .discDown _ => v.disc.isInAir || v.disc.isCaught
     | .call t _ a _ => t.wfAgainst a
     | _ => true) &&
-  (!v.pivotRequired || v.disc.isHeld || v.disc.isOnGround) &&
+  (!v.pivotRequired || v.disc.isHeld || v.disc.isOnGround || v.disc.isCaught ||
+    v.disc.isAwarded) &&
   (!v.retrievalWarned || v.pivotRequired) &&
   (!v.pivotAfterTurnover || !v.pivotRequired)
+
+/-! ## P2 regression for the T-S2 touch (proposal P3 §7.2) -/
+
+/-- P2's AS-turn (before T-S3): the turnover signal only on `discDown`, on
+`possessionEstablished` with the disc caught by the defence, or on a response other than
+"Contest" resolving a turnover-kind call. -/
+def asTurnP2 (v : View) (e : Event) (i : Input) : Bool :=
+  !i.2.turnover ||
+    match e with
+    | .discDown _ => true
+    | .possessionEstablished _ => caughtByDefence v.disc
+    | .respond r => r != .contest && turnoverResolution i.1.2
+    | _ => false
+
+/-- P2's `fact_callMade` (before T-S2). -/
+def fire_fact_callMade_P2 (v : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
+  Calls.guardIf (isCallEvent e && opensCall i.1.2)
+    { s with pending := some (snapshot v s (StallClass.ofEvent e)) }
+
+/-- P2's `r_9_4_turnover` (before T-S1 / T-S2). -/
+def fire_r_9_4_turnover_P2 (_ : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
+  Calls.guardIf (turnoverEvent e && i.2.turnover) (restartCount s 1)
+
+/-- **`stall_P2inputs_unchanged`** (T-S2 check): on every input allowed by P2's AS-turn, the two
+touched clauses `fact_callMade` and `r_9_4_turnover` give exactly their P2 results. Every other
+StallCount clause is unchanged by P3, so the whole StallCount Core step is unchanged on those
+inputs. -/
+theorem stall_P2inputs_unchanged (v : View) (s : Slice) (e : Event) (i : Input)
+    (h : asTurnP2 v e i = true) :
+    fire .fact_callMade v s e i = fire_fact_callMade_P2 v s e i ∧
+      fire .r_9_4_turnover v s e i = fire_r_9_4_turnover_P2 v s e i := by
+  obtain ⟨⟨u, oc⟩, ⟨t, ta⟩⟩ := i
+  cases t
+  · simp [fire, fire_fact_callMade, fire_fact_callMade_P2, fire_r_9_4_turnover,
+      fire_r_9_4_turnover_P2, Calls.guardIf]
+  · simp only [asTurnP2, Bool.not_true, Bool.false_or] at h
+    cases e <;> simp_all [fire, fire_fact_callMade, fire_fact_callMade_P2, fire_r_9_4_turnover,
+      fire_r_9_4_turnover_P2, turnoverEvent, turnoverEvent₃, isCallEvent, isResolveEvent,
+      turnoverResult, Calls.guardIf]
 
 /-! ## Meaningless_SC -/
 
@@ -133,9 +177,12 @@ def meaninglessB (v : View) (s : Slice) (e : Event) (i : Input) : Bool :=
 
 /-- No Core clause fires on a meaningless input except those that need no snapshot
 (9.5.4, 17.6.1.3, 18.2.5.2 and 9.4 on a resolution), which is checked by the search; for
-`utter` at "ten", `claimFastCount` and `timeOutEnds` no clause fires at all. -/
+`utter` at "ten", `claimFastCount` and `timeOutEnds` no clause fires at all.
+P3 regression (T-S1): `utter` is a turnover event since P3 (13.2.2 reading (a0)), so on `utter`
+at "ten" with a turnover signal `r_9_4_turnover` fires; the lemma now assumes no turnover
+signal. Possession never sends one there (`r_13_2_2_atTen` needs the count at nine). -/
 theorem meaningless_utter_noCore {v : View} {s : Slice} {i : Input}
-    (h : s.count = .uttered 10) : NoCore v s .utter i := by
+    (h : s.count = .uttered 10) (ht : i.2.turnover = false) : NoCore v s .utter i := by
   intro c s' hc
   cases hc <;> simp_all (config := { decide := true }) [nextUtter?, resolvedOf]
 
@@ -219,7 +266,7 @@ theorem reach_sOne (m : FrameMode) : ReachableEnv m sOne :=
 theorem not_det (m : FrameMode) : ¬ DetOn stage.rel m (EnvP m) := by
   intro hd
   have h1 : stage.Step m (vLive, sOne) (.substitute .marker) iq
-      { sOne with count := .restartAt 1 } () true := .core ⟨_, .r_9_4_sub⟩
+      (restartCount sOne 1) () true := .core ⟨_, .r_9_4_sub⟩
   have h2 : stage.Step m (vLive, sOne) (.substitute .marker) iq sOne () true :=
     .core ⟨_, .r_19_3_1 _⟩
   have := (hd _ _ _ _ _ _ _ _ _ ⟨reach_sOne m, by decide, by decide⟩ h1 h2).1
@@ -279,7 +326,7 @@ theorem uncoveredP2_stall (e : Event) (he : e ∈ uncoveredP2) (c : Stall.Clause
   simp only [uncoveredP2, List.mem_cons, List.not_mem_nil, or_false] at he
   intro h
   rcases he with rfl | rfl | rfl | rfl <;> cases h <;>
-    simp_all [Stall.turnoverEvent, Stall.isResolveEvent, Stall.isCallEvent, Stall.resolvedOf]
+    simp_all [Stall.turnoverEvent₃, Stall.isResolveEvent, Stall.isCallEvent, Stall.resolvedOf]
 
 theorem uncoveredP2_calls (e : Event) (he : e ∈ uncoveredP2) (c : Calls.Clause)
     (v : Calls.CallsView) (s s' : Calls.CallsSlice) (o : Calls.CallOutcome) :

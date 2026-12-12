@@ -237,6 +237,6 @@ def tau0 (g : G2) : UltimateLEAN.Event → Option (List E2)
 
 /-- τ: `pickUp` first when the disc is on the ground (revision 2, change 2). -/
 def tau (g : G2) (e₀ : UltimateLEAN.Event) : Option (List E2) :=
-  (tau0 g e₀).map fun l => (if g.env.disc.isOnGround then [.inl .pickUp] else []) ++ l
+  (tau0 g e₀).map fun l => (if g.env.disc.isOnGround then [.inl (.pickUp false)] else []) ++ l
 
 end UltimateLEAN.Play.P2

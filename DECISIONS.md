@@ -211,6 +211,137 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   13.4.3 vs 13.3, provisional.
 - Annotation (P3 Step A review, rules-reviewer): the clause in Decision 2 "this does not put `respond` in Possession's alphabet" (and the premise in Question that contest is outside it) is wrong. `contestOpened` only arises on a `respond contest` event, so `alphabet_sound` forces `respond contest` into Possession's alphabet. Its intent, that an ordinary contest has no possession effect, is kept as the named frame class QP3-contest (listed in REPORT.md). The decision (owners, both orders, `stallOutStands`) is unchanged.
 
+## DEC-006: 13.4.2 "the thrower made a completed pass" for a pass released before "ten" (AUTO-DECISION)
+- Phase: P3    Rule applied: D4 (a), (b) (type of the field), after CLAUDE.md convention 1 excludes all three options as worded; H1–H6 checked (H4: no guard is changed to make a proof pass); no standing answer covers it (Q13 "roles, not players" fixes the vocabulary, not this fact); D1 not applicable (one reading: the condition is the completed pass, release timing is what the thrower disputes, 13.4.2 "if they believe it was not a “stall-out”"); D2 not applicable (the text is explicit); D3 not applicable (no competing readings)
+- Question: Q-P3-1 (P3 Step B, returned under DEC-005 item 1). `Possession.completedPass` requires
+  a recorded stall-out call (`pcall.isStallOutCall`) and `lastThrowLate`, so `Calls.r_13_4_2` never
+  fires when the stalled thrower released before "ten" and the pass was caught. Options raised:
+  (a) accept the partial derivation, log a limitation; (b) new field `lastPassCompleted : Bool`
+  (set by `r_12_2` / `r_12_3`, cleared by `def_throw` and transfers); (c) drop the `lastThrowLate`
+  test.
+- Options considered: (a), (b), (c) as raised; (b') a Possession field that records the 13.4.2 fact
+  itself (the pass released in the stalled count was caught by the offence).
+- Decision: (b'). 13.4.2 reads "If the thrower made a completed pass"; the guard must be that
+  condition (CLAUDE.md convention 1, which ranks above this policy). (a) adds the conjunct
+  "released after the marker started “ten”", which is the 13.2.2 fact the thrower disputes, so it
+  excludes the case 13.4.2 is written for; (c) and (b) as worded are true for the thrower of 13.4.1
+  ("the thrower still has possession") whenever that thrower received the disc from a team-mate
+  (held, `lastThrower = offence`, last pass caught), so they make 13.4.2 fire in 13.4.1's
+  situation. All three encode a condition other than the text's. Among encodings of the text's
+  condition, D4 (a) puts the field in Possession, which owns `disc`, `lastThrower` and the catch
+  clauses; D4 (b) one `Bool` is the least state (raw slice 2,626,560 → 5,253,120).
+- Why: CLAUDE.md convention 1 decides admissibility; D4 is the first policy rule that applies and
+  only ranks admissible options (as DEC-004). That (a) and (c) add no state is not reached. Proof
+  convenience was not considered; the change does not alter today's verdicts (the result equals
+  `r_13_3_contest`'s).
+- Affects:
+  - `Pos.Slice`: new field `stalledPassCompleted : Bool`. Contract: the offence's last pass was
+    caught by the offence, and the marker had started "ten" in the count on its thrower before the
+    catch (so the pass belongs to the count the stall-out call ends), and no new count on the
+    receiver has reached "ten" since. `false` in every start state.
+  - Set: `e_r_12_2` (used by `r_12_2` and `r_12_3`) on a `.pass` flight sets it to
+    `v.countAt == .ten` (it needs the view); on a pull it is `false`. Cleared (`false`) by
+    `throwEff`. Copied unchanged by `transfer` / `entry` and every other effect.
+  - The "no new count reached “ten”" part is enforced at the read, not by a frame update (frames
+    never change state). Step B proposes the test (e.g. from `countAt` and StallCount's pending
+    snapshot) and proves `completedPass_not_13_4_1` (a holder who received a completed pass and is
+    then counted to a stall-out does not get `completedPass`) for rules-reviewer approval.
+  - `completedPass`: drop `pcall.isStallOutCall` and `lastThrowLate` (an early release is never
+    recorded in `pcall`, since `stallOutGuard` correctly fails); new form
+    `completedPass (s : Slice) (stallOutPending : Bool) := stallOutPending && s.stalledPassCompleted
+    && (team disjuncts as now)`. `stallOutPending` is StallCount's pending call with
+    `cls = .stallOut` (read-only): Calls' `SlotKind.turnover true` merges the 13.2 kinds, so
+    without it `r_13_4_2` would fire on a handover / deflection contest.
+  - `P3Harness` projection: `completedPass := Possession.completedPass g.pos
+    (g.stall.pending.any (·.cls == .stallOut))`. `CallsView` unchanged (already has the bit; the
+    P1 search is unaffected). `P2Harness` / `CallsWitness` keep `completedPass := false`.
+  - Witnesses: `w_r_13_4_2` (late release) kept; new `w_r_13_4_2_early_callInAir` and
+    `w_r_13_4_2_early_callAfterCatch` (release at "nine", "ten" started in the air, caught, call
+    before / after the catch). P3 search and regression re-run; changed verdicts reported, not
+    patched.
+  - Q-P3-1 closed. Any gap whose witness uses the new field is provisional (D5, depends on
+    DEC-006).
+
+## DEC-007: How Possession learns that a 13.4.1 fast-count claim is pending (AUTO-DECISION)
+- Phase: P3    Rule applied: D4 (a), (b); H1–H6 checked (H4: the conjunct records what
+  `respond accept` accepts, the 13.4.1 claim, it does not change 13.2's meaning; it is not a
+  precedence choice, since 13.2 accepted-turnover never applies to this response); no standing
+  answer covers it; D1 not applicable (one reading: 13.4.1 "If the thrower still has possession of
+  the disc ... the play is treated as either an accepted defensive breach (9.5.1) or a contested
+  stall-out (9.5.3)"; neither is a transfer; the either/or itself is StallCount's overlap, not this
+  question); D2 not applicable (the text is explicit that it is not a turnover); D3 not
+  applicable (no competing types)
+- Question: rules-reviewer, P3 Step B round 1, on `gap007_accepted_P3`: `claimFastCount` is outside
+  Possession's alphabet, so `respond accept` after a 13.4.1 claim is read as an accepted 13.2
+  stall-out and fires `r_13_2_accepted` (a transfer). The reviewer requires that
+  `r_13_2_accepted` and `fact_turnoverAccepted` do not fire while a 13.4.1 claim is pending, read
+  from StallCount's pending state. How does Possession learn it?
+- Options considered: (i) a harness-passed argument (as DEC-006's `stallOutPending`); (ii) a
+  `Possession.View` field projected from StallCount's snapshot; (iii) a Possession slice field set
+  on `claimFastCount` (adds the event to Possession's alphabet).
+- Decision: (ii). `Possession.View` gains `fastClaimPending : Bool`, projected by
+  `P3.pview` as `g.stall.pending.any (·.fastClaim)`.
+- Why: D4 (a): `PendingSC.fastClaim` is owned by StallCount (`fact_claimFastCount`); (iii) would
+  give the same fact a second owner. D4 (b): (i) and (ii) add no state; (iii) adds a field. (i) and
+  (ii) tie on (a)–(c); (ii) is chosen because Possession already reads StallCount's snapshot only
+  through `pview` (`offenceAtCall`, `stallOutContested`), so (ii) keeps one read path for that
+  owner, whereas DEC-006's argument exists only because `completedPass` is computed for Calls'
+  view, not for a Possession guard. Proof convenience not considered.
+- Affects:
+  - `PossTypes.View`: `fastClaimPending : Bool`; `P3.pview`: `fastClaimPending :=
+    g.stall.pending.any (·.fastClaim)`; every other `Possession.View` constructor (witnesses,
+    `PossEnv`, overlap rows) sets it explicitly; the symbolic rows quantify over it.
+  - `g_r_13_2_accepted` and `g_fact_turnoverAccepted` gain the conjunct `!v.fastClaimPending`
+    (they now take `v`).
+  - On `respond accept` with a 13.4.1 claim pending, Possession has no Core clause (D2: no rule
+    moves the disc there); under `alphabet` it has no result, under `full` the situational frame
+    covers it. Report it as a frame-covered case and in the P3 search triage; do not add a clause.
+    The stale `pcall` that remains is reported against Inv-P, not patched.
+  - `gap007_accepted_P3` re-run; the changed verdict (no transfer) reported. Any gap whose witness
+    uses `fastClaimPending` is provisional (D5, depends on DEC-007).
+
+## DEC-008: GAP-002's two readings and DEC-006's read-time test `noNewCountTen` (AUTO-DECISION)
+- Phase: P3    Rule applied: D1 then D3 (field placement by D4 (a), (b)); H1–H6 checked (H1:
+  `Play/Stall*.lean` is not legacy; legacy `StallCount.lean` untouched); no standing answer covers
+  it
+- Question: rules-reviewer, P3 Step B round 1: in the same-marker case (GAP-002) the receiver's
+  count stays at "ten"; GAP-002's readings (old count continues / fresh count) map to 13.4.1 /
+  13.4.2, and `noNewCountTen (now) := now != .ten` always picks 13.4.1, non-switchably. Options:
+  (a) bounded state telling "count restarted since the catch" from "count stayed at ten"
+  (AUTO-DECISION); (b) a listed switchable default.
+- Options considered: (a); (b); (c) keep the test as is.
+- Decision: (a). StallCount slice gains `restartedSinceCatch : Bool`. In the stayed case
+  (`countAt = ten`, `restartedSinceCatch = false`) `completedPass` is true, so Calls' `r_13_4_2`
+  and StallCount's `r_13_4_1_*` (gated by `fastClaim`) are both enabled: the two readings overlap.
+- Why: D1 applies first (two readings) and forbids picking one, which rules out (b) (a switch
+  picks one reading per setting) and (c). D1 cannot be encoded with today's state: a single
+  `countAt = ten` covers both the stayed case (both readings) and "a new count reached ten" (13.4.1
+  only), so making `completedPass` true there would let 13.4.2 fire in the plain 13.4.1 case
+  (convention 1). D3: take the type that expresses both, bounded (one `Bool`, raw StallCount slice
+  ×2). Placement: D4 (a) the fact is about StallCount's count, and StallCount's `restart` is the
+  single place counts restart; a Possession field would have to mirror StallCount's restarts
+  (second owner). D2 is not reached (D1 is earlier). Proof convenience not considered.
+- Affects:
+  - `Stall.Slice` (`StallTypes.lean`): `restartedSinceCatch : Bool`, `false` in `init`.
+    `Stall.restart`: also sets `restartedSinceCatch := true`. New Core constructor
+    `fact_catchDisc` on `.catchDisc _`: sets it `false` (the fact the event describes); add
+    `catchDisc _` to `Stall.alphabet` (REPORT.md alphabet list updated). Copied by every other
+    effect. Legacy abstraction `α` drops it.
+  - `Possession.noNewCountTen (now : CountAt) (restarted : Bool) : Bool :=
+    now != .ten || !restarted`; `P3.cview` passes `g.stall.restartedSinceCatch`.
+  - `completedPass_not_13_4_1` restated with hypothesis `g.stall.restartedSinceCatch = true`; new
+    witness `gap002_13_4_overlap` (same-marker catch at "ten", stall-out call, `claimFastCount`)
+    showing `r_13_4_2` and `r_13_4_1_*` both enabled; logged under GAP-002 as a new consequence,
+    provisional (D5, depends on DEC-008 and DEC-006).
+  - P2 / P3 searches and regression re-run; changed verdicts reported, not patched.
+- Annotation (arbiter, builder query): confirmed. The field's meaning is "the count restarted
+  (`count := .restartAt _`) since the catch", so every restart sets it, not only `Stall.restart`:
+  the shared helper `restartCount` (used by `restart`, `r_9_4_switch`, `r_9_4_sub`,
+  `r_9_4_completion`, `r_9_4_turnover` / `turnoverResult`). "`Stall.restart`" above was imprecise;
+  this is DEC-008's own contract, not a new decision. `r_9_5_5_2` (`count := p.x`, the count resumes
+  at the snapshot) is not a restart and must leave the field unchanged; `r_19_3_1` (unchanged state)
+  likewise.
+
 ## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
 - Phase: P2    Rule applied: D8    Revisit in: P5
 - Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'
@@ -238,3 +369,73 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   `scripts/StallSearch.lean` (`scripts/stall-search-output.txt`: 3b and 4 have no failure on
   the closure). The corollary `reachable_abs₂` is conditional on the refuted `Theorem1` and is
   vacuous until restated (DEC-003). No `sorry` (H3); the build passes.
+- Re-dated (P3 Step B): not discharged in P3, since it needs the P3 refinement (DEFERRED-003
+  item 2). Revisit at P10 at the latest.
+
+## DEFERRED-003: P3 verification items not done in Step B (carried-gap translation, refinement, search, exact overlap list, G2 / G3 / Inv-P)
+- Phase: P3    Rule applied: D8    Revisit in: P4 Step B (before P4's own harness work)
+- Item: five items of the approved P3 Step A plan, one line each (what is missing; what the build
+  has instead; what it leaves open):
+  1. `Play/PlayGaps3.lean` (Step A §7.3): the P2 witnesses (`gap001` … `gap012`, `gap009_dead`,
+     `gap003_injury`, `gap007_accepted`, `gap012_thrower`, `art_after_ten_gone`) re-run on the P3
+     harness with a persists / changes / gone verdict. Build: the P2 witnesses rebuild unchanged on
+     the P2 harness (DEC-004's regression obligation). Open: whether each carried gap persists on
+     the P3 harness; no report may claim it does.
+  2. `Play/Refinement3.lean` (§7.3): `alpha₃`, the seven anchors on the P3 harness, re-check of
+     `not_theorem1` / `not_thm3`. Build: P2 refinement results on the P2 harness. Open: refinement
+     of the P3 harness to P2 / legacy.
+  3. `scripts/PossSearch.lean` and `scripts/poss-search-output.txt` (§6.1). Build: one witness per
+     expected `not_total3` / `not_det3` class. Open: that the class lists are exhaustive, and the
+     Inv-P checks of item 5 (Inv-P is "checked by search").
+  4. `Possession.core_overlap` as an exact list (§4, §6.1). Build: a reachable witness per expected
+     overlap pair (`PossWitness.lean`), `possession_G1`, `interception_dead_typeOnly`. Open: unlisted
+     overlaps; the determinism verdict reads "at least these pairs".
+  5. G2 (`view_assumeCalls`), G3 (StallCount's AS-view, widened by T-S3) and Inv-P (§5.2). Build:
+     G1 only. Open: that Possession establishes Calls' and StallCount's assumptions; any module
+     verdict stated under those assumptions is conditional until proved.
+- Reason: phase budget (builder's statement in the P3 Step B report: the module, stage theorems,
+  harness, witnesses, coverage and precedence layers used it). No per-item measurement is given.
+  No `sorry` (H3); the build passes; no GAP entry depends on these items (D7).
+- Annotation (arbiter, DEC-006 session): all five are verification artefacts, not clauses; D8
+  speaks of "unfinished clauses", but DEFERRED-001 / 002 already apply it to theorems, so the
+  kind of item is deferrable. D8's trigger is that the phase "cannot finish within its budget";
+  unlike DEFERRED-002 (16 s per state × 352 states) this entry gives no item-specific evidence, so
+  each item is a legitimate D8 deferral only if the builder adds that evidence (time or size per
+  item); otherwise it is unfinished planned work. Item 3 is now larger (slice ×2, DEC-006).
+  Former item 6 (DEFERRED-002 re-dated to P10) is recorded in DEFERRED-002, where it belongs. The
+  arbiter does not decide whether P3 is complete; the rules-reviewer does.
+- Status (builder, P3 Step B round 2, 2026-12-12), per item, with evidence:
+  1. Done: `Play/PlayGaps3.lean` (builds in about 7 s). GAP-003 changes (one produced input gets
+     a 9.4 result), GAP-007's accepted variant gains a 9.4 result, all others persist; notes
+     appended in GAPS.md. Not re-run: `art_after_ten_gone` (needs P2 canonical states, as item 2).
+  2. Partly done: `Play/Refinement3.lean` has `alpha₃`, `alpha₃_start₃`, `Theorem1₃` and
+     `not_theorem1₃` (all six P2 families persist). Remaining: theorems 3 (ii), 3b, 4 at the seven
+     anchors. Blocker: P2's `tau` emits P2 stand-in events and the anchors are P2 `Canon` states;
+     a P3 `tau₃` (with Possession's catch / possession events) and a P3 canonical-state
+     construction are new definitions, not a re-run. DEFERRED-002 depends on this.
+  3. Done (bounded): `scripts/PossSearch.lean`, `lake exe posssearch`, output
+     `scripts/poss-search-output.txt`: depth 5, 199,893 states, 3,236,010 edges, 6 min 38 s
+     (depth 4: 38,895 states, 48 s; depth 6 is estimated at about 1 M states and over 30 min,
+     not run). Remaining: triage of the 937 no-result classes against the named frame classes
+     QP3-* and candidates (not done: one class at a time by hand).
+  4. Done: `Possession.core_overlap` (`Play/PossOverlap.lean`, rows in `PossOverlapRows1..8`),
+     symbolic over all views, slices, events and inputs. Cost: 46 rows, 35 to 155 s each (about
+     48 min CPU in total, 8 files built in parallel). The list (`PossOverlapList.lean`, 45 pairs)
+     is sufficient, not shown minimal; each pair is tagged search / Step A §4 / symbolic only.
+  5. G2: no violation in the depth-5 search (executable, not a proof). G3 / Inv-P: the search finds
+     five violated statements (first paths in `scripts/poss-search-output.txt`): pivotAfterTurnover
+     with a pivot requirement; a pivot requirement with the disc in the air (handover call while
+     the pull is in the air); `awarded` without `pivotReq = afterTurnover`; `firstPossessor` after
+     a drop; a 13.2 call snapshot in `pcall` after the call is retracted. These are findings about
+     the proposed invariants or the encoding, reported to the rules-reviewer; not proved or fixed
+     in Step B (fixing them would change effects the reviewer approved). Remaining: kernel proofs
+     of G2, and G3 / Inv-P as restated after review.
+- Status (builder, P3 Step B round 3, 2026-12-12, after rules-reviewer round 1): item 3: the
+  search now follows env-reachable edges only (Assume_Pos, Calls' Assume): depth 5, 162,865
+  states, 4 min 18 s; the 975 no-result classes are triaged by script (named QP3-* 327,
+  candidates 104, DEC-007 3, three unnamed buckets 541, residue 0; triage done, the unnamed
+  buckets go to the reviewer). Item 4: `core_overlap` re-proved with 47 clauses (list unchanged).
+  Item 5: G3 / Inv-P classified (proposals/P3-stepB-report.md, Round 3 item 4); two encoding
+  defects fixed (`entry`, `fact_retracted`), one by Assume_Pos (13.2.3 call); remaining open:
+  kernel proofs of G2 and of the restated invariants, and StallCount's AS-view widening for
+  `inAir` with a pivot requirement (B12 / B24).

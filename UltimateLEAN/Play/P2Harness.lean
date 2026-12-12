@@ -69,7 +69,7 @@ structure G2 where
 
 def cview (g : G2) : CallsView :=
   { disc := g.env.disc, offence := g.env.offence, checkPendingElsewhere := g.env.otherStoppage,
-    goalScored := g.env.goalScored }
+    goalScored := g.env.goalScored, completedPass := false }
 
 def sview (g : G2) : Stall.View :=
   { callsStatus := g.calls.status, disc := g.env.disc, offence := g.env.offence,
@@ -123,7 +123,7 @@ def envCands (g : G2) (e : E2) (oc : CallOutcome) : List (EnvSlice × EnvSig) :=
       if pending16 g then [(turnEffects base, sigT), (base, .none)] else [(turnEffects base, sigT)]
     | .caught _ p => [({ x with disc := .onGround p }, .none)]
     | _ => [(x, .none)]
-  | .inl .pickUp =>
+  | .inl (.pickUp _) =>
     match x.disc with
     | .onGround p => [({ x with disc := .held p }, .none)]
     | _ => [(x, .none)]

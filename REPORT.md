@@ -282,3 +282,39 @@ rule gaps (no GAP entry).
 - **`reachable_abs₂`** assumes the refuted `Theorem1`. It proves nothing until it is restated.
 - Extra Δ classes / exclusions (`DeltaR`, `Theorem1R`, `Theorem3iiR`) may only be added as
   separate definitions after rules-reviewer approval (DEC-003). They are not results.
+
+## 10. Module alphabets (P1–P3)
+
+An event outside a module's alphabet leaves its slice unchanged under the `alphabet` and
+`full` frame modes ("frames off" in this report means `alphabet`).
+
+- **Calls** (`UltimateLEAN.Play.Calls.alphabet`): `call ..`, `discuss`, `respond _`,
+  `claimAffected`, `playOn`, `limitExceeded playOnWindow`, `verify _`,
+  `delayWarning check _`, `check ..`, `pass`, `possessionEstablished _`, `pickUp _`,
+  `discDown _`. Outside since P3: `delayWarning retrieval _`, `delayWarning preStall _`,
+  `catchDisc _`, `catchLost`, `discOut`, `intentionalDrop _`, `handover`,
+  `unknowingContinuation` (`new_events_outside_calls`).
+- **StallCount** (`UltimateLEAN.Play.Stall.alphabet`): `utter`, `markerLeaves`,
+  `markerReturns`, `markerSwitch`, `substitute _`, `positioning _`, `pivotEstablished _`,
+  `possessionEstablished _`, `discDown _`, `call ..`, `discuss`, `claimFastCount`,
+  `timeOut _`, `timeOutEnds`, `respond _`, and since P3 (T-S1) `discOut`, `claimAffected`.
+  `respond contest` joined in P3 (`r_9_4_turnover` on reading (b) of 13.4.3); `catchDisc _`
+  joined in P3 (DEC-008, `fact_catchDisc`).
+- **Possession** (`UltimateLEAN.Play.Possession.alphabet`, P3): `pass`, `intentionalDrop _`,
+  `handover`, `catchDisc _`, `catchLost`, `possessionEstablished _`, `pickUp _`, `discDown _`,
+  `discOut`, `pivotEstablished _`, `delayWarning retrieval _`, `delayWarning preStall _`,
+  `call ..`, `discuss`, `respond _`, `claimAffected`, `playOn`, `check ..`,
+  `unknowingContinuation`, `utter`. Outside: `markerLeaves`, `markerReturns`, `markerSwitch`,
+  `substitute _`, `positioning _`, `claimFastCount`, `timeOut _`, `timeOutEnds`, `verify _`,
+  `delayWarning check _`, `limitExceeded _`.
+
+Named situational-frame classes of Possession (never gaps): QP3-pivot, QP3-transfer, QP3-res,
+QP3-report, QP3-stallOut, QP3-utter, QP3-contest (`proposals/P3-stepA.md` §5.4), and since P3
+Step B round 2 (rules-reviewer) QP3-checkNotIn (a `check` that Calls does not turn into a
+check-in) and QP3-callNotOpened (a call Calls does not open): the triggering signal belongs to
+Calls, so Calls' verdict owns those cases. Candidate, not a class: a defence delay warning outside
+8.5.2's situation (no pivot pending; 8.5.2's scope, the text states no consequence). The
+`respond contest` no-result class under `alphabet` exists in both Possession (QP3-contest) and
+StallCount (T-S1, no turnover signal): `w_respondContest_noResult`. Also frame-covered under
+`full` (no Possession clause, D2): `respond accept` while a 13.4.1 fast-count claim is pending
+(DEC-007).

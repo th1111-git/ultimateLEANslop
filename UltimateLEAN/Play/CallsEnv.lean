@@ -16,7 +16,8 @@ namespace UltimateLEAN.Play.Calls
 /-- **`Assume_Calls`**, the physical preconditions, each owned by a later module:
 * A-pass: `pass` → disc held (P3);
 * A-poss: `possessionEstablished` → disc caught (P3);
-* A-pick: `pickUp` → disc on the ground (P3);
+* A-pick: `pickUp` → disc on the ground (P3), or `awarded` (P3 touch T-C2, DEC-004: "picked
+  up, or is given to them");
 * A-down: `discDown _` → disc in the air or caught (P3);
 * A-goal: a goal scored → the disc is not in the air (P4);
 * A-wf: the `againstThrower` flag agrees with the call type (P7). -/
@@ -25,7 +26,7 @@ def assumeB (v : CallsView) (e : Event) : Bool :=
   match e with
   | .pass => v.disc.isHeld
   | .possessionEstablished _ => v.disc.isCaught
-  | .pickUp => v.disc.isOnGround
+  | .pickUp _ => v.disc.isOnGround || v.disc.isAwarded
   | .discDown _ => v.disc.isInAir || v.disc.isCaught
   | .call t _ a _ => t.wfAgainst a
   | _ => true
@@ -35,13 +36,14 @@ def assumeB (v : CallsView) (e : Event) : Bool :=
 /-- **`Meaningless_Calls`**: inputs that presuppose a situation that does not exist. Reported
 as their own class, never a gap: a `respond` with no pending call; a second `contest` of the
 same call; `playOn` outside `awaitPlayOn`; `claimAffected` without 16.2.4.2 having applied;
-`verify` / `delayWarning` / `check` when no check is due. -/
+`verify` / `delayWarning check` / `check` when no check is due (P3 touch T-C1: restricted to
+the 10.5 warning; the 8.5.2 warnings are outside the Calls alphabet). -/
 def meaninglessB (v : CallsView) (s : CallsSlice) : Event → Bool
   | .respond r =>
       s.slot.isNone || (r == .contest && s.slot.any (·.wasContested))
   | .playOn => s.status != .awaitPlayOn
   | .claimAffected => !(s.slot.any (·.after16242))
-  | .verify _ | .delayWarning _ _ | .check _ _ => !checkPhase v s
+  | .verify _ | .delayWarning .check _ | .check _ _ => !checkPhase v s
   | _ => false
 
 /-! ## Env-reachable slices -/
@@ -125,12 +127,14 @@ def roles : List Role := [.thrower, .marker, .receiver, .otherDefender]
 
 def DiscView.all : List DiscView :=
   [.notInPlay, .held false, .held true, .inAir false, .inAir true, .caught .offence false, .caught .defence false,
-   .caught .offence true, .caught .defence true, .onGround false, .onGround true]
+   .caught .offence true, .caught .defence true, .onGround false, .onGround true, .awarded false,
+   .awarded true]
 
-/-- All 88 views. -/
+/-- All 208 views (13 disc values × 2 × 2 × 2 × 2; P3 touch T-C2). -/
 def CallsView.all : List CallsView :=
   DiscView.all.flatMap fun d => teams.flatMap fun o => bools.flatMap fun c =>
-    bools.map fun g => { disc := d, offence := o, checkPendingElsewhere := c, goalScored := g }
+    bools.flatMap fun g => bools.map fun cp =>
+      { disc := d, offence := o, checkPendingElsewhere := c, goalScored := g, completedPass := cp }
 
 /-- One call type per class of `calls_call_factors` (slot kind, 18.1.4 ground given). -/
 def CallType.reps : List CallType :=
@@ -148,12 +152,13 @@ def Response.all : List Response :=
 def CheckAct.all : List CheckAct :=
   [.defenderTouch, .throwerGroundTouch, .groundDiscIn, .warnedDiscIn false, .warnedDiscIn true]
 
-/-- The non-call events, with one `discDown` zone (Calls ignores the zone). -/
+/-- The non-call events, with one `discDown` zone (Calls ignores the zone) and one `pickUp`
+flag (`calls_ignores_pickUpFlag`). -/
 def otherEvents : List Event :=
   [.discuss] ++ Response.all.map .respond ++ [.claimAffected, .playOn,
    .limitExceeded .playOnWindow] ++ sides.map .verify ++ sides.map (.delayWarning .check) ++
   (CheckAct.all.flatMap fun a => bools.map (.check a)) ++
-  [.pass, .possessionEstablished false, .pickUp, .discDown .central]
+  [.pass, .possessionEstablished false, .pickUp false, .discDown .central]
 
 /-- Representative events: every non-call event (one zone), and the calls of the
 representative types (`calls_call_factors`) by the thrower, a receiver and the marker

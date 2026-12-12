@@ -55,9 +55,24 @@ inductive LimitKind
   | playOnWindow
   deriving DecidableEq, Repr
 
-/-- Kinds of delay warning. `check`: 10.5 ("Delay of Game"). -/
+/-- Kinds of delay warning. `check`: 10.5 ("Delay of Game"). P3 (proposal P3 E-P3-6):
+`retrieval`: 8.5.2 "the defence may give a warning (“Delay of Game” ...)" for a breach of 8.5
+or 8.5.1; `preStall`: 8.5.2 "... or using a pre-stall for breaches of 8.5.1" (one event per
+pre-stall warning, Definitions "Pre-stall"). The breach itself (8.5, 8.5.1, including the
+10 s / 20 s limits, Q8) is the judgment of the warning giver, carried by the event. -/
 inductive DelayKind
   | check
+  | retrieval
+  | preStall
+  deriving DecidableEq, Repr
+
+/-- Who catches the disc (12.1, 12.3): an offensive player, a defensive player, or offensive
+and defensive players simultaneously ("If offensive and defensive players catch the disc
+simultaneously", 12.3). Relative to the team in possession (Q6, Q13). -/
+inductive Catcher
+  | offence
+  | defence
+  | both
   deriving DecidableEq, Repr
 
 /-- How the disc is checked in (10.5, 10.6):
@@ -73,7 +88,7 @@ inductive CheckAct
   | warnedDiscIn (stationaryPositioned : Bool)
   deriving DecidableEq, Repr
 
-/-- Events (1,084 values).
+/-- Events (1,098 values).
 * `call t caller againstThrower timing`: a call of type `t` by a player in role `caller`;
   `againstThrower` says whether it is called against the thrower (16.2.1);
 * `discuss`: play stops for a discussion without any call (15.7);
@@ -93,7 +108,16 @@ inductive CheckAct
   player in role `r` is substituted (19.3.1, decision Q15); `positioning legal` (9.3.3);
   `pivotEstablished correct`: a pivot is established, at the correct location or not
   (18.2.5.2); `claimFastCount`: the thrower's 13.4.1 claim; `timeOut caller` (20.3, 20.4);
-  `timeOutEnds` (20.3.6). -/
+  `timeOutEnds` (20.3.6).
+* Possession (P3, proposal P3 §3.5): `catchDisc c` (the proposal's `catch c`; `catch` is a
+  Lean keyword): the disc in the air is caught by `c` (12.1, 12.3); `catchLost`: the catcher fails to maintain the catch (12.1.1, Definitions "Catch");
+  `discOut`: the disc becomes out-of-bounds (13.1.3; 11.6 is the judgment, P4);
+  `intentionalDrop placed`: the holder intentionally drops (`false`) or places (`true`) the
+  disc (13.6; an intentional drop is a throw, Definitions "Throw"); `handover`: possession is
+  transferred to a team-mate without a throw (13.6); `unknowingContinuation`: play has
+  continued unknowingly (13.12, decision Q17 (a)); `pickUp designated` (changed, E-P3-5): the
+  disc is picked up (or given); `designated = true`: by the player whom 13.5.1 / 13.5.2 / 13.6
+  names. -/
 inductive Event
   | call (t : CallType) (caller : Role) (againstThrower : Bool) (timing : CallTiming)
   | discuss
@@ -106,7 +130,7 @@ inductive Event
   | check (act : CheckAct) (withinReach : Bool)
   | pass
   | possessionEstablished (newMarker : Bool)
-  | pickUp
+  | pickUp (designated : Bool)
   | discDown (z : Zone)
   | utter
   | markerLeaves
@@ -118,6 +142,12 @@ inductive Event
   | claimFastCount
   | timeOut (caller : Role)
   | timeOutEnds
+  | catchDisc (c : Catcher)
+  | catchLost
+  | discOut
+  | intentionalDrop (placed : Bool)
+  | handover
+  | unknowingContinuation
   deriving DecidableEq, Repr
 
 end UltimateLEAN.Play

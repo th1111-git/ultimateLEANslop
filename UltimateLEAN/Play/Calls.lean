@@ -18,7 +18,7 @@ Conventions (proposal §4):
   stopping or continuing.
 * `slot = none` on every call constructor is decision Q5 (artefact A21), not a rule.
 
-`Core` has one constructor per clause (51), indexed by `Clause`. `fire` is the executable
+`Core` has one constructor per clause (52 since P3: `r_13_4_2`, DEC-005), indexed by `Clause`. `fire` is the executable
 version of each constructor, `coreCandidates` / `candidates` the executable relation, and
 `rules_iff` proves they agree exactly with the framework's `Stage.Step` under every frame
 mode.
@@ -157,22 +157,32 @@ def init : CallsSlice :=
 pull; `held pull`: a player holds the disc, `pull = true` when the last throw was the pull
 (DEC-001, arbiter's follow-up); `caught by pull`: caught, possession not yet established (Q10); `onGround pull`: on
 the ground. In `caught` and `onGround`, `pull = true` when the throw that just ended was the
-pull (DEC-001). -/
+pull (DEC-001).
+`awarded pull` (P3 touch T-C2, DEC-004): after a turnover transfer of a held disc, possession
+has passed to the team but no player of it has yet picked up the disc or been given it
+(Definitions, "Possession of the disc": "picked up, or is given to them"). It is not `held`
+(`isHeld` is false on it), and `pickUp` may follow it (A-pick). -/
 inductive DiscView
   | notInPlay
   | held (pull : Bool)
   | inAir (pull : Bool)
   | caught (by_ : Side) (pull : Bool)
   | onGround (pull : Bool)
+  | awarded (pull : Bool)
   deriving DecidableEq, Repr
 
-/-- The view (88 values). `checkPendingElsewhere`: a check is required for a reason owned by
-another module (time-out, start of point, ...); `goalScored`: owned by Field (P4). -/
+/-- The view (208 values since P3). `checkPendingElsewhere`: a check is required for a reason
+owned by another module (time-out, start of point, ...); `goalScored`: owned by Field (P4).
+`completedPass` (P3 touch T-C2, DEC-005): 13.4.2 "the thrower made a completed pass", a
+read-only bit derived from Possession's slice (`Possession.completedPass`): the pending call
+is a stall-out call (Possession's snapshot; Calls' `SlotKind` merges the 13.2 kinds), the last
+pass was released after "ten" started, and it was caught by the stalled thrower's team. -/
 structure CallsView where
   disc : DiscView
   offence : Team
   checkPendingElsewhere : Bool
   goalScored : Bool
+  completedPass : Bool
   deriving DecidableEq, Repr
 
 def DiscView.isInAir : DiscView → Bool
@@ -189,6 +199,10 @@ def DiscView.isHeld : DiscView → Bool
 
 def DiscView.isOnGround : DiscView → Bool
   | .onGround _ => true
+  | _ => false
+
+def DiscView.isAwarded : DiscView → Bool
+  | .awarded _ => true
   | _ => false
 
 /-- "disc ∈ {inAir, caught, onGround}": a breach in the air may be called after the disc has
@@ -228,7 +242,7 @@ def establishingTeam (v : CallsView) : Event → Option Team
       match v.disc with
       | .caught b _ => some (v.teamOf b)
       | _ => none
-  | .pickUp => some v.offence
+  | .pickUp _ => some v.offence
   | _ => none
 
 /-- The events that end a 19.1.6 continuation: "until either a player establishes possession,
@@ -321,7 +335,7 @@ def resolvedOut (v : CallsView) (p : PendingCall) (r : Resolution) (d : Directiv
 
 /-! ## Clauses -/
 
-/-- One tag per Core constructor (47). -/
+/-- One tag per Core constructor (52; `r_13_4_2` added in P3, DEC-005). -/
 inductive Clause
   | r_16_1_call | r_16_1_attempt | r_19_2_1 | r_15_2 | r_13_3_call | r_13_2_stop | r_14_2_call
   | r_15_7 | r_18_1_4 | r_18_2_6 | r_19_1_6 | r_16_2_2 | r_16_2_3_called | r_16_2_3_occurs
@@ -329,7 +343,7 @@ inductive Clause
   | r_16_2_1 | r_16_2_4_1 | r_16_2_4_2 | r_16_2_4_1_pull | r_16_2_4_2_pull | r_16_2_4_1_playOn | r_16_2_4_2_1 | r_19_1_6_end
   | r_7_5_2_ground | r_18_2_7
   | q4_accept | r_18_2_5 | r_17_6_1_3 | r_15_10 | r_18_1_2 | r_18_1_2_contactReading
-  | r_18_2_8 | r_13_3_contest | r_14_2_contest | r_15_11 | r_14_2_retract | r_16_3_1 | r_16_3_2
+  | r_18_2_8 | r_13_3_contest | r_13_4_2 | r_14_2_contest | r_15_11 | r_14_2_retract | r_16_3_1 | r_16_3_2
   | r_15_9_1 | r_15_9_2 | r_1_12 | r_13_3_unresolved
   | r_10_4 | r_10_5_warning | r_10_5_discIn | r_10_6_1_1 | r_10_6_1_2 | r_10_6_2
   deriving DecidableEq, Repr
@@ -341,13 +355,13 @@ def Clause.all : List Clause :=
    .r_16_2_1, .r_16_2_4_1, .r_16_2_4_2, .r_16_2_4_1_pull, .r_16_2_4_2_pull, .r_16_2_4_1_playOn, .r_16_2_4_2_1, .r_19_1_6_end,
    .r_7_5_2_ground, .r_18_2_7,
    .q4_accept, .r_18_2_5, .r_17_6_1_3, .r_15_10, .r_18_1_2, .r_18_1_2_contactReading,
-   .r_18_2_8, .r_13_3_contest, .r_14_2_contest, .r_15_11, .r_14_2_retract, .r_16_3_1, .r_16_3_2,
+   .r_18_2_8, .r_13_3_contest, .r_13_4_2, .r_14_2_contest, .r_15_11, .r_14_2_retract, .r_16_3_1, .r_16_3_2,
    .r_15_9_1, .r_15_9_2, .r_1_12, .r_13_3_unresolved,
    .r_10_4, .r_10_5_warning, .r_10_5_discIn, .r_10_6_1_1, .r_10_6_1_2, .r_10_6_2]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 51 := by decide
+theorem Clause.all_length : Clause.all.length = 52 := by decide
 
 /-! ## Core: the transcribed clauses (proposal §4)
 
@@ -621,6 +635,18 @@ inductive Core : Clause → CallsView → CallsSlice → Event → CallsSlice �
   | r_13_3_contest {v : CallsView} {s : CallsSlice} {p : PendingCall} (hp : s.slot = some p)
       (hk : p.kind.isTurnover = true) (hwc : p.wasContested = false) :
       Core .r_13_3_contest v s (.respond .contest)
+        (withCall s .stopped { p with wasContested := true }) (.contestOpened p.kind (sideOfSlot v p))
+  /-- 13.4: "After a “stall-out” call:" 13.4.2: "If the thrower made a completed pass, the
+  thrower can contest if they believe it was not a “stall-out”, or there was a fast count
+  immediately prior to the “stall-out”." (P3 touch T-C2, DEC-005: owned by Calls; the effect is
+  that of `r_13_3_contest`. The belief is the judgment carried by the `respond contest` input.
+  "A stall-out call": the slot is a 13.2 turnover call (`turnover true`) and the view bit
+  `completedPass`, which Possession derives only while its snapshot records a stall-out call.
+  A contest that has already been made cannot be made again: `wasContested = false`, as in
+  `r_13_3_contest`.) -/
+  | r_13_4_2 {v : CallsView} {s : CallsSlice} {p : PendingCall} (hp : s.slot = some p)
+      (hk : p.kind = .turnover true) (hc : v.completedPass = true) (hwc : p.wasContested = false) :
+      Core .r_13_4_2 v s (.respond .contest)
         (withCall s .stopped { p with wasContested := true }) (.contestOpened p.kind (sideOfSlot v p))
   /-- 14.2: "After a contested or retracted goal call play must restart with a check and the
   call is deemed to have been made when the player established possession." (contested) -/
@@ -973,6 +999,14 @@ def fire_r_13_3_contest (v : CallsView) (s : CallsSlice) : Event → Option (Cal
          .contestOpened p.kind (sideOfSlot v p))
   | _ => none
 
+def fire_r_13_4_2 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
+  | .respond .contest =>
+    s.slot.bind fun p =>
+      guardIf (p.kind == .turnover true && v.completedPass && !p.wasContested)
+        (withCall s .stopped { p with wasContested := true },
+         .contestOpened p.kind (sideOfSlot v p))
+  | _ => none
+
 def fire_r_14_2_contest (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .respond .contest =>
     s.slot.bind fun p =>
@@ -1107,6 +1141,7 @@ def fire : Clause → CallsView → CallsSlice → Event → Option (CallsSlice 
   | .r_18_1_2_contactReading => fire_r_18_1_2_contactReading
   | .r_18_2_8 => fire_r_18_2_8
   | .r_13_3_contest => fire_r_13_3_contest
+  | .r_13_4_2 => fire_r_13_4_2
   | .r_14_2_contest => fire_r_14_2_contest
   | .r_15_11 => fire_r_15_11
   | .r_14_2_retract => fire_r_14_2_retract

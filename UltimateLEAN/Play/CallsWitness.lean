@@ -21,7 +21,8 @@ namespace UltimateLEAN.Play.Calls
 /-! ## Named views (team `A` on offence, no check due elsewhere, no goal) -/
 
 def vw (d : DiscView) : CallsView :=
-  { disc := d, offence := .A, checkPendingElsewhere := false, goalScored := false }
+  { disc := d, offence := .A, checkPendingElsewhere := false, goalScored := false,
+    completedPass := false }
 
 abbrev vNone : CallsView := vw .notInPlay
 abbrev vHeld : CallsView := vw (.held false)
@@ -256,7 +257,8 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
     ∃ path v c, CoveredBy path v c e := by
   cases e with
   | utter | markerLeaves | markerReturns | markerSwitch | substitute _ | positioning _
-  | pivotEstablished _ | claimFastCount | timeOut _ | timeOutEnds => simp [alphabet] at hal
+  | pivotEstablished _ | claimFastCount | timeOut _ | timeOutEnds | catchDisc _ | catchLost | discOut
+  | intentionalDrop _ | handover | unknowingContinuation => simp [alphabet] at hal
   | call t r a tm =>
     simp only [wfEvent] at hwf
     cases t with
@@ -285,7 +287,10 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
       .r_16_2_4_1_playOn, _, rfl, rfl, rfl⟩
   | limitExceeded k => cases k; exact absurd (by simp [uncoveredEvents]) hu
   | verify side => exact ⟨pStop, vHeld, .r_10_4, _, rfl, rfl, rfl⟩
-  | delayWarning k giver => cases k; exact ⟨pStop, vHeld, .r_10_5_warning, _, rfl, rfl, rfl⟩
+  | delayWarning k giver =>
+    cases k
+    · exact ⟨pStop, vHeld, .r_10_5_warning, _, rfl, rfl, rfl⟩
+    all_goals simp [alphabet] at hal
   | check act w =>
     cases act with
     | defenderTouch =>
@@ -308,7 +313,7 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   | possessionEstablished _ =>
     exact ⟨[(vAir, foulBy .receiver .plain, .r_16_2_3_called)], vCaughtO, .r_16_2_4_1, _, rfl,
       rfl, rfl⟩
-  | pickUp =>
+  | pickUp _ =>
     exact ⟨[(vAir, foulBy .receiver .plain, .r_16_2_3_called)], vGround, .r_16_2_4_1, _, rfl,
       rfl, rfl⟩
   | discDown z =>
@@ -412,7 +417,7 @@ theorem tw_A5 : FiringWitness [(vPull, foulBy .receiver .plain, .r_16_2_3_called
 (called by the pulling team, defence); the pull lands and the receiving team picks it up. Only
 the reading-R2 clause `r_16_2_4_2_pull` fires. -/
 theorem tw_A5b : FiringWitness [(vPull, foulBy .marker .plain, .r_16_2_3_called)] vPullGround
-    .pickUp [.r_16_2_4_2_pull] := ⟨_, rfl, rfl, rfl, by decide⟩
+    (.pickUp false) [.r_16_2_4_2_pull] := ⟨_, rfl, rfl, rfl, by decide⟩
 /-- A5, late call (DEC-001): the receiving team has established possession from the pull
 (`held true`) and then calls a foul that occurred while the pull was in the air. Exactly 16.1
 and the reading-R2 clause `r_16_2_4_1_late_pull` fire (the 16.1 / 16.2 overlap). -/

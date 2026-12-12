@@ -71,7 +71,7 @@ structure PendingSC where
   offenceAtCall : Team
   deriving DecidableEq, Repr
 
-/-- The StallCount slice (raw size 22 · 2 · 2 · 2 · (1 + 22 · 5 · 2 · 2) = 77,616). These are
+/-- The StallCount slice (raw size 22 · 2 · 2 · 2 · (1 + 22 · 5 · 2 · 2) · 2 = 155,232; ×2 for `restartedSinceCatch`, DEC-008). These are
 the legacy `State` fields without `phase` (derived from the views, `Live.lean`) and
 `delayWarned` (Possession's 8.5 warning, a view). -/
 structure Slice where
@@ -84,12 +84,17 @@ structure Slice where
   defenceLegal : Bool
   /-- E-2: the snapshot of the pending call (or time-out). -/
   pending : Option PendingSC
+  /-- DEC-008: the count has been restarted since the last catch (`fact_catchDisc` clears it,
+  every count restart sets it). Tells "the receiver's count stayed at ten" (the same-marker
+  case, GAP-002) from "a new count reached ten". Read by `P3.cview` (DEC-006's
+  `noNewCountTen`). Not in the legacy state; `alpha` drops it. -/
+  restartedSinceCatch : Bool
   deriving DecidableEq, Repr
 
 /-- No count yet ("Stalling one" next), not paused, marker in range, defence legal. -/
 def init : Slice :=
   { count := .restartAt 1, paused := false, markerInRange := true, defenceLegal := true,
-    pending := none }
+    pending := none, restartedSinceCatch := false }
 
 /-- The read-only view of the pre-state (proposal §3.2; 5,632 values). Owners: `callsStatus`
 Calls (real); `disc`, `offence`, `pivotRequired`, `retrievalWarned`, `pivotAfterTurnover` P3;

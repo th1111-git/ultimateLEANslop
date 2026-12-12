@@ -20,7 +20,7 @@ Conventions (proposal §4):
 * "Breach by the defence / offence" and the caller's side of 15.9.3 / 15.11 are computed under
   both readings of DEC-002 (at the call, and now; candidate S3, provisional).
 
-`Core` has one constructor per clause (32), indexed by `Clause`. `fire` is the executable
+`Core` has one constructor per clause (33), indexed by `Clause`. `fire` is the executable
 version of each constructor; `core_iff` (in `StallStage.lean`) proves they agree.
 -/
 
@@ -59,10 +59,21 @@ def isResolveEvent : Event → Bool
   | .respond r => r != .contest
   | _ => false
 
-/-- The events that carry Possession's turnover signal (proposal §3.9). -/
+/-- The events that carried the stand-in's turnover signal in P2 (proposal P2 §3.9). Kept for
+the P2 regression lemma `stall_P2inputs_unchanged`. -/
 def turnoverEvent : Event → Bool
   | .discDown _ | .possessionEstablished _ => true
   | e => isResolveEvent e
+
+/-- The events that carry Possession's turnover signal (P3 touch T-S1, proposal P3 §5.2 G1):
+the disc comes down or goes out (13.1.1, 13.1.3, 13.1.4), possession is established (13.1.2),
+a 13.2 turnover is called (reading (a)), any response (13.2.1, 13.2 reading (b), 13.4.3 after a
+contest, the 1.12 / 13.3 / 15.9.2 returns), `claimAffected` (16.2.4.2.1 returns) and `utter`
+(13.2.2 reading (a0): the marker starts to say "ten"). -/
+def turnoverEvent₃ : Event → Bool
+  | .discDown _ | .discOut | .possessionEstablished _ | .claimAffected | .utter | .respond _ => true
+  | .call (.turnover k) _ _ _ => k.is13_2
+  | _ => false
 
 /-- The events on which a call is made: `call` and `discuss` (15.7). -/
 def isCallEvent : Event → Bool
@@ -127,16 +138,30 @@ def coveredElsewhere (v : View) (p : PendingSC) (q : Resolved) : Bool :=
 def g_9_5_5 (v : View) (p : PendingSC) (q : Resolved) : Bool :=
   (!coveredElsewhere v p q || p.cls == .pick) && p.cls != .check
 
+/-- Restart the count at `n` (DEC-008: also records that the count restarted since the catch;
+every count restart in this module goes through here). -/
+def restartCount (s : Slice) (n : Fin 11) : Slice :=
+  { s with count := .restartAt n, restartedSinceCatch := true }
+
 /-- Restart at `n`, and clear the snapshot (every resolution clause). -/
-def restart (s : Slice) (n : Fin 11) : Slice := { s with count := .restartAt n, pending := none }
+def restart (s : Slice) (n : Fin 11) : Slice := { restartCount s n with pending := none }
 
 /-- The snapshot taken at a call or a time-out. -/
 def snapshot (v : View) (s : Slice) (cls : StallClass) : PendingSC :=
   { x := s.count, cls := cls, fastClaim := false, offenceAtCall := v.offence }
 
+/-- The result of `r_9_4_turnover` (P3 touch T-S2): the count restarts at one; on a call event
+that opens a call, the snapshot that `fact_callMade` would take is taken too (the count at the
+call, the offence at the call), so that the call is not left without its 9.6.1 / 18.1.3
+snapshot when a turnover happens on the call itself (reading (a) of 13.2). -/
+def turnoverResult (v : View) (s : Slice) (e : Event) (i : Input) : Slice :=
+  if isCallEvent e && opensCall i.1.2 then
+    { restartCount s 1 with pending := some (snapshot v s (StallClass.ofEvent e)) }
+  else (restartCount s 1)
+
 /-! ## Clauses -/
 
-/-- One tag per Core constructor (32). -/
+/-- One tag per Core constructor (33). -/
 inductive Clause
   | r_9_1 | r_9_1_pivotAfterTurnover | r_9_4_leave | fact_markerReturns | r_9_4_switch
   | r_9_4_sub | r_19_3_1 | fact_positioning | r_9_4_completion | r_9_4_turnover
@@ -144,7 +169,7 @@ inductive Clause
   | r_9_5_1 | r_9_5_2 | r_9_5_3 | r_9_5_4 | r_9_5_5 | r_9_5_5_2 | r_19_1_2_timeOut
   | r_13_4_1_defBreach | r_13_4_1_contested | r_15_9_3_def | r_15_9_3_off
   | r_15_11_def | r_15_11_off | r_17_6_1_3 | r_18_1_3 | r_18_2_5_2
-  | fact_timeOut | r_20_3_6 | r_20_3_6_switch
+  | fact_timeOut | r_20_3_6 | r_20_3_6_switch | fact_catchDisc
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -154,11 +179,11 @@ def Clause.all : List Clause :=
    .r_9_5_1, .r_9_5_2, .r_9_5_3, .r_9_5_4, .r_9_5_5, .r_9_5_5_2, .r_19_1_2_timeOut,
    .r_13_4_1_defBreach, .r_13_4_1_contested, .r_15_9_3_def, .r_15_9_3_off,
    .r_15_11_def, .r_15_11_off, .r_17_6_1_3, .r_18_1_3, .r_18_2_5_2,
-   .fact_timeOut, .r_20_3_6, .r_20_3_6_switch]
+   .fact_timeOut, .r_20_3_6, .r_20_3_6_switch, .fact_catchDisc]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 32 := by decide
+theorem Clause.all_length : Clause.all.length = 33 := by decide
 
 /-! ## Core: the transcribed clauses (proposal §4)
 
@@ -198,19 +223,19 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   player becomes the marker, the stall count must be restarted at “Stalling one (1)”." -/
   | r_9_4_leave {v : View} {s : Slice} {i : Input} :
       Core .r_9_4_leave v s .markerLeaves i
-        { s with markerInRange := false, count := .restartAt 1 }
+        { restartCount s 1 with markerInRange := false }
   /-- Not a rule clause: the event *is* the marker coming back within 3 m, so it sets the
   9.3.2 fact. -/
   | fact_markerReturns {v : View} {s : Slice} {i : Input} :
       Core .fact_markerReturns v s .markerReturns i { s with markerInRange := true }
   /-- 9.4 (as above), "... or a different player becomes the marker ...". -/
   | r_9_4_switch {v : View} {s : Slice} {i : Input} :
-      Core .r_9_4_switch v s .markerSwitch i { s with count := .restartAt 1 }
+      Core .r_9_4_switch v s .markerSwitch i (restartCount s 1)
   /-- 9.4 (as above): the marker is substituted, so a different player becomes the marker
   (decision Q15: substitution is its own event).
   GAP (GAP-006): conflicts with 19.3.1 (`r_19_3_1`). -/
   | r_9_4_sub {v : View} {s : Slice} {i : Input} :
-      Core .r_9_4_sub v s (.substitute .marker) i { s with count := .restartAt 1 }
+      Core .r_9_4_sub v s (.substitute .marker) i (restartCount s 1)
   /-- 19.3.1 "Substitute players take on the full state (location, possession, stall count
   etc) of the player they are substituting and may make a call on their behalf." (Count part;
   the rest is P6.) -/
@@ -225,13 +250,17 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   no constructor. -/
   | r_9_4_completion {v : View} {s : Slice} {i : Input}
       (hd : caughtByOffence v.disc = true) :
-      Core .r_9_4_completion v s (.possessionEstablished true) i { s with count := .restartAt 1 }
+      Core .r_9_4_completion v s (.possessionEstablished true) i (restartCount s 1)
   /-- 9.4 again, after a turnover (Possession's signal): the new marker is a player of the
   other team ("Defensive player: Any player whose team is not in possession of the disc"), so
-  necessarily "a different player becomes the marker". -/
+  necessarily "a different player becomes the marker".
+  P3 touches: T-S1, the turnover events are `turnoverEvent₃` (on `utter`, reading (a0) of
+  13.2.2, this overlaps `r_9_1`: candidate B21); T-S2, on a call event it also takes the
+  snapshot of `fact_callMade` (`turnoverResult`), whose guard excludes this case. On every
+  input of P2's Assume_SC both clauses give their P2 results (`stall_P2inputs_unchanged`). -/
   | r_9_4_turnover {v : View} {s : Slice} {e : Event} {i : Input}
-      (he : turnoverEvent e = true) (ht : i.2.turnover = true) :
-      Core .r_9_4_turnover v s e i { s with count := .restartAt 1 }
+      (he : turnoverEvent₃ e = true) (ht : i.2.turnover = true) :
+      Core .r_9_4_turnover v s e i (turnoverResult v s e i)
   /-- 18.2.5.2 "Any stall count is paused, and the thrower may not throw the disc, until a
   pivot point is established at the correct location."
   GAP (candidate S11): a pivot established at an incorrect location while paused: no clause. -/
@@ -239,11 +268,19 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
       Core .r_18_2_5_2_resume v s (.pivotEstablished true) i { s with paused := false }
   /-- Not a rule clause: records the 9.6.1 / 18.1.3 snapshot at the call (E-2): 9.6.1 "the
   last agreed number fully uttered prior to the call"; 18.1.3 "the number last fully uttered
-  before the call". -/
+  before the call".
+  P3 touch T-S2: not when the call event also carries a turnover signal; then `r_9_4_turnover`
+  takes the same snapshot. -/
   | fact_callMade {v : View} {s : Slice} {e : Event} {i : Input}
+      (hnt : (!(turnoverEvent₃ e && i.2.turnover)) = true)
       (he : isCallEvent e = true) (ho : opensCall i.1.2 = true) :
       Core .fact_callMade v s e i
         { s with pending := some (snapshot v s (StallClass.ofEvent e)) }
+  /-- Not a rule clause (DEC-008): the event is a catch, so no count has been restarted since
+  the catch. The count itself is unchanged (9.4 restarts it only when a different player
+  becomes the marker, `r_9_4_completion`; GAP-002). -/
+  | fact_catchDisc {v : View} {s : Slice} {i : Input} (c : Catcher) :
+      Core .fact_catchDisc v s (.catchDisc c) i { s with restartedSinceCatch := false }
   /-- Not a rule clause: the thrower's 13.4.1 claim ("they believe a fast count occurred in
   such a manner that they did not have a reasonable opportunity to call fast count before a
   stall-out"), made while "the thrower still has possession of the disc". -/
@@ -400,7 +437,7 @@ def fire_r_9_1_pivotAfterTurnover (v : View) (s : Slice) : Event → Input → O
   | _, _ => none
 
 def fire_r_9_4_leave (_ : View) (s : Slice) : Event → Input → Option Slice
-  | .markerLeaves, _ => some { s with markerInRange := false, count := .restartAt 1 }
+  | .markerLeaves, _ => some { restartCount s 1 with markerInRange := false }
   | _, _ => none
 
 def fire_fact_markerReturns (_ : View) (s : Slice) : Event → Input → Option Slice
@@ -408,11 +445,11 @@ def fire_fact_markerReturns (_ : View) (s : Slice) : Event → Input → Option 
   | _, _ => none
 
 def fire_r_9_4_switch (_ : View) (s : Slice) : Event → Input → Option Slice
-  | .markerSwitch, _ => some { s with count := .restartAt 1 }
+  | .markerSwitch, _ => some (restartCount s 1)
   | _, _ => none
 
 def fire_r_9_4_sub (_ : View) (s : Slice) : Event → Input → Option Slice
-  | .substitute .marker, _ => some { s with count := .restartAt 1 }
+  | .substitute .marker, _ => some (restartCount s 1)
   | _, _ => none
 
 def fire_r_19_3_1 (_ : View) (s : Slice) : Event → Input → Option Slice
@@ -424,19 +461,23 @@ def fire_fact_positioning (_ : View) (s : Slice) : Event → Input → Option Sl
   | _, _ => none
 
 def fire_r_9_4_completion (v : View) (s : Slice) : Event → Input → Option Slice
-  | .possessionEstablished true, _ => guardIf (caughtByOffence v.disc) { s with count := .restartAt 1 }
+  | .possessionEstablished true, _ => guardIf (caughtByOffence v.disc) (restartCount s 1)
   | _, _ => none
 
-def fire_r_9_4_turnover (_ : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
-  guardIf (turnoverEvent e && i.2.turnover) { s with count := .restartAt 1 }
+def fire_r_9_4_turnover (v : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
+  guardIf (turnoverEvent₃ e && i.2.turnover) (turnoverResult v s e i)
 
 def fire_r_18_2_5_2_resume (_ : View) (s : Slice) : Event → Input → Option Slice
   | .pivotEstablished true, _ => guardIf s.paused { s with paused := false }
   | _, _ => none
 
 def fire_fact_callMade (v : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
-  guardIf (isCallEvent e && opensCall i.1.2)
+  guardIf (!(turnoverEvent₃ e && i.2.turnover) && isCallEvent e && opensCall i.1.2)
     { s with pending := some (snapshot v s (StallClass.ofEvent e)) }
+
+def fire_fact_catchDisc (_ : View) (s : Slice) : Event → Input → Option Slice
+  | .catchDisc _, _ => some { s with restartedSinceCatch := false }
+  | _, _ => none
 
 def fire_fact_claimFastCount (v : View) (s : Slice) : Event → Input → Option Slice
   | .claimFastCount, _ =>
@@ -568,5 +609,6 @@ def fire : Clause → View → Slice → Event → Input → Option Slice
   | .fact_timeOut => fire_fact_timeOut
   | .r_20_3_6 => fire_r_20_3_6
   | .r_20_3_6_switch => fire_r_20_3_6_switch
+  | .fact_catchDisc => fire_fact_catchDisc
 
 end UltimateLEAN.Play.Stall

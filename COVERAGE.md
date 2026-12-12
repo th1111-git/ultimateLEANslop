@@ -60,7 +60,7 @@ are not in `refs/`; their rules are not covered here.
 | 1.10.1 | INPUT | `UltimateLEAN.Play.Event.respond` | informing a team-mate precedes `retract` / `accept` |
 | 1.10.2 | INPUT | `UltimateLEAN.Play.Event.respond` | who may take part in the discussion |
 | 1.11 | INPUT | `UltimateLEAN.Play.Event.call`, `UltimateLEAN.Play.Event.respond` | players make and resolve all calls |
-| 1.12 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_1_12` |  |
+| 1.12 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_1_12`, `UltimateLEAN.Play.Possession.Core.r_1_12_disc` | possession half: Possession |
 | 1.12.1 | INPUT | `UltimateLEAN.Play.Event.respond` | folded into `cannotAgree t` |
 | 1.12.2 | INPUT | `UltimateLEAN.Play.Event.respond` | folded into `cannotAgree t` |
 | 2.1 | UNMAPPED | | |
@@ -108,22 +108,22 @@ are not in `refs/`; their rules are not covered here.
 | 7.11 | UNMAPPED | | |
 | 7.11.1 | UNMAPPED | | |
 | 7.12 | UNMAPPED | | |
-| 8.1 | TYPE/CONST | `UltimateLEAN.Play.dead` | disjunction of the 8.1.x definitions |
+| 8.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_1`, `UltimateLEAN.Play.dead` | "no turnover is possible" (P3); disjunction of the 8.1.x definitions |
 | 8.1.1 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_1` | disc not in play; view field from the P2 stand-in, owner P5 |
-| 8.1.2 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_2` | pivot required after a turnover; view field from the P2 stand-in, owner P3 |
-| 8.1.3 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_3` | Calls status + other stoppage |
-| 8.1.4 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_4` | disc on the ground; view field from the P2 stand-in, owner P3 |
+| 8.1.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_1_2_end`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_wrongLocation`, `UltimateLEAN.Play.dead_8_1_2` | source `Possession.Slice.pivotReq` (P3); B20 |
+| 8.1.3 | TRANSITION | `UltimateLEAN.Play.dead_8_1_3`, `UltimateLEAN.Play.Possession.Core.r_8_1_3_checkIn` | Calls status + other stoppage; "other stoppage" includes `Possession.Slice.checkRequired` |
+| 8.1.4 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_4` | disc on the ground; source `Possession.Slice.disc` (P3) |
 | 8.1.5 | UNMAPPED | | |
 | 8.2 | TYPE/CONST | `UltimateLEAN.Play.live` |  |
-| 8.3 | UNMAPPED | | |
+| 8.3 | TYPE/CONST | `UltimateLEAN.Play.Possession.breach_8_3` | no consequence stated (B12, A1) |
 | 8.4 | UNMAPPED | | |
 | 8.4.1 | UNMAPPED | | |
-| 8.5 | UNMAPPED | | |
-| 8.5.1 | UNMAPPED | | |
-| 8.5.1.1 | UNMAPPED | | |
-| 8.5.1.2 | UNMAPPED | | |
-| 8.5.2 | UNMAPPED | | |
-| 8.5.2.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1` | guard (`retrievalWarned`, P3 view) |
+| 8.5 | INPUT | `UltimateLEAN.Play.Event.delayWarning` | breach judgment; window guard of `r_8_5_2_warning` (P3) |
+| 8.5.1 | INPUT | `UltimateLEAN.Play.Event.delayWarning` | time limit as a judgment (Q8); `DelayKind.preStall` |
+| 8.5.1.1 | INPUT | `UltimateLEAN.Play.Event.delayWarning` | as 8.5.1 |
+| 8.5.1.2 | INPUT | `UltimateLEAN.Play.Event.delayWarning` | as 8.5.1 |
+| 8.5.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_5_2_warning`, `UltimateLEAN.Play.Possession.Core.r_8_5_2_preStall` | violation part: Calls call, remedy P7; B15, B16 |
+| 8.5.2.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_end` | guard (`retrievalWarned`, Possession's); "continues to breach" ends at the pivot |
 | 8.5.3 | UNMAPPED | | |
 | 8.5.4 | UNMAPPED | | |
 | 9.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_1` | interval is J (fast count) |
@@ -183,10 +183,10 @@ are not in `refs/`; their rules are not covered here.
 | 11.8.1 | UNMAPPED | | |
 | 11.8.2 | UNMAPPED | | |
 | 11.9 | UNMAPPED | | |
-| 12.1 | UNMAPPED | | |
-| 12.1.1 | UNMAPPED | | |
-| 12.2 | UNMAPPED | | |
-| 12.3 | UNMAPPED | | |
+| 12.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_12_1` |  |
+| 12.1.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_12_1_1` |  |
+| 12.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_12_2` |  |
+| 12.3 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_12_3` | B13 |
 | 12.4 | UNMAPPED | | |
 | 12.5 | UNMAPPED | | |
 | 12.5.1 | UNMAPPED | | |
@@ -201,29 +201,29 @@ are not in `refs/`; their rules are not covered here.
 | 12.8 | UNMAPPED | | |
 | 12.9 | UNMAPPED | | |
 | 12.10 | UNMAPPED | | |
-| 13.1 | UNMAPPED | | |
-| 13.1.1 | UNMAPPED | | |
-| 13.1.1.1 | UNMAPPED | | |
-| 13.1.2 | UNMAPPED | | |
-| 13.1.3 | UNMAPPED | | |
-| 13.1.4 | UNMAPPED | | |
-| 13.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_2_stop` | partial: turnover itself P3 |
-| 13.2.1 | UNMAPPED | | |
-| 13.2.2 | UNMAPPED | | |
-| 13.2.3 | UNMAPPED | | |
-| 13.2.4 | UNMAPPED | | |
-| 13.2.5 | UNMAPPED | | |
-| 13.2.6 | UNMAPPED | | |
-| 13.2.7 | UNMAPPED | | |
-| 13.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_3_call`, `UltimateLEAN.Play.Calls.Core.r_13_3_contest`, `UltimateLEAN.Play.Calls.Core.r_13_3_unresolved` |  |
+| 13.1 | TYPE/CONST | `UltimateLEAN.Play.Possession.transfer` | head |
+| 13.1.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_1` | B1, B4 |
+| 13.1.1.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_1_1`, `UltimateLEAN.Play.Possession.Core.r_13_1_1_1_pull` | B5, DEC-001 |
+| 13.1.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_2` | B1 caveat (`interception_dead_typeOnly`) |
+| 13.1.3 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_3` | B1, B4 |
+| 13.1.4 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_4` |  |
+| 13.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_2_stop`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | stoppage: Calls; transfer: Possession (E-P3-2) |
+| 13.2.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_1` | provisional P7; DEC-002 |
+| 13.2.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_2_atTen`, `UltimateLEAN.Play.Possession.Core.r_13_2_2_notAtUtter`, `UltimateLEAN.Play.Possession.Core.r_13_2_2`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3, B11, B21 |
+| 13.2.3 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_3`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3 |
+| 13.2.4 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_4`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3 |
+| 13.2.5 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_5`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3 |
+| 13.2.6 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_6`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3 |
+| 13.2.7 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_7`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3 |
+| 13.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_3_call`, `UltimateLEAN.Play.Calls.Core.r_13_3_contest`, `UltimateLEAN.Play.Calls.Core.r_13_3_unresolved`, `UltimateLEAN.Play.Possession.Core.r_1_12_disc` | possession half: Possession |
 | 13.4 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_13_4_1_defBreach`, `UltimateLEAN.Play.Stall.Core.r_13_4_1_contested` | head |
 | 13.4.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.fact_claimFastCount`, `UltimateLEAN.Play.Stall.Core.r_13_4_1_defBreach`, `UltimateLEAN.Play.Stall.Core.r_13_4_1_contested` |  |
-| 13.4.2 | UNMAPPED | | |
-| 13.4.3 | UNMAPPED | | |
-| 13.5 | UNMAPPED | | |
-| 13.5.1 | UNMAPPED | | |
-| 13.5.2 | UNMAPPED | | |
-| 13.6 | UNMAPPED | | |
+| 13.4.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_4_2` | DEC-005; P1 touch T-C2 |
+| 13.4.3 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_4_3_afterContest`, `UltimateLEAN.Play.Possession.Core.r_13_4_3_afterPass` | DEC-005; B22, B23 (provisional) |
+| 13.5 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_5` |  |
+| 13.5.1 | TYPE/CONST | `UltimateLEAN.Play.Possession.Slice.designated`, `UltimateLEAN.Play.Possession.breach_13_5` | set by `r_13_1_2`; B14 |
+| 13.5.2 | TYPE/CONST | `UltimateLEAN.Play.Possession.Slice.designated`, `UltimateLEAN.Play.Possession.breach_13_5` | set by `r_13_2_1`; B14 |
+| 13.6 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_6_drop`, `UltimateLEAN.Play.Possession.Core.r_13_6_transfer`, `UltimateLEAN.Play.Possession.Core.r_13_6_pass` | B10 |
 | 13.7 | UNMAPPED | | |
 | 13.7.1 | UNMAPPED | | |
 | 13.7.2 | UNMAPPED | | |
@@ -239,7 +239,7 @@ are not in `refs/`; their rules are not covered here.
 | 13.11.2 | UNMAPPED | | |
 | 13.11.2.1 | UNMAPPED | | |
 | 13.11.3 | UNMAPPED | | |
-| 13.12 | UNMAPPED | | |
+| 13.12 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_12`, `UltimateLEAN.Play.Possession.Core.r_13_12_uncalled` | Q17; B17 (two readings) |
 | 14.1 | UNMAPPED | | |
 | 14.1.1 | UNMAPPED | | |
 | 14.1.2 | UNMAPPED | | |
@@ -257,8 +257,8 @@ are not in `refs/`; their rules are not covered here.
 | 15.7 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_7` | first sentence's stop is `Core.r_16_1_call` |
 | 15.8 | INPUT | `UltimateLEAN.Play.Event.respond` | via `incorrect t` |
 | 15.9 | INPUT | `UltimateLEAN.Play.Event.respond` | `incorrect t` |
-| 15.9.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_1` |  |
-| 15.9.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_2` |  |
+| 15.9.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_1`, `UltimateLEAN.Play.Possession.Core.r_15_9_1_stands` |  |
+| 15.9.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_9_2`, `UltimateLEAN.Play.Possession.Core.r_1_12_disc` | possession half: Possession |
 | 15.9.3 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_15_9_3_def`, `UltimateLEAN.Play.Stall.Core.r_15_9_3_off` |  |
 | 15.10 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_10` |  |
 | 15.11 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_11`, `UltimateLEAN.Play.Stall.Core.r_15_11_def`, `UltimateLEAN.Play.Stall.Core.r_15_11_off` |  |
@@ -270,12 +270,12 @@ are not in `refs/`; their rules are not covered here.
 | 16.2.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_2` |  |
 | 16.2.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_3_called`, `UltimateLEAN.Play.Calls.Core.r_16_2_3_occurs` |  |
 | 16.2.4 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_pull` |  |
-| 16.2.4.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_late`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_late_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_playOn` |  |
+| 16.2.4.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_late`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_late_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_1_playOn`, `UltimateLEAN.Play.Possession.Core.r_16_2_4_1_stands` |  |
 | 16.2.4.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_2`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_pull`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_late`, `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_late_pull` |  |
-| 16.2.4.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_1` |  |
-| 16.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_1`, `UltimateLEAN.Play.Calls.Core.r_16_3_2` | "not superseded" lives in the Calls Textual layer |
-| 16.3.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_1` |  |
-| 16.3.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_2` |  |
+| 16.2.4.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_4_2_1`, `UltimateLEAN.Play.Possession.Core.r_16_2_4_2_1_current`, `UltimateLEAN.Play.Possession.Core.r_16_2_4_2_1_passer` | B8 (two readings) |
+| 16.3 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_1`, `UltimateLEAN.Play.Calls.Core.r_16_3_2`, `UltimateLEAN.Play.Possession.Core.r_16_3_stands` | "not superseded" lives in the Calls Textual layer |
+| 16.3.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_1`, `UltimateLEAN.Play.Possession.Core.r_16_3_stands` |  |
+| 16.3.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_3_2`, `UltimateLEAN.Play.Possession.Core.r_16_3_stands` |  |
 | 17.1 | UNMAPPED | | |
 | 17.1.1 | UNMAPPED | | |
 | 17.2 | UNMAPPED | | |
@@ -392,3 +392,12 @@ are not in `refs/`; their rules are not covered here.
 | Def:Stoppage of play | TYPE/CONST | `UltimateLEAN.Play.Calls.stoppageOfPlayDef` | compared with 10.1 by `Calls.stoppage_lists` (A17) |
 | Def:Affect the play | INPUT | `UltimateLEAN.Play.Event.claimAffected`, `UltimateLEAN.Play.Event.respond` | judgment |
 | Def:Spirit Stoppage | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit` |
+| Def:Possession of the disc | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_pickUp`, `UltimateLEAN.Play.Possession.Core.r_12_2` | DEC-004 (`awarded`) |
+| Def:Thrower | TYPE/CONST | `UltimateLEAN.Play.Possession.throwerTeam` | B9 |
+| Def:Throw | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_throw` |  |
+| Def:Catch | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_catch_end` |  |
+| Def:Interception | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_2` |  |
+| Def:Turnover | TYPE/CONST | `UltimateLEAN.Play.Possession.PosOut.turnover` | `transfer_turnover`; B18 |
+| Def:Pre-stall | TYPE/CONST | `UltimateLEAN.Play.DelayKind.preStall` | B15 |
+| Def:Offensive player | TYPE/CONST | `UltimateLEAN.Play.Possession.Slice.offence` | roles relative |
+| Def:Defensive player | TYPE/CONST | `UltimateLEAN.Play.Possession.Slice.offence` | roles relative |

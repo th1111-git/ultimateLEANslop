@@ -16,9 +16,11 @@ deriving instance Hashable for Team, InfCat, VioCat, SlotKind, ThrowKind, Pendin
 
 /-- P2 (§3.8): the search uses the single value `possessionEstablished false`, justified by
 `calls_ignores_newMarker`. It is printed as in P1 (the flag is not Calls'), so that
-`scripts/calls-search-output.txt` stays byte-identical. -/
+`scripts/calls-search-output.txt` stays byte-identical. P3 (T-C1): likewise `pickUp false`,
+justified by `calls_ignores_pickUpFlag`, printed as in P1. -/
 def evReprP1 : Event → Nat → Std.Format
   | .possessionEstablished _, _ => "UltimateLEAN.Play.Event.possessionEstablished"
+  | .pickUp _, _ => "UltimateLEAN.Play.Event.pickUp"
   | e, p => UltimateLEAN.Play.instReprEvent.reprPrec e p
 
 instance (priority := high) : Repr Event := ⟨evReprP1⟩
@@ -51,11 +53,11 @@ def slotTag (s : CallsSlice) : String :=
   | some p => s!"{repr p.kind} wc={p.wasContested} ct={p.callerTeam.isSome} at={p.againstThrower} ti={reprStr p.throwInvolved} a16={p.after16242}"
 
 def isPhysical : Event → Bool
-  | .pass | .possessionEstablished _ | .pickUp | .discDown _ => true
+  | .pass | .possessionEstablished _ | .pickUp _ | .discDown _ => true
   | _ => false
 
 def isPossession : Event → Bool
-  | .possessionEstablished _ | .pickUp => true
+  | .possessionEstablished _ | .pickUp _ => true
   | _ => false
 
 /-- The failure class of a no-Core-clause input (not meaningless), by the candidate IDs of the
@@ -100,7 +102,7 @@ def totClass (v : CallsView) (s : CallsSlice) (e : Event) : String :=
           else if p.kind == .injury then
             match e with
             | .pass => "QP1-5b: a pass during a 19.1.6 continuation (frame class)"
-            | .pickUp => "ART: pick-up during a 19.1.6 continuation without the disc having hit the ground first (env sequencing, P3)"
+            | .pickUp _ => "ART: pick-up during a 19.1.6 continuation without the disc having hit the ground first (env sequencing, P3)"
             | _ => "UNCLASSIFIED"
           else "A35: continuation with no pending call (call resolved during 16.2 / 19.1.6)"
     else "UNCLASSIFIED"
@@ -179,7 +181,7 @@ def printMap (seen : Parents) (m : Std.HashMap String (Nat × Ex)) : IO Unit := 
 def main : IO Unit := do
   let a ← run
   IO.println s!"env-reachable slices: {a.seen.size} of 51888 (BFS depth {a.depth})"
-  IO.println s!"inputs checked: every env-reachable slice x 88 views x {repEvents.length} representative events, under Assume_Calls"
+  IO.println s!"inputs checked: every env-reachable slice x {CallsView.all.length} views x {repEvents.length} representative events, under Assume_Calls"
   IO.println s!"meaningless inputs: {a.mean} (with a Core result: {a.meanBad})"
   IO.println s!"--- totality failures under coreOnly (= alphabet in P1); all covered by full frames"
   IO.println s!"    classes: {a.tot.size}  [count = (slice, view, event) triples; first = shortest path]"
