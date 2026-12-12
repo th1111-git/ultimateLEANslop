@@ -342,6 +342,68 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   at the snapshot) is not a restart and must leave the field unchanged; `r_19_3_1` (unchanged state)
   likewise.
 
+## DEC-009: Owner of 11.4's out-of-bounds turnover (AUTO-DECISION)
+- Phase: P4    Rule applied: D4 (a); H1–H6 checked, no standing answer covers it, D1–D3 not applicable
+- Question: E-P4-1 (P4 Step A rev. 0, accepted by rules-reviewer, logged per D4). 11.4: "The
+  following are out-of-bounds turnovers, and no catch is deemed to have occurred". Who writes the
+  change of team: Field (which owns Section 11) or Possession?
+- Options considered: (a) Field owns all of 11.4, including the transfer; (b) Possession owns the
+  transfer half (`Pos.Core.r_11_4`, from `caught (offence|both) f` on `discOut`; 11.4.1 stays P3's
+  `r_13_1_3` from `inAir`), Field owns 11.4's location consequences (13.7.1, 13.8).
+- Decision: (b), as proposed.
+- Why: The text is unambiguous that these are turnovers (D1 no), not silent (D2 no), and no
+  readings compete for a type (D3 no); the question is module ownership, which D4 names. D4 (a):
+  `Possession.offence` already has one owner, and Field runs after Possession, so (a) would give
+  the field a second writer. Same reasoning as DEC-005.
+- Affects: new `Pos.Core.r_11_4` (P4 touch T-P2); Possession's AP-phys admits `discOut` from
+  `caught`; closes P3's "`discOut` of a caught disc: P4" totality candidate (closure
+  provisional, depends on DEC-009); COVERAGE rows 11.4 / 11.4.2. Provisional (D5): F22 (its
+  `r_11_4` firing), F21.
+
+## DEC-010: Disc state after 11.4's transfer (AUTO-DECISION)
+- Phase: P4    Rule applied: D2 (excludes keeping `caught` and `onGround`, logs the missing case), then D4 (c) among what remains; H1–H6 checked, no standing answer covers it, D1 and D3 not applicable
+- Question: E-P4-2. After `r_11_4` transfers possession from a caught disc, what is `disc`? 11.4
+  says "no catch is deemed to have occurred" and nothing about how the new offence gets the disc.
+- Options considered: (a) `transfer` as is (`caught defence f`); (b) `onGround`; (c)
+  `awarded f.isPull` (DEC-004).
+- Decision: (c), as proposed.
+- Why: D2 applies first: the text is silent on the disc's route to the new team, so that stays a
+  logged missing case (F21) and no physical default goes into Core. (a) asserts the catch 11.4
+  denies (and a catch by a team that never touched it); (b) asserts a ground contact the text does
+  not state. Both are invented defaults, as DEC-004 found for `held`. Among the admissible values,
+  D4 (a) one owner (Possession), (b) no new state (`awarded` exists since DEC-004), (c) literal:
+  `awarded` records only "possession has passed, no player of the team has the disc".
+- Affects: `r_11_4` effect `disc := awarded f.isPull`; Field treats it as loose (13.7.1 "picked up
+  by an offensive player" at the next `pickUp`). Provisional (D5, depends on DEC-010): F21
+  (missing case, witness is an `awarded` state after 11.4.2), F22 (the defender's simultaneous
+  catch is overwritten by `awarded`; whether it is an interception is the candidate).
+
+## DEC-011: Turnover cause in Possession's output signal (AUTO-DECISION)
+- Phase: P4    Rule applied: D4 (a), (b); H1–H6 checked, no standing answer covers it, D1–D3 not applicable
+- Question: E-P4-4. Field must pick the 13.7 case ("in the case of 13.2.2 …", "the intercepting
+  player", "the accepted offensive receiving foul"), but Possession's output is only `turnover`.
+  How does Field learn which turnover happened?
+- Options considered: (a) `PosOut.cause : Option TCause` (`stop | intercept | call13_2 (stallOut)
+  | receivingFoul | stands13_4_3 | return`), computed by `causeOf e s s'`; (b) Field re-derives the
+  cause from the event and views; (c) a stored cause field in Field's or Possession's slice; (d) no
+  cause, every 13.7 case as a candidate on every turnover.
+- Decision: (a), as proposed, with one condition (below).
+- Why: The text is neither ambiguous nor silent here (13.7.x name their cases); this is an
+  interface/ownership choice, so D4. (a) one owner: Possession alone decides which turnover clause
+  fired; (b) duplicates that decision in Field (two owners of one fact). (b) least state: (a) is a
+  signal, no stored state; (c) adds state. (d) would create overlaps the text does not contain
+  (13.7.3 is only "in the case of" 13.2.2–13.2.5), so it is not closer to the text either. F1 (the
+  13.7.1 / 13.7.2 scope question) is a separate D1 split and stays encoded in `tlCandidates`.
+- Condition (sibling-merge rule, CLAUDE.md): `causeOf` is a function of `(e, s, s')`, so two
+  Possession clauses with different causes and the same post-slice would be merged silently.
+  Step B must prove, per Core clause, that `causeOf` returns that clause's cause (`causeOf_clause`),
+  or else carry the cause per clause and log the collision as an overlap; never pick one.
+- Affects: `Pos.PosOut` gains `cause`, `out` extended, `causeOf` (P3 touch T-P1); StallCount's
+  `EnvSig` unchanged. Provisional (D5, depends on DEC-011), because Field's turnover location
+  is selected by cause: F1, F2, F3, F4, F10, F18, F19, F22, F24, B6's catch case
+  (`r_8_1_2_noCarry_catch` via the 13.7.2 location of an interception), and B1's P4 re-witness.
+  F23 (observation) uses it too.
+
 ## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
 - Phase: P2    Rule applied: D8    Revisit in: P5
 - Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'
