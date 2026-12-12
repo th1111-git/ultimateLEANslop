@@ -117,7 +117,7 @@ theorem gap001_P3 : Carried3NoResult (wit (base ++ [ev .markerLeaves])) .utter :
 
 theorem gap002_P3 :
     Carried3NoResult (wit (counted 5 ++ [ev .pass, ev (.catchDisc .offence)]))
-      (.possessionEstablished false) :=
+      (.possessionEstablished false .rep false) :=
   .mk' (by decide) (by decide)
 
 /-- GAP-003 **changes**: on one produced input (8.1 reading, no transfer) the 9.5.2 no-result

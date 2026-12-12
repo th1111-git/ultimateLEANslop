@@ -36,7 +36,7 @@ def stallEvents : List Event :=
   [.utter, .markerLeaves, .markerReturns, .markerSwitch, .substitute .marker,
    .substitute .thrower, .positioning false, .positioning true, .pivotEstablished false,
    .pivotEstablished true, .claimFastCount, .timeOut .thrower, .timeOut .marker, .timeOutEnds,
-   .possessionEstablished true]
+   .possessionEstablished true .rep false]
 
 /-- Events of part B: the Stall-relevant call types by the thrower and the marker, Calls' other
 events, the new P2 events and the stand-in events. -/

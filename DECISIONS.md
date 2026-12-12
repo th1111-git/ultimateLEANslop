@@ -501,3 +501,23 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   defects fixed (`entry`, `fact_retracted`), one by Assume_Pos (13.2.3 call); remaining open:
   kernel proofs of G2 and of the restated invariants, and StallCount's AS-view widening for
   `inAir` with a pivot requirement (B12 / B24).
+- Status (builder, P4 Step B, 2026-12-12; revisited first, as planned), per open item:
+  - Item 5, G2: **done**. `Possession.view_assumeCalls` (`Play/PossG2.lean`, kernel proof by case
+    split on disc and event): Assume_Pos on (slice, event, outcome) implies Calls'
+    Assume on the projected view, given A-goal on that view. On the P3 harness `goalScored` is
+    always false; on the P4 harness A-goal is a consequence of the `AfterGoal` layer, so Calls
+    verdicts lifted through it are conditional on the layer (proposal P4 §4.2).
+  - Item 5, G3 / Inv-P (restated) and StallCount's AS-view widening: **re-deferred** (D8). The
+    restated invariants are statements about reachable states (they need an inductive invariant
+    over `Reach3`, i.e. every Possession clause and every StallCount clause together), and the
+    search shows two of them violated (P3 report, round 3), so the restatement is itself pending
+    the reviewer; the AS-view widening changes an approved P2 Assume. Size evidence: the only
+    comparable symbolic proof, `core_overlap`, cost about 48 min CPU over 47 clauses; an invariant
+    over the P3 harness is a product of Calls (69), Possession (50) and StallCount clauses.
+  - Item 2, theorems 3 (ii), 3b, 4 at the anchors: **re-deferred** (D8). Unchanged blocker: they
+    need a `tau₃` and a P3 canonical-state construction (new definitions, not a re-run).
+    `Refinement4.lean` adds `alpha₄`, `alpha₄_start₄` and re-checks the six theorem-1 families on
+    the P4 harness (all persist).
+  - Revisit in: P5 Step B (when a global `start` exists, DEFERRED-001). **Firm deadline**
+    (rules-reviewer, P4 Step B round 1): items 2 and 5 are discharged, or escalated to the arbiter,
+    before the P5 Step B report is handed in; no further deferral by the implementer.

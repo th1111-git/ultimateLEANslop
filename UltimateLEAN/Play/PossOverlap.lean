@@ -6,6 +6,7 @@ import UltimateLEAN.Play.PossOverlapRows5
 import UltimateLEAN.Play.PossOverlapRows6
 import UltimateLEAN.Play.PossOverlapRows7
 import UltimateLEAN.Play.PossOverlapRows8
+import UltimateLEAN.Play.PossOverlapRows9
 
 /-!
 # Possession: `core_overlap` (proposal P3 §4, §6.1)
@@ -68,6 +69,9 @@ theorem guard_overlap {c1 c2 : Clause} {v : View} {s : Slice} {e : Event} {i : I
   | r_16_2_4_1_stands => exact row_r_16_2_4_1_stands g1 g2
   | r_15_9_1_stands => exact row_r_15_9_1_stands g1 g2
   | r_16_3_stands => exact row_r_16_3_stands g1 g2
+  | r_11_4 => exact row_r_11_4 g1 g2
+  | r_8_1_2_noCarry_pickUp => exact row_r_8_1_2_noCarry_pickUp g1 g2
+  | r_8_1_2_noCarry_catch => exact row_r_8_1_2_noCarry_catch g1 g2
 
 /-- **`core_overlap`**: two firing Core clauses outside `overlapList` give equal results. -/
 theorem core_overlap {c1 c2 : Clause} {v : View} {s : Slice} {e : Event} {i : Input}

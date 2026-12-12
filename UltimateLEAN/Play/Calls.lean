@@ -238,7 +238,7 @@ def CallsView.sideOf (v : CallsView) (t : Team) : Side :=
 possession when a disc that has already hit the ground is picked up", Definitions
 "Possession of the disc"). -/
 def establishingTeam (v : CallsView) : Event → Option Team
-  | .possessionEstablished _ =>
+  | .possessionEstablished _ _ _ =>
       match v.disc with
       | .caught b _ => some (v.teamOf b)
       | _ => none
@@ -248,14 +248,14 @@ def establishingTeam (v : CallsView) : Event → Option Team
 /-- The events that end a 19.1.6 continuation: "until either a player establishes possession,
 or the disc hits the ground". -/
 def _root_.UltimateLEAN.Play.Event.endsInjuryContinuation : Event → Bool
-  | .possessionEstablished _ | .discDown _ => true
+  | .possessionEstablished _ _ _ | .discDown _ => true
   | _ => false
 
 /-- 18.2.7 "the thrower throws an incomplete pass": the disc comes down, or the defence
 establishes possession. -/
 def incompletePass (v : CallsView) : Event → Bool
   | .discDown _ => true
-  | .possessionEstablished _ =>
+  | .possessionEstablished _ _ _ =>
       match v.disc with
       | .caught .defence _ => true
       | _ => false

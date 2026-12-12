@@ -34,9 +34,11 @@ def clash_13_4_3_13_3 (s : Slice) (e : Event) (s' : Slice) : Bool :=
 /-- **`interception_dead_typeOnly`** (B1 caveat): `r_8_1` has no case for an interception
 (there is no state "a defender holds the disc, the team in possession is unchanged"), so in dead
 play `r_13_1_2` cannot overlap with it. Determinism there is an artefact of the types. -/
-theorem interception_dead_typeOnly (v : View) (s : Slice) (b : Bool) (i : Input) :
-    noTransfer v s (.possessionEstablished b) i = none ∧
-      ¬ Core .r_8_1 v s (.possessionEstablished b) i (e_r_8_1 v s (.possessionEstablished b) i) := by
+theorem interception_dead_typeOnly (v : View) (s : Slice) (b : Bool) (sp : Spot) (gc : Bool)
+    (i : Input) :
+    noTransfer v s (.possessionEstablished b sp gc) i = none ∧
+      ¬ Core .r_8_1 v s (.possessionEstablished b sp gc) i
+        (e_r_8_1 v s (.possessionEstablished b sp gc) i) := by
   refine ⟨rfl, fun h => ?_⟩
   have := (core_guard h).1
   simp [guard, g_r_8_1, noTransfer] at this
@@ -54,7 +56,8 @@ theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
     | (simp_all [Stall.turnoverEvent₃, guard, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred,
         any13_2Guard]; done)
     | (simp_all [guard, g_def_throw, g_r_12_1, g_r_12_1_1, g_r_12_2, g_r_12_3, g_r_13_1_1,
-        g_r_13_1_1_1, g_r_13_1_1_1_pull, g_r_13_1_2, g_r_13_1_3, g_r_13_1_4, g_r_8_1,
+        g_r_13_1_1_1, g_r_13_1_1_1_pull, g_r_13_1_2, g_r_13_1_3, g_r_11_4, g_r_8_1_2_noCarry_pickUp, g_r_8_1_2_noCarry_catch,
+        g_r_13_1_4, g_r_8_1,
         noTransfer, g_r_13_2_1, g_r_13_2_2_atTen, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred,
         any13_2Guard, g_r_13_2_accepted, g_fact_turnoverAccepted, g_fact_retracted, g_r_13_4_3_afterContest,
         contestPhys, g_r_13_4_3_afterPass, g_def_pickUp, g_r_13_5, g_r_13_6_drop,
@@ -76,7 +79,7 @@ theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
        simp only [eff, e_def_throw, throwEff, e_r_12_1, e_r_12_1_1, e_r_12_2, e_r_13_6_drop,
         e_r_13_6_transfer, e_r_13_6_pass, e_r_13_12, e_r_8_1_2_end, e_r_8_1_3_checkIn,
         e_r_8_5_2_warning, e_fact_callMade, e_fact_turnoverAccepted, e_fact_retracted, e_stands,
-        e_r_13_2_deferred, pickUpEff, e_r_8_1, noTransfer]
+        e_r_13_2_deferred, pickUpEff, e_r_8_1, noTransfer, e_r_8_1_2_noCarry_pickUp]
        repeat' split
        all_goals simp_all
        done)
@@ -92,7 +95,8 @@ theorem utter_atTen_noTurnover {c : Clause} {v : View} {s : Slice} {i : Input} {
   cases c <;> simp_all [guard, eff, g_r_13_2_2_atTen, g_r_8_1, noTransfer, isThrowEvent,
     isPossEst, isDown, isPickUp, isPivot, isCheck, isDrop, g_def_throw, g_r_12_1, g_r_12_1_1,
     g_r_12_2, g_r_12_3, g_r_13_1_1, g_r_13_1_1_1, g_r_13_1_1_1_pull, g_r_13_1_2, g_r_13_1_3,
-    g_r_13_1_4, g_r_13_2_1, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred, any13_2Guard,
+    g_r_13_1_4, g_r_11_4, g_r_8_1_2_noCarry_pickUp, g_r_8_1_2_noCarry_catch, g_r_13_2_1,
+    g_r_13_2_k, call13_2Kind, g_r_13_2_deferred, any13_2Guard,
     g_r_13_2_accepted, g_fact_turnoverAccepted, g_fact_retracted, g_r_13_4_3_afterContest, g_r_13_4_3_afterPass,
     g_def_pickUp, g_r_13_5, g_r_13_6_drop, g_r_13_6_transfer, g_r_13_6_pass, g_r_13_12,
     g_r_13_12_uncalled, g_r_8_1_2_end, g_r_8_1_2_wrongLocation, g_r_8_1_3_checkIn,

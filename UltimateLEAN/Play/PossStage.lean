@@ -10,7 +10,7 @@ import UltimateLEAN.Play.Possession
   clause applies leaves the slice unchanged and emits no turnover. A silent default, never part
   of `Core`.
 * `candidates` and `rules_iff`: the executable relation under each frame mode.
-* The output of every step is `out s s'` (the turnover signal), for Core and frame steps alike
+* The output of every step is `out e s s'` (the turnover signal and its cause, DEC-011), for Core and frame steps alike
   (a frame step leaves the slice unchanged, so its output is quiet).
 -/
 
@@ -41,17 +41,24 @@ theorem core_guard {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {
 proposal flagged this against DEC-005's wording, §3.6.) -/
 def alphabet : Event → Bool
   | .pass | .intentionalDrop _ | .handover | .catchDisc _ | .catchLost
-  | .possessionEstablished _ | .pickUp _ | .discDown _ | .discOut | .pivotEstablished _
+  | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ | .discOut | .pivotEstablished _
   | .delayWarning .retrieval _ | .delayWarning .preStall _ | .call .. | .discuss | .respond _
   | .claimAffected | .playOn | .check .. | .unknowingContinuation | .utter => true
   | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
   | .claimFastCount | .timeOut _ | .timeOutEnds | .verify _ | .delayWarning .check _
-  | .limitExceeded _ => false
+  | .limitExceeded _
+  | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
+  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
 
+set_option maxHeartbeats 4000000 in
 /-- Every guard names its events: a guard that holds implies the event is in the alphabet. -/
 theorem guard_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input}
     (h : guard c v s e i = true) : alphabet e = true := by
-  cases c <;> cases e <;>
+  cases ha : alphabet e
+  case true => rfl
+  exfalso
+  cases e <;> (try cases ‹DelayKind›) <;> (try cases ‹LimitKind›) <;>
+    (try simp [alphabet] at ha) <;> cases c <;>
     simp_all [guard, alphabet, g_def_throw, g_r_12_1, g_r_12_1_1, g_r_12_2, g_r_12_3,
       g_r_13_1_1, g_r_13_1_1_1, g_r_13_1_1_1_pull, g_r_13_1_2, g_r_13_1_3, g_r_13_1_4,
       g_r_8_1, noTransfer, g_r_13_2_1, g_r_13_2_2_atTen, g_r_13_2_k, call13_2Kind,
@@ -61,9 +68,10 @@ theorem guard_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
       g_r_8_1_2_end, g_r_8_1_2_wrongLocation, g_r_8_1_3_checkIn, g_r_8_5_2_warning,
       g_r_8_5_2_preStall, g_fact_callMade, Stall.isCallEvent, g_r_1_12_disc,
       isReturnResponse, g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower,
-      g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, isThrowEvent, isPossEst,
+      g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, g_r_11_4,
+      g_r_8_1_2_noCarry_pickUp, g_r_8_1_2_noCarry_catch, isThrowEvent, isPossEst,
       isDown, isPickUp, isPivot, isCheck, isDrop] <;>
-    (split at h <;> simp at h)
+    (try (split at h <;> simp at h))
 
 /-- A Core clause only fires on alphabet events. -/
 theorem core_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice}
@@ -120,7 +128,7 @@ inductive Frame : View → Slice → Event → Input → Slice → Prop
 /-- Possession as a pipeline stage, over (view, own slice), with Calls' outcome as input and the
 turnover signal as output. -/
 def stage : Stage (View × Slice) Event Input Slice PosOut where
-  core g e i s' o := (∃ c, Core c g.1 g.2 e i s') ∧ o = out g.2 s'
+  core g e i s' o := (∃ c, Core c g.1 g.2 e i s') ∧ o = out e g.2 s'
   frame g e i s' o := Frame g.1 g.2 e i s' ∧ o = quiet
   own g := g.2
   alphabet := alphabet
@@ -131,12 +139,12 @@ theorem alphabet_sound : stage.AlphabetSound := fun _ _ _ _ _ ⟨⟨_, h⟩, _�
 /-- `mono`: more frames never remove results. -/
 theorem mono : Mono stage.rel := stage.rel_mono
 
-theorem out_self (s : Slice) : out s s = quiet := by simp [out]
+theorem out_self (e : Event) (s : Slice) : out e s s = quiet := by simp [out, causeOf]
 
 /-- The executable relation under each frame mode. -/
 def candidates (m : FrameMode) (g : View × Slice) (e : Event) (i : Input) :
     List (Slice × PosOut × Bool) :=
-  (coreCandidates g.1 g.2 e i).map (fun x => (x.2, out g.2 x.2, true)) ++
+  (coreCandidates g.1 g.2 e i).map (fun x => (x.2, out e g.2 x.2, true)) ++
   (if m.alphabetOn && !alphabet e then [(g.2, quiet, false)] else []) ++
   (if m.situationalOn && alphabet e && (coreCandidates g.1 g.2 e i).isEmpty then
     [(g.2, quiet, false)] else [])
@@ -190,7 +198,7 @@ theorem rules_iff {m : FrameMode} {g : View × Slice} {e : Event} {i : Input} {s
 /-- A step is either a Core step or a frame step (alphabet or situational). -/
 theorem step_cases {m : FrameMode} {g : View × Slice} {e : Event} {i : Input} {s : Slice}
     {o : PosOut} {c : Bool} (h : stage.Step m g e i s o c) :
-    (c = true ∧ o = out g.2 s ∧ ∃ cl, Core cl g.1 g.2 e i s) ∨
+    (c = true ∧ o = out e g.2 s ∧ ∃ cl, Core cl g.1 g.2 e i s) ∨
       (c = false ∧ s = g.2 ∧ o = quiet ∧ NoCore g.1 g.2 e i) := by
   cases h with
   | core hc => exact Or.inl ⟨rfl, hc.2, hc.1⟩
@@ -218,6 +226,6 @@ theorem total_full : TotalOn stage.rel .full (fun _ _ _ => True) := by
   · exact ⟨g.2, quiet, false, .alphabet rfl ha⟩
   rcases h : coreCandidates g.1 g.2 e i with _ | ⟨⟨c, s'⟩, _⟩
   · exact ⟨g.2, quiet, false, .frame rfl ha ⟨.situational (noCore_iff.2 h), rfl⟩⟩
-  · exact ⟨s', out g.2 s', true, .core ⟨⟨c, mem_coreCandidates.1 (h ▸ List.mem_cons_self)⟩, rfl⟩⟩
+  · exact ⟨s', out e g.2 s', true, .core ⟨⟨c, mem_coreCandidates.1 (h ▸ List.mem_cons_self)⟩, rfl⟩⟩
 
 end UltimateLEAN.Play.Possession

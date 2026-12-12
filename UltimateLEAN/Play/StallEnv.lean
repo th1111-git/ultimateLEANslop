@@ -58,7 +58,7 @@ def ocShapeB : Event → CallOutcome → Bool
     match o with
     | .continues => true
     | _ => false
-  | .possessionEstablished _, o | .pickUp _, o | .discDown _, o =>
+  | .possessionEstablished _ _ _, o | .pickUp _, o | .discDown _, o =>
     match o with
     | .possessionResult _ | .continuationEnded .. => true
     | _ => false
@@ -110,13 +110,15 @@ def assumeB (v : View) (e : Event) (i : Input) : Bool :=
   (!sig.turnover ||
     (turnoverEvent₃ e &&
       match e with
-      | .possessionEstablished _ => caughtByDefence v.disc
+      | .possessionEstablished _ _ _ => caughtByDefence v.disc
       | _ => true)) &&
-  !(e == .possessionEstablished false && caughtByDefence v.disc) &&
+  !((match e with
+     | .possessionEstablished false _ _ => true
+     | _ => false) && caughtByDefence v.disc) &&
   (!sig.timeOutAvailable || match e with | .timeOut _ => true | _ => false) &&
   (match e with
     | .pass => v.disc.isHeld
-    | .possessionEstablished _ => v.disc.isCaught
+    | .possessionEstablished _ _ _ => v.disc.isCaught
     | .pickUp _ => v.disc.isOnGround || v.disc.isAwarded
     | .discDown _ => v.disc.isInAir || v.disc.isCaught
     | .call t _ a _ => t.wfAgainst a
@@ -135,7 +137,7 @@ def asTurnP2 (v : View) (e : Event) (i : Input) : Bool :=
   !i.2.turnover ||
     match e with
     | .discDown _ => true
-    | .possessionEstablished _ => caughtByDefence v.disc
+    | .possessionEstablished _ _ _ => caughtByDefence v.disc
     | .respond r => r != .contest && turnoverResolution i.1.2
     | _ => false
 
@@ -279,17 +281,17 @@ def vCaught : View := { vLive with disc := .caught .offence false }
 pass, same marker). -/
 theorem not_total {m : FrameMode} (hm : m ≠ .full) : ¬ TotalOn stage.rel m (EnvP m) := by
   intro ht
-  obtain ⟨s, o, c, h⟩ := ht (vCaught, init) (.possessionEstablished false) iq
+  obtain ⟨s, o, c, h⟩ := ht (vCaught, init) (.possessionEstablished false .rep false) iq
     ⟨.init, by decide, by decide⟩
   change stage.Step m _ _ _ _ _ _ at h
   rw [rules_iff] at h
   cases m with
   | full => exact hm rfl
   | coreOnly =>
-    have : candidates .coreOnly (vCaught, init) (.possessionEstablished false) iq = [] := by decide
+    have : candidates .coreOnly (vCaught, init) (.possessionEstablished false .rep false) iq = [] := by decide
     rw [this] at h; exact List.not_mem_nil h
   | alphabet =>
-    have : candidates .alphabet (vCaught, init) (.possessionEstablished false) iq = [] := by decide
+    have : candidates .alphabet (vCaught, init) (.possessionEstablished false .rep false) iq = [] := by decide
     rw [this] at h; exact List.not_mem_nil h
 
 end UltimateLEAN.Play.Stall
@@ -350,7 +352,7 @@ theorem coverage_P2 :
     Covered pipeline pack .full start₂ (.inl .claimFastCount) ∧
     Covered pipeline pack .full start₂ (.inl (.timeOut .thrower)) ∧
     Covered pipeline pack .full start₂ (.inl .timeOutEnds) ∧
-    (∀ b, Covered pipeline pack .full start₂ (.inl (.possessionEstablished b))) := by
+    (∀ b, Covered pipeline pack .full start₂ (.inl (.possessionEstablished b .rep false))) := by
   refine ⟨covered_of (path := base) (by decide), covered_of (path := []) (by decide),
     covered_of (path := []) (by decide), covered_of (path := []) (by decide),
     fun r => ?_, fun b => ?_,

@@ -88,7 +88,7 @@ inductive CheckAct
   | warnedDiscIn (stationaryPositioned : Bool)
   deriving DecidableEq, Repr
 
-/-- Events (1,098 values).
+/-- Events (1,139 values; 1,098 before P4).
 * `call t caller againstThrower timing`: a call of type `t` by a player in role `caller`;
   `againstThrower` says whether it is called against the thrower (16.2.1);
 * `discuss`: play stops for a discussion without any call (15.7);
@@ -117,7 +117,21 @@ inductive CheckAct
   transferred to a team-mate without a throw (13.6); `unknowingContinuation`: play has
   continued unknowingly (13.12, decision Q17 (a)); `pickUp designated` (changed, E-P3-5): the
   disc is picked up (or given); `designated = true`: by the player whom 13.5.1 / 13.5.2 / 13.6
-  names. -/
+  names.
+* Field (P4, proposal P4 §3.4, E-P4-3): `possessionEstablished newMarker spot goalContacts`
+  gains `spot`, where the catching player comes to a stop (E-P4-3), and `goalContacts`, the
+  14.1.1 judgment "all their ground contacts are entirely within their attacking end zone, or
+  for an airborne player, all of their first simultaneous points of ground contact after
+  catching the disc are entirely within their attacking end zone" (relative to the catcher's
+  attacking end zone). New: `discRolls z` (the disc on the ground rolls or slides into `z`;
+  13.7.1, 7.10); `discContact side alters` (8.4: a player of `side` stops a rolling or sliding
+  disc; `alters` is 8.4.1's judgment "significantly alters the position of the disc");
+  `requestContactPoint giver` (8.4.1); `pivotDispute` (8.5.4 "players cannot agree on the
+  correct pivot location"); `signalBrick` (7.12); `signalGoalLine` (13.11.2.1); `fake`
+  (13.11.1 "faking a pass"); `stayOrMove moves` (13.11.1 "staying", 13.11.2 "moving",
+  13.11.3 "immediate movement"); `turnoverLocationIn z` (the players' judgment of the zone of
+  the 13.7 location where the model has none: 13.7.4, 13.7.5, a thrower whose zone is
+  unknown). Every zone parameter is relative to the offence **before** the event (Q6). -/
 inductive Event
   | call (t : CallType) (caller : Role) (againstThrower : Bool) (timing : CallTiming)
   | discuss
@@ -129,7 +143,7 @@ inductive Event
   | delayWarning (k : DelayKind) (giver : Side)
   | check (act : CheckAct) (withinReach : Bool)
   | pass
-  | possessionEstablished (newMarker : Bool)
+  | possessionEstablished (newMarker : Bool) (spot : Spot) (goalContacts : Bool)
   | pickUp (designated : Bool)
   | discDown (z : Zone)
   | utter
@@ -148,6 +162,15 @@ inductive Event
   | intentionalDrop (placed : Bool)
   | handover
   | unknowingContinuation
+  | discRolls (z : FieldZone)
+  | discContact (side : Side) (alters : Bool)
+  | requestContactPoint (giver : Side)
+  | pivotDispute
+  | signalBrick
+  | signalGoalLine
+  | fake
+  | stayOrMove (moves : Bool)
+  | turnoverLocationIn (z : Zone)
   deriving DecidableEq, Repr
 
 end UltimateLEAN.Play

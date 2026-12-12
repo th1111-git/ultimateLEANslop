@@ -86,7 +86,7 @@ def isCheck : E2 → Bool
   | _ => false
 
 def isTransfer : E2 → Bool
-  | .inl (.discDown _) | .inl (.possessionEstablished _) => true
+  | .inl (.discDown _) | .inl (.possessionEstablished _ _ _) => true
   | _ => false
 
 /-- Δ-ten: "ten" leaves play live until the stall-out call (S4). -/
@@ -211,9 +211,9 @@ def tau0 (g : G2) : UltimateLEAN.Event → Option (List E2)
   | .pivotEstablished => some [.inl (.pivotEstablished true)]
   | .delayWarning => some [.inr .warn85]
   | .pass .completeNewMarker =>
-    some [.inl .pass, .inr (.catch .offence), .inl (.possessionEstablished true)]
+    some [.inl .pass, .inr (.catch .offence), .inl (.possessionEstablished true .rep false)]
   | .pass .completeSameMarker =>
-    some [.inl .pass, .inr (.catch .offence), .inl (.possessionEstablished false)]
+    some [.inl .pass, .inr (.catch .offence), .inl (.possessionEstablished false .rep false)]
   | .pass .incomplete => some [.inl .pass, .inl (.discDown .central)]
   | .call (.stallOut b) res =>
     -- at `sTen` the stall-out call was already made by τ(utter); only the claim and the response

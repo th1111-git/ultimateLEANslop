@@ -124,14 +124,14 @@ def p002 : List (E2 × Nat) := counted 5 ++ [ev .pass, (.inr (.catch .offence), 
 /-- GAP-002: at "five", a completed pass, and the same defender marks the new thrower
 (`possessionEstablished false`): no rule restarts the count. Calls: no clause (QP1-5, its
 situational frame). -/
-theorem gap002 : NoResultWitness (wit p002) (wit p002) [] (.possessionEstablished false)
+theorem gap002 : NoResultWitness (wit p002) (wit p002) [] (.possessionEstablished false .rep false)
     (UltimateLEAN.sLive (.uttered 5)) := by
-  have h := NoResultWitness.mk' (p := p002) (pre := []) (e := .possessionEstablished false)
+  have h := NoResultWitness.mk' (p := p002) (pre := []) (e := .possessionEstablished false .rep false)
     (s₀ := UltimateLEAN.sLive (.uttered 5))
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   simpa using h
 
-theorem gap002_calls : callsClauses (wit p002) (.possessionEstablished false) = [] := by decide
+theorem gap002_calls : callsClauses (wit p002) (.possessionEstablished false .rep false) = [] := by decide
 
 /-! ## GAP-003: 9.6.1's x does not exist -/
 

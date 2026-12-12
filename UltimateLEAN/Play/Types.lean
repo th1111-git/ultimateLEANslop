@@ -115,4 +115,51 @@ def Role.side : Role → Side
   | .marker => .defence
   | .otherDefender => .defence
 
+/-! ## Field zones and catch spots (phase P4, proposal P4 §3.1, E-P4-3) -/
+
+/-- An area of the playing field, relative to the current offence (Q6). Definitions, "Playing
+Field": "The area including the central zone and the end zones, but excluding the perimeter
+lines." 2.4: "The goal lines ... are part of the central zone." -/
+inductive FieldZone
+  | central
+  | attackEZ
+  | defendEZ
+  deriving DecidableEq, Repr
+
+def FieldZone.toZone : FieldZone → Zone
+  | .central => .central
+  | .attackEZ => .attackEZ
+  | .defendEZ => .defendEZ
+
+def FieldZone.swap : FieldZone → FieldZone
+  | .central => .central
+  | .attackEZ => .defendEZ
+  | .defendEZ => .attackEZ
+
+theorem FieldZone.toZone_swap (z : FieldZone) : z.swap.toZone = z.toZone.swap := by
+  cases z <;> rfl
+
+theorem FieldZone.toZone_inj {z z' : FieldZone} (h : z.toZone = z'.toZone) : z = z' := by
+  cases z <;> cases z' <;> first | rfl | cases h
+
+/-- Where a catching player is when they come to a stop after the catch (E-P4-3; 6 values):
+* `field z`: on the playing field, in zone `z`;
+* `outside via`: the player left the playing field across the perimeter line of zone `via`
+  while keeping the catch (11.3.2), or, for a defender, stands on out-of-bounds ground and is
+  still "in-bounds" (11.2: "except defensive players, who are always considered
+  “in-bounds”"). -/
+inductive Spot
+  | field (z : FieldZone)
+  | outside (via : FieldZone)
+  deriving DecidableEq, Repr
+
+/-- The zone of a spot: a player outside the playing field is on out-of-bounds ground. -/
+def Spot.zone : Spot → Zone
+  | .field z => z.toZone
+  | .outside _ => .out
+
+/-- The representative spot used by the P1–P3 searches and harness witnesses, where the spot is
+not read (`calls_ignores_spot`, `stall_ignores_spot`). -/
+def Spot.rep : Spot := .field .central
+
 end UltimateLEAN.Play

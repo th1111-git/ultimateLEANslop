@@ -210,7 +210,7 @@ theorem w_B5 : PosTwoResultWitness (witAir [ev (.catchDisc .offence)]) (.discDow
 interception, "returned to the thrower": the interceptor (current) or the passer. -/
 def pB8 : List (E3 × Nat) :=
   base ++ [ev .pass, ev (.call (.foul .receiving) .receiver false .duringThrow) 1,
-    ev (.catchDisc .defence), ev (.possessionEstablished true)]
+    ev (.catchDisc .defence), ev (.possessionEstablished true .rep false)]
 
 theorem w_B8 : PosTwoResultWitness (wit pB8) .claimAffected :=
   .mk' (reach_wit (by decide)) (by decide)
@@ -235,8 +235,8 @@ def pB12 : List (E3 × Nat) :=
 
 theorem w_A1_breach83 :
     Reach3 .full (wit pB12) ∧ Possession.breach_8_3 (pview (wit pB12)) (wit pB12).pos
-      (.possessionEstablished false) = true ∧
-    posClauses (wit pB12) (.possessionEstablished false) = [.r_12_2] :=
+      (.possessionEstablished false .rep false) = true ∧
+    posClauses (wit pB12) (.possessionEstablished false .rep false) = [.r_12_2] :=
   ⟨reach_wit (by decide), by decide, by decide⟩
 
 /-- **B14** (13.5 / 13.6): the player who dropped the disc after the pull must re-establish
@@ -304,15 +304,21 @@ theorem w_B23_noReturn :
 
 /-- **B24** (reading a): the late pass is in the air when the stall-out call transfers
 possession; a receiver of the stalled team catches it and establishes possession. That team
-is now the defence, so `r_13_1_2` (interception) gives the disc back to it. -/
+is now the defence, so `r_13_1_2` (interception) gives the disc back to it.
+
+P4 re-run (T-P2, explained, not patched): the representative spot `Spot.rep` is a stop in the
+central zone, where 8.1.2's reading I2 applies (`r_8_1_2_noCarry_catch`, B6): the interceptor
+already stands at the 13.9 pivot location. So two clauses now fire; both give the disc back to
+team A (they differ only in `pivotReq`). Before P4: `[.r_13_1_2]` and `[.A]`. -/
 def pB24 : List (E3 × Nat) :=
   toTen ++ [ev .pass, ev stallOutCall 2, ev (.catchDisc .defence)]
 
 theorem w_B24_lateCatch :
     Reach3 .full (wit pB24) ∧ (wit pB24).pos.offence = .B ∧
-      posClauses (wit pB24) (.possessionEstablished true) = [.r_13_1_2] ∧
-      (cands3 .full (wit pB24) (.inl (.possessionEstablished true))).map (·.pos.offence) =
-        [.A] :=
+      posClauses (wit pB24) (.possessionEstablished true .rep false) =
+        [.r_13_1_2, .r_8_1_2_noCarry_catch] ∧
+      (cands3 .full (wit pB24) (.inl (.possessionEstablished true .rep false))).map (·.pos.offence) =
+        [.A, .A] :=
   ⟨reach_wit (by decide), by decide, by decide, by decide⟩
 
 /-! ## Calls' `r_13_4_2` (DEC-005, DEC-006) on the harness -/
@@ -321,7 +327,7 @@ theorem w_B24_lateCatch :
 restarts, 9.4), the stall-out call (reading b, stopped), and the thrower contests: Calls'
 `r_13_4_2` fires (with `r_13_3_contest`, same result). -/
 def p13_4_2 : List (E3 × Nat) :=
-  toTen ++ [ev .pass, ev (.catchDisc .offence), ev (.possessionEstablished true), ev stallOutCall 3]
+  toTen ++ [ev .pass, ev (.catchDisc .offence), ev (.possessionEstablished true .rep false), ev stallOutCall 3]
 
 theorem w_r_13_4_2 :
     Reach3 .full (wit p13_4_2) ∧ (cview (wit p13_4_2)).completedPass = true ∧
@@ -334,7 +340,7 @@ starts "ten" while the disc is in the air, the stall-out call, the catch, posses
 marker), the contest: `r_13_4_2` fires. -/
 def pEarlyAir : List (E3 × Nat) :=
   counted 9 ++ [ev .pass, ev .utter, ev stallOutCall, ev (.catchDisc .offence),
-    ev (.possessionEstablished true)]
+    ev (.possessionEstablished true .rep false)]
 
 theorem w_r_13_4_2_early_callInAir :
     Reach3 .full (wit pEarlyAir) ∧ (cview (wit pEarlyAir)).completedPass = true ∧
@@ -344,7 +350,7 @@ theorem w_r_13_4_2_early_callInAir :
 
 /-- DEC-006, early release, call after the catch. -/
 def pEarlyCaught : List (E3 × Nat) :=
-  counted 9 ++ [ev .pass, ev .utter, ev (.catchDisc .offence), ev (.possessionEstablished true),
+  counted 9 ++ [ev .pass, ev .utter, ev (.catchDisc .offence), ev (.possessionEstablished true .rep false),
     ev stallOutCall]
 
 theorem w_r_13_4_2_early_callAfterCatch :
@@ -358,7 +364,7 @@ GAP-002: no restart) leaves the count at "ten" without a restart since the catch
 `completedPass` is true (13.4.2 enabled; with a 13.4.1 claim, 13.4.1 too:
 `P3.gap002_13_4_overlap`). Provisional (D5, DEC-006, DEC-008). -/
 def pSameMarker : List (E3 × Nat) :=
-  toTen ++ [ev .pass, ev (.catchDisc .offence), ev (.possessionEstablished false), ev stallOutCall 3]
+  toTen ++ [ev .pass, ev (.catchDisc .offence), ev (.possessionEstablished false .rep false), ev stallOutCall 3]
 
 theorem w_r_13_4_2_sameMarker :
     Reach3 .full (wit pSameMarker) ∧ (wit pSameMarker).pos.stalledPassCompleted = true ∧
@@ -439,7 +445,8 @@ theorem uncoveredP3_noCore (e : Event) (he : e ∈ uncoveredP3) (c : Possession.
       Possession.isReturnResponse, Possession.g_r_16_2_4_2_1_current,
       Possession.g_r_16_2_4_2_1_passer, Possession.returnsToThrower,
       Possession.g_r_16_2_4_1_stands, Possession.g_r_15_9_1_stands,
-      Possession.g_r_16_3_stands] <;>
+      Possession.g_r_16_3_stands, Possession.g_r_11_4, Possession.g_r_8_1_2_noCarry_pickUp,
+      Possession.g_r_8_1_2_noCarry_catch] <;>
     (split at this <;> simp_all)
 
 /-- **`coverage_P3`**: every new or changed event of P3 (T-E1) except `uncoveredP3` is handled

@@ -65,7 +65,14 @@ def overlapList : List (Clause × Clause) :=
    (.r_13_2_4, .r_8_1), -- Step A §4
    (.r_13_2_5, .r_8_1), -- Step A §4
    (.r_13_2_6, .r_8_1), -- Step A §4
-   (.r_13_2_7, .r_8_1)] -- Step A §4
+   (.r_13_2_7, .r_8_1), -- Step A §4
+   -- P4 touch T-P2: B6 reading I2 against reading I1 (P4 Step A §3.6)
+   (.def_pickUp, .r_8_1_2_noCarry_pickUp), -- P4 Step A §3.6
+   (.r_13_5, .r_8_1_2_noCarry_pickUp), -- P4 Step A §3.6
+   (.r_12_2, .r_8_1_2_noCarry_catch), -- P4 Step A §3.6
+   (.r_12_3, .r_8_1_2_noCarry_catch), -- P4 Step A §3.6
+   (.r_13_1_2, .r_8_1_2_noCarry_catch), -- P4 Step A §3.6
+   (.r_13_4_3_afterContest, .r_8_1_2_noCarry_catch)] -- symbolic (interception while a stall-out is contested)
 
 def overlapPair (c1 c2 : Clause) : Bool :=
   c1 == c2 || overlapList.contains (c1, c2) || overlapList.contains (c2, c1)

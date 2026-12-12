@@ -16,7 +16,7 @@ Conventions (proposal §4):
 * 8.1 "no turnover is possible" is its own clause `r_8_1` (E-P3-3); no 13.1 guard mentions
   `live`.
 
-`Core` has one constructor per clause (47), indexed by `Clause`. `fire` is the executable
+`Core` has one constructor per clause (50 since P4), indexed by `Clause`. `fire` is the executable
 version; `core_iff` (`PossStage.lean`) proves they agree.
 -/
 
@@ -27,7 +27,7 @@ open Calls (DiscView CallOutcome PlayStatus guardIf)
 /-! ## Event and input tests (definitions) -/
 
 def isPossEst : Event → Bool
-  | .possessionEstablished _ => true
+  | .possessionEstablished _ _ _ => true
   | _ => false
 
 def isDown : Event → Bool
@@ -151,7 +151,7 @@ def contestPhys (v : View) (s : Slice) (effected : Bool) : Event → Option Disc
       some (if !effected && stalledStill v s then s.disc.downDisc.award else s.disc.downDisc)
     else none
   | .discOut => if s.disc.outable then some s.disc.outDisc else none
-  | .possessionEstablished _ =>
+  | .possessionEstablished _ _ _ =>
     if s.disc == .caught .defence .pass && !effected then some (.held false) else none
   | _ => none
 
@@ -167,7 +167,8 @@ def stallOutIncompleteEffected : PCall → Option Bool
 
 /-! ## Clauses -/
 
-/-- One tag per Core constructor (47). -/
+/-- One tag per Core constructor (50; P4 touch T-P2 adds `r_11_4`, `r_8_1_2_noCarry_pickUp`,
+`r_8_1_2_noCarry_catch`). -/
 inductive Clause
   | def_throw | r_12_1 | r_12_1_1 | def_catch_end | r_12_2 | r_12_3
   | r_13_1_1 | r_13_1_1_1 | r_13_1_1_1_pull | r_13_1_2 | r_13_1_3 | r_13_1_4 | r_8_1
@@ -180,6 +181,7 @@ inductive Clause
   | fact_callMade | fact_turnoverAccepted | fact_retracted
   | r_1_12_disc | r_16_2_4_2_1_current | r_16_2_4_2_1_passer | r_16_2_4_1_stands
   | r_15_9_1_stands | r_16_3_stands
+  | r_11_4 | r_8_1_2_noCarry_pickUp | r_8_1_2_noCarry_catch
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -193,11 +195,12 @@ def Clause.all : List Clause :=
    .r_8_1_2_end, .r_8_1_2_wrongLocation, .r_8_1_3_checkIn, .r_8_5_2_warning, .r_8_5_2_preStall,
    .fact_callMade, .fact_turnoverAccepted, .fact_retracted,
    .r_1_12_disc, .r_16_2_4_2_1_current, .r_16_2_4_2_1_passer, .r_16_2_4_1_stands,
-   .r_15_9_1_stands, .r_16_3_stands]
+   .r_15_9_1_stands, .r_16_3_stands,
+   .r_11_4, .r_8_1_2_noCarry_pickUp, .r_8_1_2_noCarry_catch]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 47 := by decide
+theorem Clause.all_length : Clause.all.length = 50 := by decide
 
 /-! ## Guards and effects, one pair per clause -/
 
@@ -467,6 +470,40 @@ def noTransfer : Option Slice :=
 
 def g_r_8_1 : Bool := dead v s && (noTransfer v s e i).isSome
 def e_r_8_1 : Slice := (noTransfer v s e i).getD s
+
+/-- 11.4 (P4 touch T-P2, DEC-009): an offensive receiver's catch, or a simultaneous catch, whose
+disc becomes out-of-bounds (11.4.1, 11.4.2). The pull is admitted: 11.4 and 11.4.1 say "an
+offensive receiver" and "the disc", not "a pass" (F25). -/
+def g_r_11_4 : Bool :=
+  e == .discOut &&
+    match s.disc with
+    | .caught .offence _ | .caught .both _ => true
+    | _ => false
+/-- `T` (13.1.3's out, with `N`), and the disc is `awarded` (DEC-010: "no catch is deemed to
+have occurred"; possession has passed to the team, no player of it has the disc). -/
+def e_r_11_4 : Slice :=
+  match s.disc with
+  | .caught _ f => { transfer s.noteN true with disc := .awarded f.isPull }
+  | _ => s
+
+/-- 8.1.2, reading I2 (B6, P4 touch T-P2): the pick-up of a disc that already lies at the pivot
+location (FieldLoc's `discAtPivot`, through the view). -/
+def g_r_8_1_2_noCarry_pickUp : Bool := isPickUp e && s.disc.isLoose && v.discAtPivot
+def e_r_8_1_2_noCarry_pickUp : Slice := { pickUpEff s with pivotReq := .none }
+
+/-- 8.1.2, reading I2 (B6): a catch after which the catcher already stands at the pivot location
+(`Field.catchAtPivot`): the pull caught by the offence (7.9) or an interception (13.9,
+13.11.1). -/
+def g_r_8_1_2_noCarry_catch : Bool :=
+  match e, s.disc with
+  | .possessionEstablished _ sp _, .caught .offence (.pull _) => Field.catchAtPivot sp false
+  | .possessionEstablished _ sp _, .caught .both (.pull _) => Field.catchAtPivot sp false
+  | .possessionEstablished _ sp _, .caught .defence .pass => Field.catchAtPivot sp true
+  | _, _ => false
+def e_r_8_1_2_noCarry_catch : Slice :=
+  match s.disc with
+  | .caught .defence .pass => { e_r_13_1_2 s with pivotReq := .none }
+  | _ => { e_r_12_2 v s with pivotReq := .none }
 
 end GuardsEffects
 
@@ -740,6 +777,32 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   | r_16_3_stands {v : View} {s : Slice} {e : Event} {i : Input}
       (h : g_r_16_3_stands e i = true) :
       Core .r_16_3_stands v s e i (e_stands s)
+  /-- 11.4: "The following are out-of-bounds turnovers, and no catch is deemed to have occurred:
+  11.4.1. any part of an offensive receiver is out-of-bounds when they contact the disc; or
+  11.4.2. after an airborne catch, the receiver's first contact is out-of-bounds while still
+  touching the disc." (P4 touch T-P2, DEC-009: Possession owns the transfer; from a disc in the
+  air 11.4.1 is `r_13_1_3`, no catch state ever arises; from a recorded catch it is this clause.
+  DEC-010: the disc is `awarded`. Provisional (D5): DEC-009, DEC-010. GAP (candidate F21): how
+  the disc reaches the new offence is not stated. GAP (candidate F22): with a simultaneous
+  catch, whether the defender's catch is an interception is not stated. GAP (candidate F25):
+  the pull caught by an out-of-bounds receiver.) -/
+  | r_11_4 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_11_4 s e = true) :
+      Core .r_11_4 v s e i (e_r_11_4 s)
+  /-- 8.1.2: "When the disc must be carried to the pivot location after the pull or a turnover,
+  until a pivot point is established;" Reading I2 (B6, P4 touch T-P2): "must be carried" holds
+  only when carrying is needed; a disc picked up where the pivot must be established needs no
+  carrying, so this dead-play condition does not arise. Overlaps `def_pickUp` / `r_13_5`
+  (reading I1). -/
+  | r_8_1_2_noCarry_pickUp {v : View} {s : Slice} {e : Event} {i : Input}
+      (h : g_r_8_1_2_noCarry_pickUp v s e = true) :
+      Core .r_8_1_2_noCarry_pickUp v s e i (e_r_8_1_2_noCarry_pickUp s)
+  /-- 8.1.2 (as above), reading I2 (B6): a catch (of the pull, 7.9; or an interception, 13.9 /
+  13.11.1) after which the catcher already stands at the pivot location. Overlaps `r_12_2` /
+  `r_12_3` / `r_13_1_2` (reading I1). Provisional (D5): DEC-011 (the interception's 13.7.2
+  location). -/
+  | r_8_1_2_noCarry_catch {v : View} {s : Slice} {e : Event} {i : Input}
+      (h : g_r_8_1_2_noCarry_catch s e = true) :
+      Core .r_8_1_2_noCarry_catch v s e i (e_r_8_1_2_noCarry_catch v s)
 
 /-! ## The executable version -/
 
@@ -792,6 +855,9 @@ def guard : Clause → View → Slice → Event → Input → Bool
   | .r_16_2_4_1_stands, _, _, e, i => g_r_16_2_4_1_stands e i
   | .r_15_9_1_stands, _, _, e, i => g_r_15_9_1_stands e i
   | .r_16_3_stands, _, _, e, i => g_r_16_3_stands e i
+  | .r_11_4, _, s, e, _ => g_r_11_4 s e
+  | .r_8_1_2_noCarry_pickUp, v, s, e, _ => g_r_8_1_2_noCarry_pickUp v s e
+  | .r_8_1_2_noCarry_catch, _, s, e, _ => g_r_8_1_2_noCarry_catch s e
 
 /-- The effect of each clause. -/
 def eff : Clause → View → Slice → Event → Input → Slice
@@ -842,6 +908,9 @@ def eff : Clause → View → Slice → Event → Input → Slice
   | .r_16_2_4_1_stands, _, s, _, _ => e_stands s
   | .r_15_9_1_stands, _, s, _, _ => e_stands s
   | .r_16_3_stands, _, s, _, _ => e_stands s
+  | .r_11_4, _, s, _, _ => e_r_11_4 s
+  | .r_8_1_2_noCarry_pickUp, _, s, _, _ => e_r_8_1_2_noCarry_pickUp s
+  | .r_8_1_2_noCarry_catch, v, s, _, _ => e_r_8_1_2_noCarry_catch v s
 
 /-- The executable version of each constructor: `fire c v s e i = some s'` iff
 `Core c v s e i s'` (`core_iff`). -/

@@ -243,24 +243,67 @@ structure View where
   as either an accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)"), not a 13.2
   turnover. -/
   fastClaimPending : Bool
+  /-- P4 touch T-P2 (B6 reading I2): the pivot location is where the disc lies (owner FieldLoc,
+  `Field.discAtPivot`; `false` in the P2 / P3 harnesses, which have no Field). -/
+  discAtPivot : Bool := false
   deriving DecidableEq, Repr
 
 /-- The input: Calls' outcome on the same event (tier 1). The tier-2 `Remedy` is quiet in P3. -/
 abbrev Input := CallOutcome
 
-/-- The output (Definitions, "Turnover": "Any event resulting in a change of the team in
-possession"). -/
-structure PosOut where
-  turnover : Bool
+/-- The turnover cause (P4 touch T-P1, DEC-011), the 13.7 case a turnover falls under:
+* `stop`: 13.1.1 down, 13.1.3 out, 13.1.4 dropped pull, 11.4 out-of-bounds turnover (13.7.1);
+* `intercept`: 13.1.2 (13.7.2);
+* `call13_2 stallOut`: a 13.2.2–13.2.7 turnover (13.7.3 / 13.7.4; which of the two is read from
+  FieldLoc's call snapshot);
+* `receivingFoul`: 13.2.1 (13.7.5);
+* `stands13_4_3`: 13.4.3 "the turnover stands", on the reading-(b) path (DEC-005; 13.7.3);
+* `returned`: a return of the disc to a thrower of the other team (1.12, 13.3, 15.9.2,
+  16.2.4.2.1; Definitions "Turnover"). No 13.7 case names it (F2). (The proposal's name
+  `return` is a Lean keyword.) -/
+inductive TCause
+  | stop
+  | intercept
+  | call13_2 (stallOut : Bool)
+  | receivingFoul
+  | stands13_4_3
+  | returned
   deriving DecidableEq, Repr
 
-instance : Quiet PosOut := ⟨⟨false⟩⟩
+/-- The output (Definitions, "Turnover": "Any event resulting in a change of the team in
+possession"), and its cause (DEC-011). -/
+structure PosOut where
+  turnover : Bool
+  cause : Option TCause := none
+  deriving DecidableEq, Repr
 
-@[simp] theorem quiet_eq : (quiet : PosOut) = ⟨false⟩ := rfl
+instance : Quiet PosOut := ⟨⟨false, none⟩⟩
 
-/-- The output of every step, computed from the pre- and post-slice by one function, so two
-clauses with the same post-slice never differ in output. -/
-def out (s s' : Slice) : PosOut := ⟨s'.offence != s.offence⟩
+@[simp] theorem quiet_eq : (quiet : PosOut) = ⟨false, none⟩ := rfl
+
+/-- **`causeOf`** (DEC-011): the turnover cause, a function of the event and the pre- and
+post-slice (like the signal), so two clauses with the same post-slice never differ in output.
+`causeOf_clause` (`PossCause.lean`) proves that it returns each Core clause's own cause. -/
+def causeOf (e : Event) (s s' : Slice) : Option TCause :=
+  if s'.offence == s.offence then none
+  else if s'.pcall == .stallOutStands && s.pcall != .stallOutStands then some .stands13_4_3
+  else
+    match e with
+    | .discDown _ | .discOut => some .stop
+    | .possessionEstablished _ _ _ => some .intercept
+    | .utter => some (.call13_2 true)
+    | .call (.turnover k) _ _ _ => some (.call13_2 (k == .stallOut))
+    | .respond .accept =>
+      match s.pcall with
+      | .receiving => some .receivingFoul
+      | .called13_2 so _ => some (.call13_2 so)
+      | .stallOutIncomplete _ => some (.call13_2 true)
+      | _ => some .returned
+    | _ => some .returned
+
+/-- The output of every step, computed from the event and the pre- and post-slice by one
+function, so two clauses with the same post-slice never differ in output. -/
+def out (e : Event) (s s' : Slice) : PosOut := ⟨s'.offence != s.offence, causeOf e s s'⟩
 
 /-! ## Helpers (§3.4; definitions, no rules) -/
 
@@ -339,3 +382,20 @@ def teamOf (s : Slice) : Side → Team
   | .defence => s.offence.other
 
 end UltimateLEAN.Play.Possession
+
+namespace UltimateLEAN.Play.Field
+
+/-- **`catchAtPivot`** (P4, B6 reading I2; a pure function of the event's spot and the kind of
+catch, imported by Possession): the catcher stops where the pivot must be established, so no
+carrying is needed. After the pull (7.9: "the location on the playing field nearest to where
+possession is established"), any spot on the playing field. After an interception
+(`intercept`), the zone of the spot seen from the interceptor's team (the zone swaps, Q6) is the
+central zone (13.9: "at that location") or their defending end zone (13.11.1's option "at the
+turnover location, by staying there"). A spot outside the playing field is never the pivot
+location (11.3.2.1, 13.8). -/
+def catchAtPivot (sp : Spot) (intercept : Bool) : Bool :=
+  match sp with
+  | .field z => !intercept || z.swap == .central || z.swap == .defendEZ
+  | .outside _ => false
+
+end UltimateLEAN.Play.Field

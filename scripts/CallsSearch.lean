@@ -19,7 +19,7 @@ deriving instance Hashable for Team, InfCat, VioCat, SlotKind, ThrowKind, Pendin
 `scripts/calls-search-output.txt` stays byte-identical. P3 (T-C1): likewise `pickUp false`,
 justified by `calls_ignores_pickUpFlag`, printed as in P1. -/
 def evReprP1 : Event → Nat → Std.Format
-  | .possessionEstablished _, _ => "UltimateLEAN.Play.Event.possessionEstablished"
+  | .possessionEstablished _ _ _, _ => "UltimateLEAN.Play.Event.possessionEstablished"
   | .pickUp _, _ => "UltimateLEAN.Play.Event.pickUp"
   | e, p => UltimateLEAN.Play.instReprEvent.reprPrec e p
 
@@ -53,11 +53,11 @@ def slotTag (s : CallsSlice) : String :=
   | some p => s!"{repr p.kind} wc={p.wasContested} ct={p.callerTeam.isSome} at={p.againstThrower} ti={reprStr p.throwInvolved} a16={p.after16242}"
 
 def isPhysical : Event → Bool
-  | .pass | .possessionEstablished _ | .pickUp _ | .discDown _ => true
+  | .pass | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ => true
   | _ => false
 
 def isPossession : Event → Bool
-  | .possessionEstablished _ | .pickUp _ => true
+  | .possessionEstablished _ _ _ | .pickUp _ => true
   | _ => false
 
 /-- The failure class of a no-Core-clause input (not meaningless), by the candidate IDs of the

@@ -29,3 +29,7 @@ root = "scripts.StallSearch"
 [[lean_exe]]
 name = "posssearch"
 root = "scripts.PossSearch"
+
+[[lean_exe]]
+name = "fieldsearch"
+root = "scripts.FieldSearch"

@@ -31,7 +31,7 @@ def callReps : List CallType :=
 
 def possEvents : List Event :=
   [.utter, .markerLeaves, .markerSwitch, .pivotEstablished false, .pivotEstablished true,
-   .claimFastCount, .timeOut .thrower, .possessionEstablished true, .catchDisc .offence,
+   .claimFastCount, .timeOut .thrower, .possessionEstablished true .rep false, .catchDisc .offence,
    .catchDisc .defence, .catchDisc .both, .catchLost, .discOut, .intentionalDrop false,
    .intentionalDrop true, .handover, .unknowingContinuation, .pickUp true,
    .delayWarning .retrieval .defence, .delayWarning .preStall .defence]
@@ -127,7 +127,7 @@ def triage (g : G3) (e : Event) (i : CallOutcome) : String :=
     | .resolved _ _ _ _ (.returnToLastNonDisputed t) | .directive (.returnToLastNonDisputed t) =>
       if (Possession.throwerTeam s t).isNone then "B9 (no thrower to return to)" else "QP3-res"
     | _ => "QP3-res"
-  | .possessionEstablished _ =>
+  | .possessionEstablished _ _ _ =>
     match s.disc with
     | .caught .defence (.pull _) => "candidate (§5.4): the pulling team catches the pull (7.7, P5)"
     | _ => "residue"

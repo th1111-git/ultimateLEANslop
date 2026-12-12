@@ -157,6 +157,7 @@ pairs).
   on.
 - P2 (full model, 2026-12-12): persists, **verdict change (reported, not a reclassification)**. `UltimateLEAN.Play.P2.gap006`: path `counted 5 ++ [call injury marker, respond accept]` (α = `sInjured`, `p006_alpha`), then `substitute marker`: "one" (`r_9_4_sub`) vs "six" (`r_19_3_1`). Per mode: alphabet fails; full fails. The Play model uses encoding B (substitution is its own event, PLAN §8), so the gap **stands under every StallCount layer** (`gap006_stands_all`, `gap006_encodings`); legacy encoding A stays resolved under TSE. Also the witness of `not_det2_full` / `not_det2_alphabet`.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**. 19.3.1 vs 20.3.6: the scopes cross (any role vs any cause), so "stands under every layer" is textually sound.
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap006_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ### GAP-011: Offsetting fouls are accepted breaches by both teams
 
@@ -225,6 +226,7 @@ pairs).
   covered by 9.5.1-9.5.4; (c) move 9.5.5.2 out of 9.5.5 to make its scope explicit.
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap010`: path `counted 7 ++ [call (foul receiving) marker, respond contest, respond (cannotAgree current), check defenderTouch true, utter, call (violation check) marker]` (α = `sLive (uttered 6)`), then `respond accept`: "seven" (9.5.2) vs the snapshot "six" (9.5.5.2). Per mode: alphabet fails; full fails. Stands under Textual (`gap010_T_stands`).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (moderate). 9.5.5.2 sits under 9.5.5 "However:", and 9.6 lists only "9.5.2, 9.5.5, or 20.3.6". Side note: a receiving foul by the marker at "seven" in the P2 path is barely plausible under 17.2.1.
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap010_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ---
 
@@ -257,6 +259,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap007`: path `counted 10 ++ [call (turnover stallOut) marker]` (α = `sTen`, `p007_alpha`), then `claimFastCount, respond contest`, then `respond (cannotAgree current)`: "one" vs "eight" (9.5.3 / 13.4.1). Per mode: alphabet fails; full fails. Stands under Textual (`gap007_T_stands`). The legacy artefact "counting after ten" is gone (`art_after_ten_gone`, S4).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the contested witness.** `gap007` (claim contested, no agreement) is weakened (refuter, 9.5.3 "contested stall-out"): 15.10 settles that case as "a contested stall-out (9.5.3)", i.e. eight. New witness: `UltimateLEAN.Play.P2.gap007_accepted` (path `p007 ++ [claimFastCount]`, then `respond accept`): "one" (`r_13_4_1_defBreach`, 9.5.1) vs "eight" (`r_13_4_1_contested`); alphabet fails, full fails.
 - P3 (Possession, 2026-12-12; candidate harness from `start₃`, D7): **persists**. `UltimateLEAN.Play.P3.gap007_P3` (contested claim) and `gap007_accepted_P3` (accepted claim: 9.5.1 vs 9.5.3). The first P3 run also reported a 9.4 result on the accepted claim; that was an encoding artefact (13.2 reading (b), `r_13_2_accepted`, fired on the accepted 13.4.1 fast-count claim, which 13.4.1 treats as "an accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)", neither a transfer; refutation addendum in proposals/P3-refutation.md). Since DEC-007 Possession sees the pending claim and has no clause on that acceptance (frame-covered under `full`), so there is no 9.4 result. Provisional (D5, DEC-007).
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap007_P4`, `gap007_accepted_P4` (no 9.4 result), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ### GAP-012: What does "charge their own team with a time-out" bring with it?
 
@@ -292,6 +295,7 @@ pairs).
   same clarification for 19.2.1.2.
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap012`: path `counted 7 ++ [call injury receiver, injuryChoiceTO]`, then `respond accept`: "six" vs "eight". Per mode: alphabet fails; full fails. Stands under Textual (`gap012_T_stands`). Candidate S10 (P6 ordering) noted in the P2 report.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the receiver witness.** `gap012` is weakened (refuter, 20.3 "After the pull only a thrower with possession of the disc may call a time-out"): an injured receiver cannot charge a time-out, so 20.3.6 is out of reach. New witness: `UltimateLEAN.Play.P2.gap012_thrower` (path `counted 7 ++ [call injury thrower, injuryChoiceTO]`, then `respond accept`: "six" (9.5.5) vs "eight" (20.3.6 via 19.1.2); alphabet fails, full fails).
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap012_P4` (receiver and thrower), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ---
 
@@ -321,6 +325,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap003`: path `base ++ [call (foul receiving) marker]`, then `respond accept`: 9.5.2 has no x (no number uttered before the call; snapshot E-2). Per mode: alphabet fails; full covered by situational frame (Core: fails). S9 (time-out x) noted in the P2 report.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands; P2 witness weakened.** `gap003` is weakened (refuter, 15.4 / 13.2.1): the marker claims a receiving foul (15.4 "Only the player fouled may claim a foul"), and an accepted offensive receiving foul is a turnover with stoppage (13.2.1, 17.2.2), so 9.4 may apply instead of 9.5.2. New witness with no turnover: `UltimateLEAN.Play.P2.gap003_injury` (path `base ++ [call injury thrower]`, then `respond accept`: 9.5.5 "maximum six" has no x; alphabet fails, full covered by situational frame, Core fails). A time-out with nothing uttered (S9) is a further instance.
 - P3 (Possession, 2026-12-12; candidate harness from the stand-in `start₃`, D7): **witness changes**. `UltimateLEAN.Play.P3.gap003_P3_changes`: on the P3 harness Possession decides the stand-in's optional turnover. Under the 13.2.1 reading (`r_13_2_1`, transfer) StallCount's 9.4 gives "one" (`r_9_4_turnover`); under the 8.1 reading (`r_8_1`, no transfer, candidate B2) the 9.5.2 no-result persists. `gap003_injury_P3` persists unchanged. The "9.4 gives one" step is shaky: 9.1 "counting from one (1)" and 17.2.2 "the stall count can not be started" ground a count from one better than 9.4 does (refutation addendum, non-blocking).
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap003_P4_changes` (same form as on the P3 harness), `gap003_injury_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ### GAP-008: 18.1.3 "minus one" can be undefined, or produce "zero"
 
@@ -345,6 +350,7 @@ pairs).
   (c) say whether "Stalling" must be repeated.
 - P2 (full model, 2026-12-12): persists, both parts. (a) `UltimateLEAN.Play.P2.gap008a`: path `base ++ [call (infraction straddle) thrower]`, then `respond accept`: no result (alphabet fails; full covered by situational frame, Core: fails). (b) `gap008b`: after one utterance, the accepted infraction is a Core transition to "Stalling zero" (`r_18_1_3`) in every mode; the gap is the value.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (both parts). (a) 18.1.3 "resume the stall count" presupposes a running count, but this is not stated; (b) no counter: "one" minus one is zero.
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap008a_P4`, `gap008b_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ### GAP-009: Time-out with none remaining: base count undefined, and "seconds" added to a count
 
@@ -370,6 +376,7 @@ pairs).
   (c) base = last number uttered, + 2; and state what happens when play is dead.
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap009`: path `counted 5`, then `timeOut thrower` not granted: no StallCount result (alphabet fails; full covered by situational frame, Core: fails). **New:** the dead-play part (the same after a stopping call) has its first witness, `gap009_dead` (path `counted 5 ++ [call (foul receiving) marker]`).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**; the dead-play part is weak: `gap009_dead` is weak because 20.4 applies only "while play is live", so the attempt in dead play plausibly has no effect.
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap009_P4` (live and dead), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ### GAP-005: Retracting a travel or contact call, or a marking infraction with no pass
 
@@ -398,6 +405,7 @@ pairs).
   stopped play.
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap005`: path `counted 5 ++ [call (infraction travel) marker true]`, then `respond retract`: no result. Per mode: alphabet fails; full covered by situational frame (Core: fails).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak). 15.2 "Infractions do not stop play" and 9.5 apply only "After a stoppage in play", so after a retracted travel the count may simply continue; this leaves 15.11 with nothing to do for infractions, as the entry says.
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap005_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ### GAP-013: Injured player who must "choose" a time-out the team no longer has
 
@@ -455,6 +463,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap002`: path `counted 5 ++ [pass, catch offence]`, then `possessionEstablished false`: no StallCount result; Calls has no clause either (`gap002_calls`, QP1-5). Per mode: alphabet fails; full covered by situational frame (Core: fails). Also the StallCount-stage witness of `not_total_stall_alphabet`. Candidate S6 (P3) may extend this gap.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak), with a counter the entry omitted: 9.4, a marker who "moves beyond the appropriate three (3) metre radius" restarts at one; following the disc almost always leaves the radius, so only a short pass with the marker inside both radii escapes 9.4.
 - P3 (Possession, 2026-12-12; candidate harness from `start₃`, D7; **provisional**, D5: depends on DEC-006 and DEC-008): **new consequence**. In the same-marker case GAP-002's two readings map to 13.4.1 and 13.4.2. `UltimateLEAN.Play.P3.gap002_13_4_overlap`: the stalled thrower's pass, released before the marker reached "ten", is caught; the same defender marks the receiver (no 9.4 restart, the count stays at "ten"); the marker calls a stall-out and the receiver claims a fast count. Calls' `r_13_4_2` (13.4.2 "If the thrower made a completed pass") and StallCount's `r_13_4_1_defBreach` / `r_13_4_1_contested` (13.4.1 "If the thrower still has possession of the disc") are both enabled. If a new thrower always starts a fresh count (resolution (a) of GAP-002), the "ten" belonged to the stalled thrower, who made a completed pass, so 13.4.2 applies; if the count carries over to the receiver, the receiver is the thrower at "ten" and still has possession, so 13.4.1 applies (DEC-008: old count continues / fresh count map to 13.4.1 / 13.4.2).
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap002_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md). This limitation matters most for this entry (rules-reviewer, P4 Step B round 1).
 
 ---
 
@@ -485,6 +494,7 @@ pairs).
   the only consequence.
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap001` (Play/PlayGaps.lean): from `start₂`, path `[pickUp, pivotEstablished true, markerLeaves]`, then `utter`: the StallCount stage has no result under `alphabet` (and `coreOnly`) on every produced input; α of the state = the legacy witness. Per mode: alphabet fails; full covered by StallCount's situational frame (Core: fails). Witness given the P2 stand-in contract (D7).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (observation). In the P2 path `markerLeaves` already triggers 9.4; under `full` the frame's "count unchanged" differs from the reading that uttered numbers count (18.1.3 "number last fully uttered"; 13.2.2).
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap001_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md). This limitation matters most for this entry (rules-reviewer, P4 Step B round 1).
 
 ### GAP-004: Pick: resolved by 9.5.5; residual: whose breach is a pick?
 
@@ -506,6 +516,7 @@ pairs).
 - Lean evidence: `gap004_retracted_pick` (path `counted 7`, retracted pick: "one" vs "six").
 - P2 (full model, 2026-12-12): residual persists. `UltimateLEAN.Play.P2.gap004`: path `counted 7 ++ [call (violation pick) marker]`, then `respond retract`: "one" (15.11) vs "six" (9.5.5), two Core results under alphabet and full; composite has two successors. Per mode: alphabet fails; full fails. Precedence: stands under the StallCount Textual layer (`gap004_T_stands`); the no-effect instance is resolved by Textual (`textual_noEffect`).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak observation). "After all other calls" in 9.5.5 may mean calls not covered by 9.5.1–9.5.4; a retracted pick then resumes "as if an accepted breach" (15.11) under 9.5.1.
+- P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap004_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 
 ---
 
@@ -529,3 +540,13 @@ them yet.
   kind, so it falls to 9.5.5 by default (reviewer's note).
 - 9.5.5.1 (call involving the thrower plus a separate receiving breach) needs two
   simultaneous calls and is still a TODO in the model.
+- P4 refutation pass (2026-12-12, proposals/P4-refutation.md), related candidates found while
+  reading (candidates, not gaps; refuter's suggestions 2 and 3; suggestion 1 is folded into
+  candidate F4 of proposals/P4-stepB-report.md):
+  - 7.12 "without first touching the playing field or an offensive player", read against 11.2
+    ("everything in contact with it [the out-of-bounds ground]" is out-of-bounds area): an
+    out-of-bounds offensive player is part of the out-of-bounds area, so a pull touching only
+    such a player may fall under 7.12 or not.
+  - A return that changes the team in possession (1.12 / 10.2.x): is it a "turnover" (Def.
+    "Turnover") for 9.3.1 ("once a pivot point is established after a turnover") and 8.5.1?
+    This is the residual of candidate F2.

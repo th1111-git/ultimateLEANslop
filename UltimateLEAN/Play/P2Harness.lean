@@ -107,7 +107,7 @@ def envCands (g : G2) (e : E2) (oc : CallOutcome) : List (EnvSlice × EnvSig) :=
     match x.disc with
     | .held _ => [({ x with disc := .inAir false, pivotAfterTurnover := false }, .none)]
     | _ => [(x, .none)]
-  | .inl (.possessionEstablished _) =>
+  | .inl (.possessionEstablished _ _ _) =>
     match x.disc with
     | .caught s p =>
       let base := { x with disc := .held p }

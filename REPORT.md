@@ -318,3 +318,61 @@ Calls, so Calls' verdict owns those cases. Candidate, not a class: a defence del
 StallCount (T-S1, no turnover signal): `w_respondContest_noResult`. Also frame-covered under
 `full` (no Possession clause, D2): `respond accept` while a 13.4.1 fast-count claim is pending
 (DEC-007).
+
+**Since P4 (Field).** The events added in P4 (`discRolls _`, `discContact _ _`,
+`requestContactPoint _`, `pivotDispute`, `signalBrick`, `signalGoalLine`, `fake`, `stayOrMove _`,
+`turnoverLocationIn _`) are outside Calls, StallCount and Possession
+(`Field.new_events_outside_calls`, `_stall`, `_pos`); `possessionEstablished` gained two
+parameters (`spot`, `goalContacts`) that Calls and StallCount ignore (`calls_ignores_spot`,
+`stall_ignores_spot`) and Possession reads only in `r_8_1_2_noCarry_catch` (B6 reading I2).
+
+- **FieldLoc** (`UltimateLEAN.Play.Field.Loc.alphabet`, P4): `discDown _`, `discRolls _`,
+  `discContact _ _`, `discOut`, `pickUp _`, `possessionEstablished _ _ _`, `pass`,
+  `intentionalDrop false`, `turnoverLocationIn _`, `signalBrick`, `signalGoalLine`, `fake`,
+  `stayOrMove _`, `requestContactPoint _`, `pivotDispute`, `pivotEstablished _`,
+  `unknowingContinuation`, `call ..`, `respond _`, `claimAffected`, `utter`. Outside:
+  `intentionalDrop true`, `catchDisc _`, `catchLost`, `handover`, `discuss`, `playOn`, `check ..`,
+  `verify _`, `delayWarning ..`, `limitExceeded _`, `markerLeaves`, `markerReturns`,
+  `markerSwitch`, `substitute _`, `positioning _`, `claimFastCount`, `timeOut _`, `timeOutEnds`.
+- **Score** (`UltimateLEAN.Play.Field.Score.alphabet`, P4): `possessionEstablished _ _ _` only.
+
+Named situational-frame classes of Field (never gaps; `proposals/P4-stepA.md` §4.5):
+QP4-noTurnover (`call ..`, `respond _`, `claimAffected`, `utter` with no turnover signal and no
+13.7 snapshot); QP4-lateSignal (`signalBrick` / `signalGoalLine` after the pick-up or outside the
+7.12 / 13.11 situation); QP4-act (`fake` outside a pending 13.11 choice, and `stayOrMove _` outside
+a pending 13.11 choice **while play is not dead**; `Field.QP4_act`); QP4-noScore (Score:
+`possessionEstablished` without the 14.1 inputs); `Field.QP4_move` (8.1.5, META: a movement event,
+`stayOrMove _`, `markerLeaves`, `markerReturns`, `markerSwitch`, `positioning _`, in dead play with
+no Core result in the receiving module; `stayOrMove _` outside a pending 13.11 choice **in dead
+play** is in this class and not in QP4-act, `QP4_move_act_disjoint`). `Field.QP4_move` also names
+the dead-play no-results of these events in StallCount (`markerLeaves`, `markerReturns`,
+`markerSwitch`, `positioning _` are in its alphabet). Candidates, not classes: a turnover with cause
+`returned` (F2), `unknowingContinuation` with no turnover-location candidate (F19), a `pickUp`
+while a 13.7.4 / 13.7.5 zone is pending. The `AfterGoal` layer (P4 harness) is a switchable
+stand-in for 4.1 / 4.5 (P5), never a frame class.
+
+**Known limitation (P4, rules-reviewer round 1).** In the model, StallCount reads no FieldLoc /
+Score field (`Field.stall_ignores_field`). The text ties the count to the pivot: 9.3.1 "once a
+pivot point is established after a turnover", 9.3.2 "within three (3) metres of the thrower's
+pivot point, or the pivot location", 17.2.2 "the stall count can not be started until a pivot
+point is established at the nearest location on the goal line", and 8.5.2.1. This link is not
+yet modelled; it matters most for GAP-001 and GAP-002.
+
+**P4 candidates: refutation labels** (`proposals/P4-refutation.md`; labels, not
+reclassifications, D6; all remain candidates, D7):
+- F2: weakened: likely echo of B18 (a return modelled as a 13.x transfer) plus 10.2.x
+  unencoded. Residual (reading-found): is a return that changes possession a "turnover" for
+  9.3.1 / 8.5.1?
+- F3: folded into F4 (11.8.1 + Def. "Possession" fix the out-of-bounds point).
+- F4: the open question is 13.8 vs 11.3.2.1 beside an end zone (`w_F4_besideEZ`,
+  `w_F4_besideAttackEZ`); the central-spot witness `w_F4` carries a label-equality artefact
+  risk.
+- F6: stands.
+- F12: artefact risk (the model fixes the 14.1.1 judgment as fact while allowing
+  `cannotAgree`).
+- F25: stands only with precedence off. No encoded layer removes it
+  (`F25_no_competitor`); the SpecificText reading "7.8 / 7.9 over 11.4" (narrower scope,
+  `F25_pull_incl`) has no competing Core clause to rank.
+- F26: weakened, close to refuted: 11.2 + Def. "Possession" suggest 11.6 cannot fire; admitted
+  only by DEC-009's widened AP-phys (provisional). The same label applies to the `discOut` from
+  a defensive catch residue bucket of `scripts/poss-search-output.txt`.

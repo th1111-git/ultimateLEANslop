@@ -258,7 +258,9 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   cases e with
   | utter | markerLeaves | markerReturns | markerSwitch | substitute _ | positioning _
   | pivotEstablished _ | claimFastCount | timeOut _ | timeOutEnds | catchDisc _ | catchLost | discOut
-  | intentionalDrop _ | handover | unknowingContinuation => simp [alphabet] at hal
+  | intentionalDrop _ | handover | unknowingContinuation | discRolls _ | discContact _ _
+  | requestContactPoint _ | pivotDispute | signalBrick | signalGoalLine | fake | stayOrMove _
+  | turnoverLocationIn _ => simp [alphabet] at hal
   | call t r a tm =>
     simp only [wfEvent] at hwf
     cases t with
@@ -310,7 +312,7 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   | pass =>
     exact ⟨[(vHeld, .call (.foul .receiving) .marker true .plain, .r_16_1_call)], vHeld,
       .r_16_2_1, _, rfl, rfl, rfl⟩
-  | possessionEstablished _ =>
+  | possessionEstablished _ _ _ =>
     exact ⟨[(vAir, foulBy .receiver .plain, .r_16_2_3_called)], vCaughtO, .r_16_2_4_1, _, rfl,
       rfl, rfl⟩
   | pickUp _ =>
@@ -376,7 +378,7 @@ in the air continues (16.2.3); the defence gains possession (16.2.4.2, stopped);
 a combination P3 would never produce, so it is a module-level observation whose realism
 depends on P3. -/
 theorem w_inv_after16242 : (reach [(vAir, .call (.violation .offside) .receiver false .plain,
-    .r_16_2_3_called), (vCaughtD, .possessionEstablished false, .r_16_2_4_2),
+    .r_16_2_3_called), (vCaughtD, .possessionEstablished false .rep false, .r_16_2_4_2),
     (vCaughtD, .discDown .central, .r_7_5_2_ground)]).map
       (fun s => (s.status, s.slot.map (·.after16242))) = some (.clear, some true) := by decide
 
@@ -412,7 +414,7 @@ the receiving team then catches the pull and establishes possession. Only the re
 `r_16_2_4_1_pull` fires; under reading R1 (the pull is not "the pass" of 16.2.4) no clause
 applies. -/
 theorem tw_A5 : FiringWitness [(vPull, foulBy .receiver .plain, .r_16_2_3_called)] vPullCaughtO
-    (.possessionEstablished false) [.r_16_2_4_1_pull] := ⟨_, rfl, rfl, rfl, by decide⟩
+    (.possessionEstablished false .rep false) [.r_16_2_4_1_pull] := ⟨_, rfl, rfl, rfl, by decide⟩
 /-- A5, the 16.2.4.2 side: a foul by the receiving team called while the pull is in the air
 (called by the pulling team, defence); the pull lands and the receiving team picks it up. Only
 the reading-R2 clause `r_16_2_4_2_pull` fires. -/
@@ -432,9 +434,9 @@ theorem tw_A5_late_R1 : ∃ s, runEnv init [] = some s ∧
   exact ⟨_, rfl, by decide⟩
 /-- A5 under reading R1 alone: removing the R2 clauses leaves `tw_A5` without a result. -/
 theorem tw_A5_R1 : ∃ s, runEnv init [(vPull, foulBy .receiver .plain, .r_16_2_3_called)] = some s ∧
-    (coreCandidates vPullCaughtO s (.possessionEstablished false)).length = 1 ∧
-    fire .r_16_2_4_1 vPullCaughtO s (.possessionEstablished false) = none ∧
-    fire .r_16_2_4_2 vPullCaughtO s (.possessionEstablished false) = none := ⟨_, rfl, by decide, rfl, rfl⟩
+    (coreCandidates vPullCaughtO s (.possessionEstablished false .rep false)).length = 1 ∧
+    fire .r_16_2_4_1 vPullCaughtO s (.possessionEstablished false .rep false) = none ∧
+    fire .r_16_2_4_2 vPullCaughtO s (.possessionEstablished false .rep false) = none := ⟨_, rfl, by decide, rfl, rfl⟩
 /-- A8: a discussion stoppage (15.7) has no caller, so nobody can retract it. -/
 theorem tw_A8 : NoCoreWitness [(vNone, .discuss, .r_15_7)] vNone (.respond .retract) :=
   ⟨_, rfl, rfl, rfl, by decide⟩
@@ -463,7 +465,7 @@ theorem tw_A34 : NoCoreWitness pCheck vHeld (.check (.warnedDiscIn true) false) 
 /-- A35: the call is accepted during a 16.2 continuation; possession is then established and
 nothing applies (status stays `continuing`). -/
 theorem tw_A35 : NoCoreWitness [(vAir, foulBy .receiver .plain, .r_16_2_3_called),
-    (vAir, .respond .accept, .q4_accept)] vCaughtO (.possessionEstablished false) :=
+    (vAir, .respond .accept, .q4_accept)] vCaughtO (.possessionEstablished false .rep false) :=
   ⟨_, rfl, rfl, rfl, by decide⟩
 /-- QP1-5 (frame class): an ordinary pass, no call pending. -/
 theorem tw_QP1_5 : NoCoreWitness [] vHeld .pass := ⟨_, rfl, rfl, rfl, by decide⟩

@@ -29,7 +29,9 @@ open Calls (CallOutcome)
 * AP-oc: `Stall.ocShapeB e i` (extended with the P3 events, on which Calls is quiet);
 * AP-phys: `pass`, `intentionalDrop`, `handover`, `pivotEstablished` → held; `catchDisc` → in
   the air; `catchLost`, `possessionEstablished` → caught; `pickUp` → on the ground or awarded
-  (DEC-004); `discDown` → in the air or caught (B19); `discOut` → in the air or on the ground;
+  (DEC-004); `discDown` → in the air or caught (B19); `discOut` → in the air, on the ground, or
+  caught (P4 touch T-P2, DEC-009: 11.4.2 "after an airborne catch, the receiver's first contact
+  is out-of-bounds"; never held, 11.3.3);
   a call is well formed (A-wf); no 13.2.3 handover call while the disc is in the air: 13.2.3 "the
   disc is intentionally transferred from one offensive player to another" needs a player with the
   disc (P3 Step B round 1, G3 #2: a handover call with the pull in the air; a call after the
@@ -40,18 +42,17 @@ def assumeB (s : Slice) (e : Event) (i : Input) : Bool :=
   (match e with
     | .pass | .intentionalDrop _ | .handover | .pivotEstablished _ => s.disc.isHeld
     | .catchDisc _ => s.disc.isInAir
-    | .catchLost | .possessionEstablished _ => s.disc.isCaught
+    | .catchLost | .possessionEstablished _ _ _ => s.disc.isCaught
     | .pickUp _ => s.disc.isLoose
     | .discDown _ => s.disc.isInAir || s.disc.isCaught
-    | .discOut => s.disc.isInAir || s.disc.isOnGround
+    | .discOut => s.disc.isInAir || s.disc.isOnGround || s.disc.isCaught
     | .call (.turnover .handover) _ a _ =>
       CallType.wfAgainst (.turnover .handover) a && !s.disc.isInAir
     | .call t _ a _ => t.wfAgainst a
     | _ => true) &&
-  !(e == .possessionEstablished false &&
-    match s.disc with
-    | .caught .defence _ => true
-    | _ => false)
+  !(match e, s.disc with
+    | .possessionEstablished false _ _, .caught .defence _ => true
+    | _, _ => false)
 
 /-! ## Meaningless_Pos -/
 
@@ -148,10 +149,10 @@ theorem not_det (m : FrameMode) : ¬ DetOn stage.rel m (EnvP m) := by
   intro hd
   let e : Event := .call (.turnover .handover) .marker false .plain
   have h1 : stage.Step m (vLive, sHeld) e iHandover (eff13_2 sHeld false)
-      (out sHeld (eff13_2 sHeld false)) true :=
+      (out e sHeld (eff13_2 sHeld false)) true :=
     .core ⟨⟨_, .r_13_2_3 (by decide)⟩, rfl⟩
   have h2 : stage.Step m (vLive, sHeld) e iHandover (e_r_13_2_deferred sHeld e)
-      (out sHeld (e_r_13_2_deferred sHeld e)) true :=
+      (out e sHeld (e_r_13_2_deferred sHeld e)) true :=
     .core ⟨⟨_, .r_13_2_deferred (by decide)⟩, rfl⟩
   have := (hd _ _ _ _ _ _ _ _ _ ⟨reach_sHeld m, by decide, by decide⟩ h1 h2).1
   exact absurd this (by decide)

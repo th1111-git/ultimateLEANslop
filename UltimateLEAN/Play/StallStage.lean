@@ -6,7 +6,7 @@ import UltimateLEAN.Play.Stall
 * `core_iff`: `Core` and the executable `fire` agree exactly.
 * `alphabet` (§3.9, listed in REPORT.md): `utter`, `markerLeaves`, `markerReturns`,
   `markerSwitch`, `substitute _`, `positioning _`, `pivotEstablished _`,
-  `possessionEstablished _`, `discDown _`, `call ..`, `discuss`, `respond r` (r ≠ contest),
+  `possessionEstablished _ _ _`, `discDown _`, `call ..`, `discuss`, `respond r` (r ≠ contest),
   `claimFastCount`, `timeOut _`, `timeOutEnds`.
 * `Frame`: the situational frame (mode `full`): an alphabet event in a situation where no Core
   clause applies leaves the slice unchanged. A silent default, never part of `Core`.
@@ -230,11 +230,13 @@ P3 touch T-S1: `discOut`, `claimAffected` and `respond contest` join it, because
 13.4.3 after a pass, reading (b)). DEC-008: `catchDisc` joins it (`fact_catchDisc`). -/
 def alphabet : Event → Bool
   | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
-  | .pivotEstablished _ | .possessionEstablished _ | .discDown _ | .call .. | .discuss
+  | .pivotEstablished _ | .possessionEstablished _ _ _ | .discDown _ | .call .. | .discuss
   | .claimFastCount | .timeOut _ | .timeOutEnds | .discOut | .claimAffected | .respond _
   | .catchDisc _ => true
   | .pass | .pickUp _ | .playOn | .check .. | .verify _ | .delayWarning .. | .limitExceeded _
-  | .catchLost | .intentionalDrop _ | .handover | .unknowingContinuation => false
+  | .catchLost | .intentionalDrop _ | .handover | .unknowingContinuation
+  | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
+  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
 
 theorem resolvedOf_alphabet {e : Event} {i : Input} {q : Resolved}
     (h : resolvedOf e i = some q) : alphabet e = true := by

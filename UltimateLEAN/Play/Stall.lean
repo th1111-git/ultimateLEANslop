@@ -62,7 +62,7 @@ def isResolveEvent : Event → Bool
 /-- The events that carried the stand-in's turnover signal in P2 (proposal P2 §3.9). Kept for
 the P2 regression lemma `stall_P2inputs_unchanged`. -/
 def turnoverEvent : Event → Bool
-  | .discDown _ | .possessionEstablished _ => true
+  | .discDown _ | .possessionEstablished _ _ _ => true
   | e => isResolveEvent e
 
 /-- The events that carry Possession's turnover signal (P3 touch T-S1, proposal P3 §5.2 G1):
@@ -71,7 +71,7 @@ a 13.2 turnover is called (reading (a)), any response (13.2.1, 13.2 reading (b),
 contest, the 1.12 / 13.3 / 15.9.2 returns), `claimAffected` (16.2.4.2.1 returns) and `utter`
 (13.2.2 reading (a0): the marker starts to say "ten"). -/
 def turnoverEvent₃ : Event → Bool
-  | .discDown _ | .discOut | .possessionEstablished _ | .claimAffected | .utter | .respond _ => true
+  | .discDown _ | .discOut | .possessionEstablished _ _ _ | .claimAffected | .utter | .respond _ => true
   | .call (.turnover k) _ _ _ => k.is13_2
   | _ => false
 
@@ -248,9 +248,9 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   “Stalling one (1)”." A pass completed by a receiver, marked by a different defender (E-1).
   GAP (GAP-002): `possessionEstablished false` (the same defender marks the new thrower) has
   no constructor. -/
-  | r_9_4_completion {v : View} {s : Slice} {i : Input}
+  | r_9_4_completion {v : View} {s : Slice} {i : Input} {sp : Spot} {gc : Bool}
       (hd : caughtByOffence v.disc = true) :
-      Core .r_9_4_completion v s (.possessionEstablished true) i (restartCount s 1)
+      Core .r_9_4_completion v s (.possessionEstablished true sp gc) i (restartCount s 1)
   /-- 9.4 again, after a turnover (Possession's signal): the new marker is a player of the
   other team ("Defensive player: Any player whose team is not in possession of the disc"), so
   necessarily "a different player becomes the marker".
@@ -461,7 +461,7 @@ def fire_fact_positioning (_ : View) (s : Slice) : Event → Input → Option Sl
   | _, _ => none
 
 def fire_r_9_4_completion (v : View) (s : Slice) : Event → Input → Option Slice
-  | .possessionEstablished true, _ => guardIf (caughtByOffence v.disc) (restartCount s 1)
+  | .possessionEstablished true _ _, _ => guardIf (caughtByOffence v.disc) (restartCount s 1)
   | _, _ => none
 
 def fire_r_9_4_turnover (v : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=

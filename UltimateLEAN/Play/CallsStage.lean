@@ -43,18 +43,20 @@ the 8.5.2 warnings `delayWarning retrieval / preStall`) are outside it (P3 touch
 def alphabet : Event → Bool
   | .call .. | .discuss | .respond _ | .claimAffected | .playOn
   | .limitExceeded .playOnWindow | .verify _ | .delayWarning .check _ | .check .. | .pass
-  | .possessionEstablished _ | .pickUp _ | .discDown _ => true
+  | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ => true
   | .delayWarning .retrieval _ | .delayWarning .preStall _
   | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
   | .pivotEstablished _ | .claimFastCount | .timeOut _ | .timeOutEnds
   | .catchDisc _ | .catchLost | .discOut | .intentionalDrop _ | .handover
-  | .unknowingContinuation => false
+  | .unknowingContinuation
+  | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
+  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
 
 /-- The P1 events (every constructor of `Event` up to `discDown`, with the P1 delay warning
 `delayWarning check` only, P3 touch T-C1). -/
 def isP1Event : Event → Bool
   | .call .. | .discuss | .respond _ | .claimAffected | .playOn | .limitExceeded _ | .verify _
-  | .delayWarning .check _ | .check .. | .pass | .possessionEstablished _ | .pickUp _
+  | .delayWarning .check _ | .check .. | .pass | .possessionEstablished _ _ _ | .pickUp _
   | .discDown _ => true
   | _ => false
 
@@ -89,8 +91,16 @@ theorem core_alphabet {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event}
 
 /-- `calls_ignores_newMarker` (P2 §3.8): the Calls step does not depend on the `newMarker`
 flag of `possessionEstablished`. -/
-theorem calls_ignores_newMarker (c : Clause) (v : CallsView) (s : CallsSlice) (b b' : Bool) :
-    fire c v s (.possessionEstablished b) = fire c v s (.possessionEstablished b') := by
+theorem calls_ignores_newMarker (c : Clause) (v : CallsView) (s : CallsSlice) (b b' : Bool)
+    (sp : Spot) (gc : Bool) :
+    fire c v s (.possessionEstablished b sp gc) = fire c v s (.possessionEstablished b' sp gc) := by
+  cases c <;> rfl
+
+/-- **`calls_ignores_spot`** (P4 touch T-C1, E-P4-3): the Calls step does not depend on the
+`spot` and `goalContacts` parameters of `possessionEstablished` (nor on `newMarker`). -/
+theorem calls_ignores_spot (c : Clause) (v : CallsView) (s : CallsSlice) (b b' : Bool)
+    (sp sp' : Spot) (gc gc' : Bool) :
+    fire c v s (.possessionEstablished b sp gc) = fire c v s (.possessionEstablished b' sp' gc') := by
   cases c <;> rfl
 
 /-- `calls_ignores_pickUpFlag` (P3 touch T-C1, E-P3-5): the Calls step does not depend on the
