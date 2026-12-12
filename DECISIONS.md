@@ -404,6 +404,189 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   (`r_8_1_2_noCarry_catch` via the 13.7.2 location of an interception), and B1's P4 re-witness.
   F23 (observation) uses it too.
 
+## DEC-012: The start of the next point is an input event `pointStarts` (AUTO-DECISION)
+- Phase: P5    Rule applied: D4 (c); H1–H6 checked, no standing answer covers it (Q8 covers time limits, not this moment); D1–D3 not applicable
+- Question: E-P5-1 (P5 Step A rev. 0). How is 4.5.1 "the next point starts immediately" represented?
+- Options considered: (a) an input event `pointStarts`, admitted only with `newPointDue` (otherwise
+  `Meaningless_Start`); (b) reset on the goal event itself; (c) treat the next arbitrary event as the start.
+- Decision: (a), as proposed.
+- Why: the text names the moment as its own point in time (8.1.1 "After the start of a point", 20.2
+  "between the start of the point and subsequent pull") and leaves room between the goal and the next
+  point (14.2 "After a contested or retracted goal call play must restart with a check"; 5.3 "after a goal
+  is scored and before their team signals readiness"), so the reading is single (D1 no) and the text is not
+  silent (D2 no); the choice is representation, D4. (a) owner: each module resets its own slice; (b) least
+  state: an event adds none, while (b) needs Score's same-event output upstream (a pipeline cycle); (c)
+  literal: (c) makes every event a reset, which no rule says. The tension between "immediately" and 14.2 is
+  not resolved here; it is K1.
+- Affects: `Ev.pointStarts`, `Meaningless_Start`, every `r_4_5`. Provisional (D5, depends on DEC-012):
+  K1, K2, and every witness whose path contains `pointStarts` (G-goal second-point witnesses, §4.6 group 2).
+
+## DEC-013: StartOfPlay's point stage is derived, not stored (AUTO-DECISION)
+- Phase: P5    Rule applied: D4 (a); H1–H6 checked, no standing answer covers it, D1–D3 not applicable
+- Question: E-P5-2. Is PLAN's "point stage" a StartOfPlay field or a definition over other modules' fields?
+- Options considered: (a) derived `Start.stage` from Possession's `disc` / `offence` and Score's `goal`;
+  (b) a stored stage field in StartOfPlay.
+- Decision: (a), as proposed. StartOfPlay stores only `readyO`, `readyD`, `offTouched`, `prevGoal`, `fs`.
+- Why: an ownership question, so D4; (a) one owner per field decides: (b) would give "pull released",
+  "pull in the air" and "goal" a second owner.
+- Affects: `Start.Slice`, `Start.stage`. No gap is made provisional (no witness depends on how the stage is
+  stored).
+
+## DEC-014: No same-event StartOfPlay remedy signal in P5; modules react through their own pre-state constructors (AUTO-DECISION)
+- Phase: P5    Rule applied: D4 (a), (b); H1–H6 checked, no standing answer covers it (PLAN §8 D1 sibling
+  merge is kept: StartOfPlay's output is quiet, so no merge is hidden), D1–D3 not applicable
+- Question: E-P5-3. Does StartOfPlay emit a `Remedy` signal for 4.5 and 7.5.1, or does each module react
+  through its own constructor reading the pre-state view?
+- Options considered: (a) quiet output, one constructor per module, shared derived bit `newPointDue`,
+  theorem `newPoint_sync`; (b) a `Remedy` signal from StartOfPlay now.
+- Decision: (a), with two conditions: `newPoint_sync` is proved (not only planned); and the 7.5.1 restart,
+  which also spans two modules (`SP.r_7_5_1_restart` and `SC.r_7_5_1_check`), gets the same kind of
+  theorem, or every step where one fires without the other is reported as a finding (PLAN §8 D1:
+  order-dependence or partial effects are findings, never hidden).
+- Why: an interface question, so D4. (a) each module writes only its own slice in both options; (b) (a)
+  adds no input type or state; (b) changes Possession's and StallCount's input types. Calls precedes
+  StartOfPlay, so a signal could not reach it in any case.
+- Affects: `Start.out_quiet`, `newPoint_sync`, the 7.5.1 sync theorem. Provisional (D5, depends on
+  DEC-014): K8, K9 and any witness whose failing step is a 7.5.1 restart or an `r_4_5` reset.
+
+## DEC-015: Untouched pull lands: retention (7.10 / 7.12) beside the 13.1.1 / 13.1.3 turnover (not an AUTO-DECISION)
+- Phase: P5    Rule applied: D1; H1–H6 checked (H4/H5: `r_13_1_1` / `r_13_1_3` keep firing on a landed
+  pull; B4 is re-filed as K14, not deleted); no standing answer covers it; D3/D4 not reached
+- Question: E-P5-4. Is the encoding of reading R (`Pos.Core.r_7_10_land`, `r_7_12_land`: an untouched pull
+  that lands stays with the receiving team) beside reading L (13.1.1 "the disc contacts the ground while it
+  is not in the possession of an offensive player", a turnover) a D1 encoding of two readings, or does it
+  rest on an AUTO-DECISION?
+- Options considered: (a) D1, both readings as overlapping Core clauses; (b) AUTO-DECISION (D4), with
+  every landing-prefix witness provisional; (c) reading L only (today's B4).
+- Decision: (a). Both readings are text-backed. L: 13.1.1 is not restricted to passes (only 13.1.1.1
+  mentions "a pass"). R: 7.10 "the thrower must establish a pivot point where the disc stops, even if that
+  pivot point is in their defending end zone" (the pull lands toward the receivers' defending end zone, so
+  "their" is the receiving team); 8.5 "after the pull, an offensive player must move ... to directly
+  retrieve the disc"; Def. "Possession of the disc" "picked up ... after a turnover, pull, or stoppage" and
+  "whose players may pick up the disc is considered the team in possession"; 13.1.4 names the only pull
+  turnover. The owner is not a choice: `offence` / `disc` / `pivotReq` already have one owner, Possession
+  (DEC-009). The effect is the event's own fact (`discDown`: `onGround true`) and 7.10 / 7.12's pivot
+  requirement (`afterPull`); nothing else is set. So no D3/D4 choice is made and nothing is an
+  AUTO-DECISION.
+- Why: D1 is the first rule that applies; it forbids (c) and requires both readings. (b) would be a
+  mislabel: D4 applies only when D1–D3 do not.
+- Affects: `Pos.Core.r_7_10_land`, `Pos.Core.r_7_12_land`; K14 (= B4) is a Core determinism failure,
+  contradiction, with the SpecificText row reported as its weakest layer and "stands with precedence off".
+  Nothing becomes provisional on DEC-015. Witnesses through `landPrefix` / `oobPrefix` are provisional only
+  through other DECs their paths use (none of DEC-012–DEC-022 is on the prefix itself).
+
+## DEC-016: 7.8 "in-bounds or out-of-bounds": two readings (R-a, R-b)
+- Phase: P5    Rule applied: D1; H1–H6 checked, no standing answer covers it
+- Question: E-P5-5. Does 7.8 only add the dropped-pull turnover (R-a), or does it also imply that an
+  out-of-bounds offensive touch of the pull does not end play by itself (R-b)?
+- Options considered: (a) both, `r_7_8` and `r_7_8_oob`; (b) R-a only; (c) R-b only.
+- Decision: (a), as proposed. `r_7_8_oob` asserts only "no turnover at this event"; it sets no location
+  and no possession beyond what 7.8 says (D1: never strengthen "if" into "only if").
+- Why: 7.8 "If an offensive player, in-bounds or out-of-bounds, touches the disc before it hits the ground,
+  and the offensive team fails to subsequently establish possession" supports both; D1 encodes both.
+- Affects: `Pos.Core.r_7_8`, `Pos.Core.r_7_8_oob`, K15 (= F25). Provisional (D5): K15 depends on DEC-009
+  (`r_11_4`), as before; nothing new depends on DEC-016 (not an AUTO-DECISION).
+
+## DEC-017: 7.5.1 "as if a time-out had been called": two readings (R-full, R-proc)
+- Phase: P5    Rule applied: D1; H1–H6 checked; standing answer Q1 covers the allotment part (P6)
+- Question: E-P5-6. Which parts of a time-out apply after an accepted false start?
+- Options considered: (a) both R-full (wait for `timeOutEnds`, then 20.3.6) and R-proc (20.3.2–20.3.6 at
+  the check-in) as StallCount constructors; (b) one of them.
+- Decision: (a), as proposed. Not an AUTO-DECISION (the caller's list named it D4; the text supports two
+  readings, so D1 is first). Whether it is charged to the allotment stays with P6 (Q1).
+- Why: 7.5.1 "play restarts as soon as possible as if a time-out had been called at that location" does not
+  say which parts of 20.3 apply; "as soon as possible" leans to R-proc, "as if a time-out" to R-full.
+- Affects: `SC.Core.r_7_5_1`, `SC.Core.r_7_5_1_check`; K9 (instance of GAP-003). Nothing provisional on
+  DEC-017.
+
+## DEC-018: 4.5's condition read from the stub `gameGoesOn := true` in P5
+- Phase: P5    Rule applied: standing answer S2 (the Game layer is P9), then D2 (no Game clause is
+  transcribed in P5); H1–H6 checked
+- Question: E-P5-7. 4.5 "and the game has not been won or half time has not been reached" needs the score.
+- Options considered: (a) a stub definition, constant `true`; (b) model the score now.
+- Decision: (a), with the condition that the stub lives only in the harness projection of `newPointDue`,
+  never as a literal `true` in a module's Core guard (Core guards read `v.newPointDue`).
+- Why: S2 places 4.2 / 4.3 / 6.3 in P9; (b) would do P9's work now. The stub describes a situation the text
+  allows (game not won, no half time), so witnesses through `r_4_5` are not provisional; what P5 cannot show
+  is any finding that needs game end or half time (limitation K18).
+- Affects: `P5.gameGoesOn`, `newPointDue` projections; K18. P9 replaces the stub and re-runs every `r_4_5`
+  verdict.
+
+## DEC-019: `AfterGoal` stays a switchable layer, extended, on by default (AUTO-DECISION for the default)
+- Phase: P5    Rule applied: D2 (it stays out of Core), then D4 (c) (its default setting and extension);
+  H1–H6 checked, no standing answer covers it
+- Question: E-P5-8. After 4.5 is Core, what becomes of `AfterGoal`?
+- Options considered: (a) switchable layer, admitting `pointStarts` and `substitute _`, on by default; (b)
+  move the restriction into Core / an Assume / Meaningless; (c) drop it.
+- Decision: (a), with the condition that every P5 global verdict states its `AfterGoal` setting and the
+  global search reports both settings (as §6.3 plans).
+- Why: 4.1 "Each point ends with the scoring of a goal" and Def. "Play" "prior to the scoring of a goal" say
+  there is no play after a goal; no rule says which events may not happen. D2 keeps that unstated
+  restriction out of Core (a named switchable layer only), which excludes (b). Its default and its admitted
+  events are D4 (c): 4.5.1 and 5.3 "after a goal is scored" name `pointStarts` and substitutions.
+- Affects: `AfterGoal`, QP5-afterGoal (META), §4.6 masked-list classification. Provisional (D5, depends on
+  DEC-019): K1, and every entry placed in QP5-afterGoal or group 2 of §4.6.
+
+## DEC-020: "The team that scored" (4.5.3) is recorded at the goal, not read from `offence` at `pointStarts` (AUTO-DECISION; proposal overruled)
+- Phase: P5    Rule applied: CLAUDE.md convention 1 (admissibility, as DEC-006), then D4 (a), (b);
+  H1–H6 checked, no standing answer covers it; D1 not applicable (one reading: the team whose player scored),
+  D2 not applicable (the text is explicit), D3 not applicable
+- Question: E-P5-9. Is "the team that scored" Possession's pre-state `offence` at `pointStarts` (no stored
+  field)?
+- Options considered: (a) pre-state `offence` at `pointStarts`, as proposed; (b) Score records the scoring
+  team at the goal step: `Score.goal : Option Team` (`none` = no goal; `goal.isSome` replaces the old Bool);
+  (c) `goal : Bool` plus a separate `scorer : Team`.
+- Decision: (b). Proposal change: E-P5-9 and §1.1 row 6 read "`Pos.Core.r_4_5`: `offence := scorer.other`
+  where `scorer` is Score's pre-state recorded team (via Possession's view)", not `offence.other`; Score's
+  goal constructor records the team whose player established possession (pre-state `offence` and the
+  catcher's side; for an interception goal, the interceptor's team).
+- Why: (a) encodes a different condition from the text's, and the two differ in reachable states (the
+  proposal's own K2 path: a 13.3 return after the goal changes `offence` before `pointStarts`). Convention 1
+  excludes it, as DEC-006 excluded options that encoded another condition; that (a) adds no state is not
+  reached. Among (b) and (c): D4 (a) Score already owns the goal fact; (b) 3 values against 4 for (c).
+  Proof convenience was not considered.
+- Affects: `Field.Score` slice (P4 touch: `goal : Bool` → `Option Team`; P4 verdicts re-run, changes
+  reported), the `newPointDue` projection (`goal.isSome`), `Pos.Core.r_4_5`, `Possession.View`. K2 must be
+  re-stated and re-witnessed under (b) (whether the 13.3 return also undoes "the team that scored" is K1's
+  question, not an encoding choice); if K2's failing step disappears, that is reported as "changes", with
+  this DEC as the reason. Provisional (D5, depends on DEC-020): K2 and any witness that reads the recorded
+  scorer.
+
+## DEC-021: StallCount's AS-view admits `disc = inAir _` with `pivotRequired` (AUTO-DECISION; revision of an approved P2 Assume)
+- Phase: P5    Rule applied: D4 (c); H4 checked (passes, with conditions); H1 (StallCount's Play files are
+  not legacy), H2, H3, H5, H6 checked; no standing answer covers it; D1–D3 not applicable
+- Question: E-P5-10 (DEFERRED-003 item 5). Widen P2's AS-view (`pivotRequired → disc ∈ {held, onGround}`,
+  with T-S3's `caught` / `awarded`) to admit `inAir _`? Does changing an approved Assume silently change a
+  transcribed rule's meaning (H4)?
+- Options considered: (a) widen, as proposed; (b) keep the Assume and restate G3 with an exclusion for the
+  `inAir` states; (c) block the states in Possession (Assume_Pos or a guard).
+- Decision: (a), with conditions: the approved P2 AS-view stays as a named definition and the widened one is
+  a new definition (as DEC-003 kept `Theorem1`); no StallCount Core guard or effect changes; P2 verdicts are
+  reported under both; every new no-result the widening exposes is logged as a candidate (D2), never closed
+  by a new clause in this phase.
+- Why: H4: an Assume is a hypothesis about inputs, not a transcription; widening it removes a restriction,
+  so clauses fire in more situations and their guards and effects do not change. It does not make a proof
+  pass by changing a rule; it makes G3 true of states the text allows (8.3 "The thrower may not transfer
+  possession of the disc during dead play" with no consequence, B12; 8.1.2 after a 13.2 turnover during a
+  flight, B24). D4 (a), (b) tie (no field); (c) literal: (b) and (c) would exclude text-backed reachable
+  states, the narrowing rejected in DEC-003 (b).
+- Affects: StallCount's AS-view (new definition), G3, Inv-P, `scripts/StallSearch.lean` output. No global
+  GAP becomes provisional: a global witness does not rest on an Assume; module-only failures that exist only
+  under the widened Assume stay candidates (D7) until globally witnessed.
+
+## DEC-022: DEFERRED-003 item 2 is discharged on the P5 harness, P3 statements by projection (AUTO-DECISION)
+- Phase: P5    Rule applied: D4 (c); H1–H6 checked, no standing answer covers it, D1–D3 not applicable
+- Question: E-P5-11. Theorems 3 (ii), 3b, 4 at the seven anchors: on the P5 harness (`tau₅`, `Canon₅`), or
+  by a separate P3 construction (`tau₃`)?
+- Options considered: (a) P5 harness, P3 anchors and `tau₃` as projections; (b) a separate P3 construction.
+- Decision: (a), with conditions: the projection is a proved theorem (P3's statement derived from
+  `proj₃ ∘ tau₅`), not asserted; if it fails or an anchor does not fit the budget, the item is escalated
+  through QUESTIONS.md before the P5 Step B report (DEFERRED-003 firm deadline), not re-deferred.
+- Why: not a reading of rule text, so D4 (as DEC-003). (a), (b) tie on owner and state; (c): (a) checks the
+  refinement with the real catch and pick-up events from the global start rather than stand-in events.
+- Affects: `Refinement5.lean`, `tau₅`, `Canon₅`, DEFERRED-003 item 2. Nothing provisional (refinement
+  findings are not gaps, DEC-003).
+
 ## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
 - Phase: P2    Rule applied: D8    Revisit in: P5
 - Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'

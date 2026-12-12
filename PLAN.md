@@ -749,6 +749,17 @@ Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer 
 - DEC-009 (P4, D4 (a), AUTO-DECISION): E-P4-1, Possession (`Pos.Core.r_11_4`) owns 11.4's out-of-bounds transfer; Field owns its location consequences; F21, F22 provisional.
 - DEC-010 (P4, D2 then D4, AUTO-DECISION): E-P4-2, after 11.4's transfer the disc is `awarded f.isPull` (DEC-004 reasoning); how the new team gets it stays missing case F21; F21, F22 provisional.
 - DEC-011 (P4, D4 (a), (b), AUTO-DECISION): E-P4-4, `PosOut.cause` via `causeOf`; Step B must prove `causeOf_clause` or carry cause per clause; F1–F4, F10, F18, F19, F22, F24, B6 catch case, B1 re-witness provisional.
+- DEC-012 (P5, D4 (c), AUTO-DECISION): E-P5-1, the start of the next point is the input event `pointStarts`, admitted only with `newPointDue`; K1, K2 and every witness through `pointStarts` provisional.
+- DEC-013 (P5, D4 (a), AUTO-DECISION): E-P5-2, StartOfPlay's point stage is the derived `Start.stage`, not a stored field; nothing provisional.
+- DEC-014 (P5, D4 (a), (b), AUTO-DECISION): E-P5-3, no same-event StartOfPlay remedy signal; `newPoint_sync` must be proved and the 7.5.1 restart (`SP.r_7_5_1_restart` / `SC.r_7_5_1_check`) gets a sync theorem or its mismatches are findings; K8, K9 provisional.
+- DEC-015 (P5, D1, not an AUTO-DECISION): E-P5-4, untouched landed pull: retention `r_7_10_land` / `r_7_12_land` beside 13.1.1 / 13.1.3; K14 (= B4) Core contradiction; landing-prefix witnesses not provisional on it.
+- DEC-016 (P5, D1): E-P5-5, 7.8 readings R-a and R-b both encoded; `r_7_8_oob` asserts only "no turnover"; K15 provisional on DEC-009.
+- DEC-017 (P5, D1): E-P5-6, 7.5.1 "as if a time-out" readings R-full and R-proc both encoded; allotment stays P6 (Q1).
+- DEC-018 (P5, S2 then D2): E-P5-7, stub `gameGoesOn := true` only in the `newPointDue` projection, never in a Core guard; limitation K18; P9 replaces it.
+- DEC-019 (P5, D2 then D4 (c), AUTO-DECISION): E-P5-8, `AfterGoal` stays a switchable layer, admits `pointStarts` and `substitute`, on by default; every verdict states the setting; K1 and QP5-afterGoal / §4.6 group 2 provisional.
+- DEC-020 (P5, CLAUDE.md conv. 1 then D4 (a), (b), AUTO-DECISION; proposal overruled): E-P5-9, Score records the scoring team (`goal : Option Team`); `Pos.Core.r_4_5` uses it, not pre-state `offence`; K2 re-stated and provisional.
+- DEC-021 (P5, D4 (c), AUTO-DECISION; H4 checked): E-P5-10, StallCount's AS-view admits `inAir _` with `pivotRequired` as a new definition beside the approved one; no Core change; P2 verdicts under both; no global gap provisional.
+- DEC-022 (P5, D4 (c), AUTO-DECISION): E-P5-11, DEFERRED-003 item 2 on the P5 harness, P3 statements by a proved projection; failure escalated, not re-deferred.
 - DEFERRED-001 (P2, D8, revisit P5): refinement theorem 2 (§5.1, pull/land/pick up = `Legacy.start`) moved to P5, since StartOfPlay does not exist before P5.
 - DEFERRED-002 (P2, D8, revisit P3, re-dated to P10 in P3 Step B): universal kernel proofs of refinement theorems 3b and 4 (and of `Theorem1R` / `Theorem3iiR` if approved); the refuted theorems 1 and 3 (ii) are results, not deferred.
 - DEFERRED-003 (P3, D8, revisit P4 Step B): PlayGaps3, Refinement3, PossSearch, exact `core_overlap`, G2/G3/Inv-P; legitimate D8 only once per-item budget evidence is added (arbiter annotation).
