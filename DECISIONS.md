@@ -904,3 +904,180 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   DEC-025, D6 note). Whether `r_7_8` should also fire on the caught-out-of-bounds pull (11.4 "no catch is
   deemed" + 7.8) is not decided here; it needs its own proposal.
 
+## DEC-026: Calling a time-out (20.2, 20.3) does not decrement the allotment in Core; switchable layer `TOAccounting`, on by default (AUTO-DECISION for the default)
+- Phase: P6    Rule applied: D2 (no Core decrement), then D4 (c) (the layer's default, DEC-019 precedent);
+  H1–H6 checked (none is asked to be broken); standing answer Q1 covers only the allotment's existence (a
+  parameter, logged missing case), not what uses it up; D1 checked and not applicable (see Why)
+- Question: Q-P6-1 (proposals/P6-stepA.md §0.3). Does calling a time-out under 20.2 / 20.3 use up one of
+  the team's time-outs?
+- Options considered: (a) Core decrement on 20.2 and 20.3, defined only when > 0; (b) no Core decrement, a
+  switchable layer `TOAccounting` decrements, missing case logged; (c) Core decrement for 20.3 only, 20.2
+  under the layer.
+- Decision: (b). `ST.Core.r_20_2` and `ST.Core.r_20_3` carry no allotment guard and no decrement. A named
+  switchable layer `TOAccounting` (non-Core, listed in REPORT.md) adds the decrement of the caller's team
+  on a 20.2 / 20.3 time-out when that team's count is > 0; at 0 it adds nothing (no guard, no stop, no
+  no-result of its own: a restriction no rule states is not invented in the layer either). Default on;
+  every P6 verdict states its `TOAccounting` setting and the global search reports both. New missing case
+  (candidate, with the allotment's L1): "no rule says that calling a time-out uses one up". The 19.1.2 /
+  19.2.1.2 "charge their own team with a time-out" decrements stay in Core under every setting (the
+  text's own word); the 7.5.1 "as if" time-out charges nothing (D2, L21), unchanged.
+- Why: no sentence of 20.1–20.4 states a decrement. 20.4 "when their team has no remaining time-outs" is a
+  condition read from a count; it is unambiguous once the count is given, and says nothing about which
+  events lower it, so D1 (several readings of a stated rule) does not apply: there is no sentence whose
+  readings would be "decrement" and "no decrement". The text is silent on the update (D2): Core
+  transcribes nothing, and the presupposed default goes into a named layer, as DEC-019 did for the
+  presupposed "no play after a goal". (a) would put an inferred effect into Core; (c) has no textual basis
+  for treating 20.2 and 20.3 differently (20.4's "thrower ... while play is live" restricts when 20.4
+  applies, not which time-outs count). Default on is D4 (c): it is closest to the text, whose "remaining"
+  presupposes that time-outs are used up. Proof convenience was not considered (under (b) 20.3 at 0
+  overlaps 20.4 in Core; that overlap is reported, not avoided).
+- Affects: `ST.Core.r_20_2`, `ST.Core.r_20_3` (no allotment guard; the "open (Q-P6-1)" marks in the
+  proposal's rows 19, 20 and COVERAGE draft rows 20.2 / 20.3 are resolved to (b)); new layer
+  `TOAccounting` (REPORT.md layer list); L3 (under (b): a 20.2 time-out at 0 fires in Core, no no-result;
+  re-stated), L24 (dead-play thrower time-out at 0: `r_20_3` fires in Core, so the "no clause" form changes;
+  re-stated), L25 (no decrement in Core); the `r_20_3` / `r_20_4` overlap at 0 while live (SpecificText row,
+  §5.3) is a Core overlap under both settings. Provisional (D5, depends on DEC-026): every verdict or witness
+  that needs a 20.2 / 20.3 decrement, i.e. holds only with `TOAccounting` on (e.g. `gap009_P6` with n = 1
+  after one granted time-out).
+
+## DEC-027: E-P6-1, the injury cause is a parameter of the injury call (AUTO-DECISION)
+- Phase: P6    Rule applied: CLAUDE.md convention 2, then D4 (a), (c); H1–H6 checked; no standing answer
+  covers it; D1–D3 not applicable (D3 checked: no reading needs a fourth cause value)
+- Question: E-P6-1. Where does the judgment "caused by an opponent" (19.1.2 / 19.1.3) and "the result of a
+  foul by an opponent" (19.1.6) enter the model?
+- Options considered: (a) `CallType.injury (c : InjuryCause)`, `notByOpponent | byOpponent |
+  byOpponentFoul`, ignored by Calls (`calls_ignores_injuryCause`); (b) the cause on `playerChoice`, plus a
+  new event for 19.1.6; (c) two Bools.
+- Decision: accepted, (a).
+- Why: the cause is a judgment, so an input (convention 2). It is a fact about the injury (19.1.5 places
+  the stoppage "at the time of the injury"), so the call carries it (D4 (c)); (b) needs an extra event with
+  its own ordering and cannot express L8; (a) adds no slice state outside Stoppages (D4 (a)). Three values:
+  a foul by an opponent that results in the injury is an injury caused by an opponent.
+- Affects: `CallType.injury`, `InjuryCause`, `calls_ignores_injuryCause`, rows 3, 4, 7. Provisional (D5,
+  depends on DEC-027): L8 and any witness whose failing step reads the cause.
+
+## DEC-028: E-P6-2, the caller of an injury call is the injured player's role (AUTO-DECISION)
+- Phase: P6    Rule applied: D4 (b), (c); H1–H6 checked; standing answer Q13 (roles) applies; D1–D3 not
+  applicable
+- Question: E-P6-2. Is the role on `call (.injury _) r` the injured player or the team-mate who calls?
+- Options considered: (a) the injured player (a team-mate's call is the same event); (b) an extra role
+  parameter for the caller.
+- Decision: accepted, (a). The limitation (a call by an opponent of the injured player, and which
+  team-mate called, are not expressible) is listed in REPORT.md.
+- Why: 19.1.1 gives the same consequence whichever of "the injured player, or ... any player on the
+  injured player's team" calls, and nothing in 19 depends on the caller; (b) adds event values for no
+  clause (D4 (b)). Matches every earlier witness.
+- Affects: row 2 (`ST.Core.r_19_1_1`). Provisional (D5): none expected; any witness that would need the
+  caller to differ from the injured player is not expressible and is reported as a limitation.
+
+## DEC-029: E-P6-3, `substitute (r : Role) (eq : Bool)` with the 19.3 equipment judgment (AUTO-DECISION)
+- Phase: P6    Rule applied: CLAUDE.md convention 2, then D4 (b); standing answer Q15 (substitution is its
+  own event) applies; H1 checked (frozen `Robustness.lean` untouched; the Play event is extended); D1–D3
+  not applicable
+- Question: E-P6-3. How does a substitution "due to illegal or faulty equipment" (19.3) reach the model?
+- Options considered: (a) a Bool judgment on the substitution event; (b) an "equipment issue" field in a
+  slice.
+- Decision: accepted, (a); StallCount and StartOfPlay ignore it (`stall_ignores_subEq`,
+  `start_ignores_subEq`).
+- Why: the reason for a substitution is a judgment about that event (convention 2); (b) infers the reason
+  from the state and adds state (D4 (b)).
+- Affects: `Ev.substitute`, `ST.Core.r_19_3`, `r_19_3_opp`; every P5 statement mentioning `substitute` is
+  re-stated over the new event (changes reported). Provisional (D5, depends on DEC-029): witnesses whose
+  failing step uses `eq = true`.
+
+## DEC-030: E-P6-4, no `Remedy` type and no `par` in P6; Stoppages' only same-event output is `granted` (AUTO-DECISION)
+- Phase: P6    Rule applied: D4 (a), (b), DEC-014 precedent; PLAN §8 D1 (sibling merge) checked: no two
+  non-quiet siblings exist in P6, so no merge is hidden; H1–H6 checked; D1–D3 not applicable
+- Question: E-P6-4. Does Stoppages emit a `Remedy` (PLAN §2.3), or do consumers read its pre-state?
+- Options considered: (a) output `granted : Bool` only, consumers read Stoppages' pre-state through their
+  views, sync theorems; (b) a `Remedy` signal and `par` now.
+- Decision: accepted, (a), with DEC-014's conditions: `tech_sync` and `granted_sync` are proved (not only
+  planned), `seq_swap_of_ignores` is proved both ways for StartOfPlay / Stoppages, and every step where one
+  side of a two-module effect fires without the other is a finding. The 20.4 "would-be count" signal is not
+  built (its base is GAP-009's missing case, D2).
+- Why: an interface question, so D4; (a) changes no consumer's input type and adds no state (D4 (b)); every
+  P6 consumer reads the deciding fact from the pre-state, as in P5.
+- Affects: `ST.out`, `granted_sync`, `tech_sync`, StallCount's `fact_timeOut` source. Provisional (D5,
+  depends on DEC-030): any witness whose failing step is a 19.1.4 / 19.2.3 Possession reaction or a
+  `granted` mismatch.
+
+## DEC-031: E-P6-5, 20.3.4 / 20.3.5 are TYPE/CONST (AUTO-DECISION; deviation from PLAN §2.3)
+- Phase: P6    Rule applied: D4 (b); standing answer Q7 (locations are labels) applies; CLAUDE.md
+  convention 3; H1–H6 checked; D1–D3 not applicable
+- Question: E-P6-5. Are 20.3.4 / 20.3.5 restart sub-steps with events, or a type-level ordering predicate?
+- Options considered: (a) decidable predicate `ST.order_20_3_4_5`; (b) a `positionsSet` event and
+  sub-phases (PLAN §2.3).
+- Decision: accepted, (a). The deviation from PLAN §2.3 is allowed (PLAN defaults rank below the policy)
+  and is stated in REPORT.md.
+- Why: no rule attaches a consequence to these steps and positions are not modelled (Q7; 10.2 is
+  TYPE/CONST for the same reason); (b) adds events and phases (D4 (b)) whose only effect would be
+  no-results the text does not create.
+- Affects: COVERAGE rows 20.3.4, 20.3.5; L15. Nothing provisional.
+
+## DEC-032: E-P6-6, 19.2.3's judgment is a new event `affectsPlay (b : Bool)` (AUTO-DECISION)
+- Phase: P6    Rule applied: CLAUDE.md convention 2, then D4 (b), (c); H1–H6 checked; standing answer
+  Q17 (unknowing continuation) is used for 19.2.3's other trigger; D1–D3 not applicable
+- Question: E-P6-6. How does "the call or issue did / did not affect play" (19.2.3.1 / 19.2.3.2) enter?
+- Options considered: (a) new event `affectsPlay b`; (b) reuse `claimAffected` (16.2.4.2.1); (c) reuse
+  `respond noEffect` (16.3).
+- Decision: accepted, (a).
+- Why: a judgment, so an input. (b) is a different judgment ("the calling team believes") and (c) an
+  agreement of "the players involved"; reusing either would make Calls react to an event the text gives it
+  no role in (D4 (c)). The text does not say who judges; the event carries only the outcome.
+- Affects: `Ev.affectsPlay`, `ST.Core.r_19_2_3_1`, `r_19_2_3_2`, `Pos.Core.r_19_2_3_1`, `r_19_2_3_2`, L10.
+  Provisional (D5, depends on DEC-032): witnesses whose failing step is an `affectsPlay` event.
+
+## DEC-033: E-P6-7, one allotment n for both teams at the start (AUTO-DECISION, with a condition)
+- Phase: P6    Rule applied: D4 (b); standing answer Q1 checked: it fixes a parameter with values
+  {0, 1, 2} but does not say whether the two teams' values may differ, so it does not decide this;
+  H1–H6 checked; D1–D3 not applicable (the allotment is a missing case, not an ambiguous text)
+- Question: E-P6-7. Does `start₆` take one n for both teams, or one per team?
+- Options considered: (a) `start₆ c (n : Fin 3)`, both counters n; (b) `start₆ c (nO nD : Fin 3)`.
+- Decision: accepted, (a), with a condition: Step B shows (hand path or search) that unequal counter pairs
+  are reachable from `start₆` (e.g. by a 19.1.2 charge, Core under every `TOAccounting` setting), or
+  REPORT.md lists the unequal-start states that are not reached as a limitation. No symmetry theorem is
+  claimed.
+- Why: (a) adds the least (3 start states, not 9; D4 (b)); every witness needs only the caller's team's
+  count; the condition keeps any lost state visible instead of silently excluded.
+- Affects: `start₆`, the Q1 missing case (L1) wording. Nothing provisional beyond verdicts that rest on an
+  unequal start pair not reached (reported as limitation, not gap).
+
+## DEC-034: E-P6-8, "called while the disc is in the air" (19.2.3) is `disc.isInAir` at the technical call (AUTO-DECISION)
+- Phase: P6    Rule applied: D4 (a), (c); H1–H6 checked; no standing answer covers it; D1–D3 not
+  applicable
+- Question: E-P6-8. Which fact is 19.2.3's "technical stoppage called while the disc is in the air"?
+- Options considered: (a) Stoppages records `techAfter := disc.isInAir` at the call; (b) reuse Calls'
+  `throwInvolved`.
+- Decision: accepted, (a).
+- Why: (b) also counts a caught disc, which "in the air" does not (D4 (c)); Stoppages owns its own record
+  (D4 (a)). `isInAir` covers a pull in the air as well as a pass; 19.2.3 does not restrict to passes.
+- Affects: `ST.Core.fact_technical`, `techAfter`. Provisional (D5, depends on DEC-034): witnesses whose
+  failing step reads `techAfter` set at a call.
+
+## DEC-035: E-P6-9, 19.1.4's drop is a new event `injuryDrop` (AUTO-DECISION)
+- Phase: P6    Rule applied: CLAUDE.md convention 2, then D4 (b); H1–H6 checked; no standing answer covers
+  it; D1–D3 not applicable
+- Question: E-P6-9. How is "the player has dropped the disc due to the injury" (19.1.4) expressed?
+- Options considered: (a) new event `injuryDrop` in Possession's and Stoppages' alphabets; (b) reuse
+  `discDown` on a held disc.
+- Decision: accepted, (a). The consequence is reported as the proposal says: 19.1.4 has no overlap with
+  13.1.1 only because of this encoding (SpecificEncoding row, reported, never used to settle a verdict).
+- Why: "due to the injury" is a judgment (convention 2); (b) needs `downable` on `held`, which changes an
+  approved Possession guard (D4 (b): (a) adds one event and no state).
+- Affects: `Ev.injuryDrop`, `Pos.Core.r_19_1_4`, `ST.Core.r_19_1_4_note`, §5.3 SpecificEncoding row.
+  Provisional (D5, depends on DEC-035): any verdict about 19.1.4 against 13.1.1.
+- Addendum (2026-12-13, P6 Step A round 2; rule applied: CLAUDE.md "Core rules vs frame defaults", then
+  D4 (a)): revision 3 of proposals/P6-stepA.md departs from the original entry, and the departure is
+  accepted. `injuryDrop` is in Possession's alphabet only, not Stoppages'. `ST.Core.r_19_1_4_note` is
+  removed and `injuryDrop_sync` is dropped. Stoppages' slice stays unchanged on `injuryDrop` through the
+  `alphabet` frame. Possession reads Stoppages' pre-state through the view field `injuredHolder`.
+  Why: H1–H6 are not touched, and no standing answer covers this. 19.1.4's only consequent ("that player
+  retains possession of the disc") is about Possession's slice and says nothing about Stoppages. A Stoppages
+  Core constructor that leaves the slice unchanged would therefore be a "nothing changes" default inside
+  Core, which CLAUDE.md forbids (CLAUDE.md outranks this policy). It is also not a `fact_` constructor,
+  because it sets no fact. D4 (a) agrees: each state field keeps one owner, and the retention belongs to
+  Possession's `r_19_1_4`. Coverage still holds because `Pos.Core.r_19_1_4` handles `injuryDrop` in a
+  reachable state. The rest of the original decision is unchanged: (a) over (b), the SpecificEncoding row,
+  and the provisional marking.
+  Affects: `ST.Core.r_19_1_4_note` (withdrawn), `injuryDrop_sync` (withdrawn), the Stoppages alphabet in
+  REPORT.md (no `injuryDrop`), and COVERAGE.md 19.1.4, which stays `Pos.Core.r_19_1_4` only.

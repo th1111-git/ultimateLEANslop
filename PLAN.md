@@ -768,3 +768,13 @@ Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer 
 - DEC-024 (P5, DEC-003 precedent then D4 (c), AUTO-DECISION): Q-P5-2, DEFERRED-003 item 2 discharged on P5; `tau5_proj3_start` and `thm4_fails₅` are refinement findings; restricting `tauRuns5` rejected; P3 3 (ii) at the start anchor "not derived".
 - DEFERRED-005 (P5, D8 via DEC-023, revisit P10): kernel proofs over `Reach5` of the G3 / Inv-P statements not violated in the global search.
 - DEC-025 (P5, D1 "no if->only if" then D2; revises DEC-016): 7.8 R-b not in the text; `r_7_8_oob` removed from Core, no layer; R-a kept; GAP-021 kept, reclassification pending D6 reviewer APPROVE.
+- DEC-026 (P6, D2 then D4 (c), AUTO-DECISION for the default): Q-P6-1, 20.2 / 20.3 time-outs do not decrement the allotment in Core; switchable layer `TOAccounting` (on by default, adds nothing at 0) decrements; missing case "nothing says a time-out is used up"; 19.1.2 / 19.2.1.2 charges stay Core; layer-dependent verdicts provisional.
+- DEC-027 (P6, conv. 2 then D4, AUTO-DECISION): E-P6-1 accepted, `CallType.injury (c : InjuryCause)` with three values, ignored by Calls; L8 provisional.
+- DEC-028 (P6, D4 (b), (c), AUTO-DECISION): E-P6-2 accepted, injury call's role = the injured player; caller identity a REPORT limitation.
+- DEC-029 (P6, conv. 2 then D4 (b), AUTO-DECISION): E-P6-3 accepted, `substitute r eq` (19.3 equipment judgment); P5 statements re-stated.
+- DEC-030 (P6, D4 (a), (b), DEC-014 precedent, AUTO-DECISION): E-P6-4 accepted, no `Remedy` / `par` in P6, output `granted` only; `tech_sync`, `granted_sync`, swap proofs required, mismatches are findings.
+- DEC-031 (P6, D4 (b), AUTO-DECISION): E-P6-5 accepted, 20.3.4 / 20.3.5 TYPE/CONST; deviation from PLAN §2.3 stated in REPORT.
+- DEC-032 (P6, conv. 2 then D4 (b), (c), AUTO-DECISION): E-P6-6 accepted, new event `affectsPlay b` for 19.2.3.
+- DEC-033 (P6, D4 (b), AUTO-DECISION, conditional): E-P6-7 accepted, one n for both teams; Step B must show unequal counter pairs reachable or list unreached ones as a limitation.
+- DEC-034 (P6, D4 (a), (c), AUTO-DECISION): E-P6-8 accepted, 19.2.3 "in the air" = `disc.isInAir` at the technical call, recorded by Stoppages.
+- DEC-035 (P6, conv. 2 then D4 (b), AUTO-DECISION): E-P6-9 accepted, new event `injuryDrop`; 19.1.4 vs 13.1.1 non-overlap is SpecificEncoding only. Addendum 2026-12-13: `injuryDrop` is in Possession's alphabet only; `ST.Core.r_19_1_4_note` and `injuryDrop_sync` are withdrawn (no-op Core forbidden by CLAUDE.md; D4 (a)).
