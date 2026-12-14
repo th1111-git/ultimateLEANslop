@@ -152,7 +152,7 @@ def visit (ag : Bool) (a : FAcc) (g : G4) (e : E4) (next : Array G4) : FAcc × A
     let cOk := Calls.assumeB (cview g) ev
     let mut anyPos := false
     let mut anyLoc := false
-    if g.score.goal && !afterGoalAdmits e then
+    if g.score.goal.isSome && !afterGoalAdmits e then
       a := { a with obs := bump a.obs "A-goal (Calls' Assume) violated: an event outside AfterGoal's list after a goal" ex }
     for (_, oc, _) in (callsC .full g e).eraseDups do
       let pa := Possession.assumeB g.pos ev oc
@@ -191,9 +191,9 @@ def visit (ag : Bool) (a : FAcc) (g : G4) (e : E4) (next : Array G4) : FAcc × A
         a := { a with inv := bump a.inv v ex' }
       if g'.loc.tlKind == some .thrower && g'.loc.tlZone.isNone then
         a := { a with obs := bump a.obs "F18: a 13.7.3 turnover whose thrower location is not yet known" ex' }
-      if g'.score.goal && !g.score.goal then
+      if g'.score.goal.isSome && !g.score.goal.isSome then
         a := { a with obs := bump a.obs s!"goal scored (14.1) on {evHead e}, pivotLoc={r1 g'.loc.pivotLoc}" ex' }
-      if g'.score.goal && g'.calls.slot.isNone && g'.calls.status == .clear &&
+      if g'.score.goal.isSome && g'.calls.slot.isNone && g'.calls.status == .clear &&
           (match e with | .inl (.check _ _) => true | _ => false) then
         a := { a with obs := bump a.obs "F12: goal = true still set after a check-in with no call pending" ex' }
       if (Field.tlCandidates g'.loc false).length ≥ 2 then
@@ -262,7 +262,7 @@ def main (args : List String) : IO Unit := do
   let off := search false d
   report false off
   maskedReport on off
-  IO.println s!"##### post-goal run: from the three goal states of `goalSeeds` (goal = {goalSeeds.toList.map (·.score.goal)}), depth {dg}"
+  IO.println s!"##### post-goal run: from the three goal states of `goalSeeds` (goal = {goalSeeds.toList.map (fun g => repr g.score.goal)}), depth {dg}"
   let gon := search true dg goalSeeds
   report true gon "goalSeeds"
   let goff := search false dg goalSeeds

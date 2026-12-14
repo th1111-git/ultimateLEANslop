@@ -246,10 +246,24 @@ structure View where
   /-- P4 touch T-P2 (B6 reading I2): the pivot location is where the disc lies (owner FieldLoc,
   `Field.discAtPivot`; `false` in the P2 / P3 harnesses, which have no Field). -/
   discAtPivot : Bool := false
+  /-- P5 (DEC-014, DEC-018): 4.5's condition, projected by the harness (`false` in P2–P4). -/
+  newPointDue : Bool := false
+  /-- P5 (DEC-020): the team that scored, recorded by Score at the goal (`none` in P2–P4). -/
+  scorer : Option Team := none
   deriving DecidableEq, Repr
 
 /-- The input: Calls' outcome on the same event (tier 1). The tier-2 `Remedy` is quiet in P3. -/
 abbrev Input := CallOutcome
+
+/-- **`freshPoint r`** (P5, proposal §1.1 row 6, §4.5): the Possession slice at the start of a
+point in which team `r` receives the pull: the disc is not in play (8.1.1), no thrower yet, and
+no after-turnover, call or pivot fact. Used by `Pos.Core.r_4_5` and `posStart₅`. -/
+def freshPoint (r : Team) : Slice :=
+  { offence := r, disc := .notInPlay, lastThrower := none, prevThrower := none,
+    lastThrowLate := false, firstPossessor := false, pivotReq := .none,
+    pivotAfterTurnover := false, retrievalWarned := false, designated := false,
+    checkRequired := false, acceptedTurnover := false, uncalledTurnover := false,
+    pcall := .none, stalledPassCompleted := false }
 
 /-- The turnover cause (P4 touch T-P1, DEC-011), the 13.7 case a turnover falls under:
 * `stop`: 13.1.1 down, 13.1.3 out, 13.1.4 dropped pull, 11.4 out-of-bounds turnover (13.7.1);

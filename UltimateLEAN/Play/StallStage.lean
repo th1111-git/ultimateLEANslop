@@ -39,7 +39,7 @@ theorem core_fire {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s
       fire_r_19_1_2_timeOut, fire_r_13_4_1_defBreach, fire_r_13_4_1_contested,
       fire_r_15_9_3_def, fire_r_15_9_3_off, fire_r_15_11_def, fire_r_15_11_off,
       fire_r_17_6_1_3, fire_r_18_1_3, fire_r_18_2_5_2, fire_fact_timeOut, fire_r_20_3_6,
-      fire_r_20_3_6_switch, fireRes]
+      fire_r_20_3_6_switch, fireRes, fire_r_4_5, fire_r_7_5_1, fire_r_7_5_1_check]
 
 theorem fire_core {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice}
     (h : fire c v s e i = some s') : Core c v s e i s' := by
@@ -215,6 +215,16 @@ theorem fire_core {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s
       exact .r_20_3_6_switch hp hg.1 hg.2
     · cases h
 
+  case r_4_5 =>
+    simp only [fire, fire_r_4_5] at h
+    obtain ⟨hg, rfl⟩ := guardIf_eq_some.1 h; exact .r_4_5 hg
+  case r_7_5_1 =>
+    simp only [fire, fire_r_7_5_1] at h
+    obtain ⟨hg, rfl⟩ := guardIf_eq_some.1 h; exact .r_7_5_1 hg
+  case r_7_5_1_check =>
+    simp only [fire, fire_r_7_5_1_check] at h
+    obtain ⟨hg, rfl⟩ := guardIf_eq_some.1 h; exact .r_7_5_1_check hg
+
 /-- Each Core constructor and its executable version agree exactly. -/
 theorem core_iff {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice} :
     Core c v s e i s' ↔ fire c v s e i = some s' :=
@@ -227,13 +237,15 @@ theorem core_iff {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s'
 `catchLost`, `intentionalDrop`, `handover`, `unknowingContinuation`.
 P3 touch T-S1: `discOut`, `claimAffected` and `respond contest` join it, because
 `r_9_4_turnover` fires on them when Possession signals a turnover (13.1.3; 16.2.4.2.1 returns;
-13.4.3 after a pass, reading (b)). DEC-008: `catchDisc` joins it (`fact_catchDisc`). -/
+13.4.3 after a pass, reading (b)). DEC-008: `catchDisc` joins it (`fact_catchDisc`). P5 (T-S1):
+`pointStarts` (`r_4_5`) and `check` (`r_7_5_1_check`, 7.5.1 reading R-proc) join it. -/
 def alphabet : Event → Bool
   | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
   | .pivotEstablished _ | .possessionEstablished _ _ _ | .discDown _ | .call .. | .discuss
   | .claimFastCount | .timeOut _ | .timeOutEnds | .discOut | .claimAffected | .respond _
-  | .catchDisc _ => true
-  | .pass | .pickUp _ | .playOn | .check .. | .verify _ | .delayWarning .. | .limitExceeded _
+  | .catchDisc _ | .pointStarts | .check .. => true
+  | .signalReady _ | .pullReleased
+  | .pass | .pickUp _ | .playOn | .verify _ | .delayWarning .. | .limitExceeded _
   | .catchLost | .intentionalDrop _ | .handover | .unknowingContinuation
   | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
   | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
@@ -257,7 +269,8 @@ theorem core_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
   cases h <;> first
     | rfl
     | exact resolvedOf_alphabet ‹_›
-    | (cases e <;> simp_all [alphabet, isCallEvent, turnoverEvent₃])
+    | (cases e <;> simp_all [alphabet, isCallEvent, turnoverEvent₃, g_r_4_5, g_r_7_5_1,
+        g_r_7_5_1_check])
 
 /-! ## Candidates -/
 

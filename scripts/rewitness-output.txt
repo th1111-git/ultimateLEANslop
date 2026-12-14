@@ -1,0 +1,158 @@
+=== Re-witnessing from start₅ ⟨A, _⟩ (layer on, full)
+--- B1: event Event.discOut
+    old (P4 harness): [Pos:two[Possession.Clause.r_13_1_3, Possession.Clause.r_8_1], Loc:two[Field.Loc.Clause.r_7_11, Field.Loc.Clause.r_13_8], Stall:noRes]
+    landPrefix (via K14 reading R): [Pos:two[Possession.Clause.r_13_1_3, Possession.Clause.r_8_1], Loc:two[Field.Loc.Clause.r_7_11, Field.Loc.Clause.r_13_8], Stall:noRes]  => persists  notes=[]
+--- B2: event Event.respond (Response.accept)
+    old (P4 harness): [Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_13_2_1], Stall:noRes]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_13_2_1], Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_13_2_1], Stall:noRes]  => persists
+--- B3: event Event.call (CallType.turnover (TurnoverKind.handover)) (Role.marker) false (CallTiming.plain)
+    old (P4 harness): [Pos:two[Possession.Clause.r_13_2_3, Possession.Clause.r_13_2_deferred]]
+    landPrefix (via K14 reading R): [Pos:two[Possession.Clause.r_13_2_3, Possession.Clause.r_13_2_deferred]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Pos:two[Possession.Clause.r_13_2_3, Possession.Clause.r_13_2_deferred]]  => persists
+--- B3_atTen/B21: event Event.utter
+    old (P4 harness): [Pos:two[Possession.Clause.r_13_2_2_atTen, Possession.Clause.r_13_2_2_notAtUtter], Stall:two[Stall.Clause.r_9_1, Stall.Clause.r_9_4_turnover], Loc:noRes]
+    landPrefix (via K14 reading R): [Pos:two[Possession.Clause.r_13_2_2_atTen, Possession.Clause.r_13_2_2_notAtUtter], Stall:two[Stall.Clause.r_9_1, Stall.Clause.r_9_4_turnover], Loc:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Pos:two[Possession.Clause.r_13_2_2_atTen, Possession.Clause.r_13_2_2_notAtUtter], Stall:two[Stall.Clause.r_9_1, Stall.Clause.r_9_4_turnover], Loc:noRes]  => persists
+--- B4/K14: event Event.discDown (Zone.central)
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_7_10_land], Loc:two[Field.Loc.Clause.r_7_10, Field.Loc.Clause.r_13_9], Stall:noRes]
+    airPrefix: [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_7_10_land], Loc:two[Field.Loc.Clause.r_7_10, Field.Loc.Clause.r_13_9], Stall:noRes]  => persists  notes=[]
+--- B5: event Event.discDown (Zone.central)
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_13_1_1_1_pull], Stall:noRes]
+    airPrefix: [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_13_1_1_1_pull], Stall:noRes]  => persists  notes=[]
+--- B8: event Event.claimAffected
+    old (P4 harness): [Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_16_2_4_2_1_current, Possession.Clause.r_16_2_4_2_1_passer], Loc:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_16_2_4_2_1_current, Possession.Clause.r_16_2_4_2_1_passer], Loc:noRes, Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_16_2_4_2_1_current, Possession.Clause.r_16_2_4_2_1_passer], Loc:noRes, Stall:noRes]  => persists
+--- B9: event Event.respond (Response.cannotAgree (ThrowerRef.current))
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:noRes, Loc:noRes, Stall:noRes]  => persists  notes=[]
+--- B10: event Event.pass
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.def_throw, Possession.Clause.r_13_6_pass]]
+    landPrefix (via K14 reading R): [Calls:noRes, Pos:two[Possession.Clause.def_throw, Possession.Clause.r_13_6_pass]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes]  => changes (missing [Pos:two[Possession.Clause.def_throw, Possession.Clause.r_13_6_pass]])
+--- B14: event Event.pickUp false
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_8_1_2_noCarry_pickUp]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_8_1_2_noCarry_pickUp]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Pos:noRes]  => changes (missing [Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_8_1_2_noCarry_pickUp]])
+--- B16: event Event.delayWarning (DelayKind.preStall) (Side.defence)
+    old (P4 harness): [Pos:noRes]
+    landPrefix (via K14 reading R): [Pos:noRes]  => persists  notes=[]
+--- B17: event Event.unknowingContinuation
+    old (P4 harness): []
+    landPrefix (via K14 reading R): []  => persists  notes=[]
+--- B20: event Event.pivotEstablished false
+    old (P4 harness): [Pos:two[Possession.Clause.r_8_1_2_end, Possession.Clause.r_8_1_2_wrongLocation], Stall:noRes]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:two[Possession.Clause.r_8_1_2_end, Possession.Clause.r_8_1_2_wrongLocation], Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:two[Possession.Clause.r_8_1_2_end, Possession.Clause.r_8_1_2_wrongLocation], Stall:noRes]  => persists
+--- B22: event Event.discDown (Zone.central)
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_8_1, Possession.Clause.r_13_4_3_afterContest], Stall:noRes]
+    landPrefix (via K14 reading R): [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_8_1, Possession.Clause.r_13_4_3_afterContest], Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Pos:two[Possession.Clause.r_13_1_1, Possession.Clause.r_8_1, Possession.Clause.r_13_4_3_afterContest], Stall:noRes]  => persists
+--- F1: event Event.discRolls (FieldZone.attackEZ)
+    old (P4 harness): [Loc:two[Field.Loc.Clause.r_13_9, Field.Loc.Clause.r_13_10]]
+    landPrefix (via K14 reading R): [Loc:two[Field.Loc.Clause.r_13_9, Field.Loc.Clause.r_13_10]]  => persists  notes=[]
+--- F4: event Event.possessionEstablished false (Spot.outside (FieldZone.central)) false
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1]]  => persists
+--- F4_besideEZ: event Event.possessionEstablished false (Spot.outside (FieldZone.attackEZ)) false
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1]]  => persists
+--- F4_besideAttackEZ: event Event.possessionEstablished false (Spot.outside (FieldZone.defendEZ)) false
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1, Field.Loc.Clause.r_14_3_crossed]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1, Field.Loc.Clause.r_14_3_crossed]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_13_8, Field.Loc.Clause.r_11_3_2_1, Field.Loc.Clause.r_14_3_crossed]]  => persists
+--- F5: event Event.possessionEstablished true (Spot.outside (FieldZone.attackEZ)) false
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_11_3_2_1, Field.Loc.Clause.r_14_3_crossed]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_11_3_2_1, Field.Loc.Clause.r_14_3_crossed]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_11_3_2_1, Field.Loc.Clause.r_14_3_crossed]]  => persists
+--- F6_catch: event Event.possessionEstablished true (Spot.outside (FieldZone.central)) false
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_7_9, Field.Loc.Clause.r_11_3_2_1]]
+    airPrefix: [Calls:noRes, Start:noRes, Loc:two[Field.Loc.Clause.r_7_9, Field.Loc.Clause.r_11_3_2_1]]  => persists  notes=[]
+--- F6_catchAttackEZ: event Event.possessionEstablished true (Spot.field (FieldZone.attackEZ)) false
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.r_12_2, Possession.Clause.r_8_1_2_noCarry_catch], Loc:two[Field.Loc.Clause.r_7_9, Field.Loc.Clause.r_14_3]]
+    airPrefix: [Calls:noRes, Start:noRes, Pos:two[Possession.Clause.r_12_2, Possession.Clause.r_8_1_2_noCarry_catch], Loc:two[Field.Loc.Clause.r_7_9, Field.Loc.Clause.r_14_3]]  => persists  notes=[]
+--- F6_pickUp: event Event.pickUp false
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_8_1_2_noCarry_pickUp]]
+    landPrefix (via K14 reading R): [Calls:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_8_1_2_noCarry_pickUp]]  => persists  notes=[]
+--- F7: event Event.pickUp false
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_7_12_open, Field.Loc.Clause.r_7_12_closed, Field.Loc.Clause.r_13_8]]
+    airPrefix: [Calls:noRes, Loc:two[Field.Loc.Clause.r_7_12_open, Field.Loc.Clause.r_7_12_closed, Field.Loc.Clause.r_13_8]]  => persists  notes=[]
+--- F8: event Event.requestContactPoint (Side.offence)
+    old (P4 harness): [Loc:two[Field.Loc.Clause.r_8_4_1, Field.Loc.Clause.r_8_4_1_unstated]]
+    landPrefix (via K14 reading R): [Loc:two[Field.Loc.Clause.r_8_4_1, Field.Loc.Clause.r_8_4_1_unstated]]  => persists  notes=[]
+--- F10: event Event.discDown (Zone.central)
+    old (P4 harness): [Calls:noRes, Loc:two[Field.Loc.Clause.r_7_10, Field.Loc.Clause.r_13_9]]
+    airPrefix: [Calls:noRes, Loc:two[Field.Loc.Clause.r_7_10, Field.Loc.Clause.r_13_9]]  => persists  notes=[]
+--- F19: event Event.unknowingContinuation
+    old (P4 harness): [Loc:noRes]
+    landPrefix (via K14 reading R): [Loc:noRes]  => persists  notes=[]
+--- F22: event Event.discOut
+    old (P4 harness): []
+    landPrefix (via K14 reading R): []  => persists  notes=[]
+    catchPrefix variant (no K14 reading): []  => persists
+--- F24: event Event.discOut
+    old (P4 harness): [Pos:two[Possession.Clause.r_13_1_3, Possession.Clause.r_8_1], Stall:noRes]
+    landPrefix (via K14 reading R): [Pos:two[Possession.Clause.r_13_1_3, Possession.Clause.r_8_1], Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Pos:two[Possession.Clause.r_13_1_3, Possession.Clause.r_8_1], Stall:noRes]  => persists
+--- F25/K15: event Event.discOut
+    old (P4 harness): []
+    airPrefix: []  => persists  notes=[]
+--- F26: event Event.discOut
+    old (P4 harness): [Pos:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Pos:noRes, Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Pos:noRes, Stall:noRes]  => persists
+--- B6_intercept: event Event.possessionEstablished false (Spot.field (FieldZone.central)) false
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.r_13_1_2, Possession.Clause.r_8_1_2_noCarry_catch]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Pos:two[Possession.Clause.r_13_1_2, Possession.Clause.r_8_1_2_noCarry_catch]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Pos:two[Possession.Clause.r_13_1_2, Possession.Clause.r_8_1_2_noCarry_catch]]  => persists
+--- B6_pickUp: event Event.pickUp false
+    old (P4 harness): [Calls:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_13_5, Possession.Clause.r_8_1_2_noCarry_pickUp]]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_13_5, Possession.Clause.r_8_1_2_noCarry_pickUp]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Pos:two[Possession.Clause.def_pickUp, Possession.Clause.r_13_5, Possession.Clause.r_8_1_2_noCarry_pickUp]]  => persists
+--- GAP-001: event Event.utter
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Pos:noRes, Loc:noRes, Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Pos:noRes, Loc:noRes, Stall:noRes]  => persists
+--- GAP-002: event Event.possessionEstablished false (Spot.field (FieldZone.central)) false
+    old (P4 harness): [Calls:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Calls:noRes, Start:noRes, Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Calls:noRes, Start:noRes, Stall:noRes]  => persists
+--- GAP-003: event Event.respond (Response.accept)
+    old (P4 harness): [Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_13_2_1], Stall:noRes]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_13_2_1], Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:two[Possession.Clause.r_8_1, Possession.Clause.r_13_2_1], Stall:noRes]  => persists
+--- GAP-004: event Event.respond (Response.retract)
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_5, Stall.Clause.r_15_11_def]]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_5, Stall.Clause.r_15_11_def]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_5, Stall.Clause.r_15_11_def]]  => persists
+--- GAP-005: event Event.respond (Response.retract)
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:noRes, Loc:noRes, Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:noRes, Loc:noRes, Stall:noRes]  => persists
+--- GAP-006: event Event.substitute (Role.marker)
+    old (P4 harness): [Stall:two[Stall.Clause.r_9_4_sub, Stall.Clause.r_19_3_1]]
+    landPrefix (via K14 reading R): [Start:noRes, Stall:two[Stall.Clause.r_9_4_sub, Stall.Clause.r_19_3_1]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Stall:two[Stall.Clause.r_9_4_sub, Stall.Clause.r_19_3_1]]  => persists
+--- GAP-007: event Event.respond (Response.cannotAgree (ThrowerRef.current))
+    old (P4 harness): [Stall:two[Stall.Clause.r_9_5_3, Stall.Clause.r_13_4_1_defBreach, Stall.Clause.r_13_4_1_contested]]
+    landPrefix (via K14 reading R): [Start:noRes, Stall:two[Stall.Clause.r_9_5_3, Stall.Clause.r_13_4_1_defBreach, Stall.Clause.r_13_4_1_contested]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Stall:two[Stall.Clause.r_9_5_3, Stall.Clause.r_13_4_1_defBreach, Stall.Clause.r_13_4_1_contested]]  => persists
+--- GAP-008a: event Event.respond (Response.accept)
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:noRes]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:noRes, Loc:noRes, Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:noRes, Loc:noRes, Stall:noRes]  => persists
+--- GAP-009: event Event.timeOut (Role.thrower)
+    old (P4 harness): [Stall:noRes]
+    landPrefix (via K14 reading R): [Stall:noRes]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Stall:noRes]  => persists
+--- GAP-010: event Event.respond (Response.accept)
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_2, Stall.Clause.r_9_5_5_2]]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_2, Stall.Clause.r_9_5_5_2]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_2, Stall.Clause.r_9_5_5_2]]  => persists
+--- GAP-012: event Event.respond (Response.accept)
+    old (P4 harness): [Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_5, Stall.Clause.r_19_1_2_timeOut]]
+    landPrefix (via K14 reading R): [Start:noRes, Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_5, Stall.Clause.r_19_1_2_timeOut]]  => persists  notes=[]
+    catchPrefix variant (no K14 reading): [Start:noRes, Pos:noRes, Loc:noRes, Stall:two[Stall.Clause.r_9_5_5, Stall.Clause.r_19_1_2_timeOut]]  => persists

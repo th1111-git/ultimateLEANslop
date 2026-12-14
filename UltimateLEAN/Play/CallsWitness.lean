@@ -260,7 +260,8 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   | pivotEstablished _ | claimFastCount | timeOut _ | timeOutEnds | catchDisc _ | catchLost | discOut
   | intentionalDrop _ | handover | unknowingContinuation | discRolls _ | discContact _ _
   | requestContactPoint _ | pivotDispute | signalBrick | signalGoalLine | fake | stayOrMove _
-  | turnoverLocationIn _ => simp [alphabet] at hal
+  | turnoverLocationIn _ | signalReady _ | pullReleased => simp [alphabet] at hal
+  | pointStarts => exact ⟨[], { vNone with newPointDue := true }, .r_4_5, _, rfl, rfl, rfl⟩
   | call t r a tm =>
     simp only [wfEvent] at hwf
     cases t with
@@ -287,7 +288,10 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   | playOn =>
     exact ⟨[(vHeld, foulBy .receiver .breachInAir, .r_16_2_4_1_late)], vHeld,
       .r_16_2_4_1_playOn, _, rfl, rfl, rfl⟩
-  | limitExceeded k => cases k; exact absurd (by simp [uncoveredEvents]) hu
+  | limitExceeded k =>
+    cases k
+    · exact absurd (by simp [uncoveredEvents]) hu
+    · simp [alphabet] at hal
   | verify side => exact ⟨pStop, vHeld, .r_10_4, _, rfl, rfl, rfl⟩
   | delayWarning k giver =>
     cases k
@@ -347,7 +351,7 @@ theorem w_A19b : (reach [(vPull, .call (.violation .offside) .receiver false .pl
 /-- A22: a marking infraction claimed by a receiver (15.5: "only the thrower may claim an
 infraction") is not entitled, yet behaves like an entitled call: no rule states a
 consequence. -/
-theorem w_A22 : entitled (.infraction .fastCount) .receiver false = .no ∧
+theorem w_A22 : entitled (.infraction .fastCount) .receiver false false = .no ∧
     (fire .r_15_2 vHeld init (.call (.infraction .fastCount) .receiver false .plain)).isSome =
       true := by decide
 

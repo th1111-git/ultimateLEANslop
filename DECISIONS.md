@@ -487,6 +487,9 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
 - Affects: `Pos.Core.r_7_8`, `Pos.Core.r_7_8_oob`, K15 (= F25). Provisional (D5): K15 depends on DEC-009
   (`r_11_4`), as before; nothing new depends on DEC-016 (not an AUTO-DECISION).
 
+- Annotation (arbiter, DEC-025): reading R-b is withdrawn from Core; `r_7_8_oob` is removed. R-a
+  (`r_7_8`) stands. See DEC-025.
+
 ## DEC-017: 7.5.1 "as if a time-out had been called": two readings (R-full, R-proc)
 - Phase: P5    Rule applied: D1; H1–H6 checked; standing answer Q1 covers the allotment part (P6)
 - Question: E-P5-6. Which parts of a time-out apply after an accepted false start?
@@ -587,6 +590,73 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
 - Affects: `Refinement5.lean`, `tau₅`, `Canon₅`, DEFERRED-003 item 2. Nothing provisional (refinement
   findings are not gaps, DEC-003).
 
+## DEC-023: DEFERRED-003 item 5 (G3, Inv-P) at the firm deadline: violated statements are findings now, the kernel proof of the rest is DEFERRED-005 (AUTO-DECISION)
+- Phase: P5    Rule applied: DEC-003 precedent (a false statement is a finding), then D8; H1–H6 checked
+  (H3: no `sorry`; H4: no Core guard or effect changes); no standing answer covers it; D1–D3 not
+  applicable (no reading of rule text); D4 considered first and does not decide (no option adds state or
+  changes ownership, and none encodes rule text, so (a)–(c) tie), so D8, the next applicable rule, decides
+- Question: Q-P5-1. May item 5 be closed as "checked by search only" for P5 (re-dated), must the kernel
+  proofs be built in P5, or is it narrowed to G3?
+- Options considered: (a) accept search evidence, re-date the kernel proof to P10; (b) require the proof in
+  P5; (c) narrow item 5 to G3.
+- Decision: (a) with conditions, because the premise of (a) is not yet true. The arbiter checked the
+  evidence: `scripts/GlobalSearch.lean` checks Inv-SP but **not** G3 or Inv-P (no `asViewP5`, no
+  `invViolations`), and the only G3 / Inv-P check, `scripts/PossSearch.lean` (P3 harness, stand-in start,
+  P2 AS-view), reports three violated statements (`G3: pivotReq -> held/...`, `G3: retrievalWarned ->
+  pivotReq`, `Inv-P: pcall call snapshot -> Calls slot pending`). So "checked by the global search" is
+  not yet a true description. Before the P5 Step B report, the builder must:
+  1. Add to `scripts/GlobalSearch.lean` the G3 check (Possession's produced StallCount view `sview g'`
+     satisfies `Stall.asViewP5`, plus the other two G3 lines of `PossSearch.invViolations`) and the Inv-P
+     statements as restated in P3 round 3, on every reached state of every run; re-run with the same
+     arguments; print "--- G3 / Inv-P violations (first path)".
+  2. For each violated statement, prove a reachable witness from `start₅` (path + `decide`, as
+     `wK20`) and record it as a finding: an invariant refuted, not a proof deferred (DEC-003). A violation
+     that exists only on a module view is a candidate (D7). No guard, effect or invariant is edited to
+     remove a violation (H4; restating an invariant is a reviewer matter, as in P3 round 3).
+  3. The statements with no violation within the search bound: their inductive kernel proof over `Reach5`
+     is DEFERRED-005 (D8), with the time evidence given in Q-P5-1. Item 5 of DEFERRED-003 is then closed
+     with a pointer to DEC-023 / DEFERRED-005.
+  4. Every module verdict stated under Assume_SC (widened) or Inv-P stays labelled "conditional on G3 /
+     Inv-P (search evidence, depth k; kernel proof DEFERRED-005)".
+  (b) rejected: a kernel proof cannot be attempted before it is known which statements are true. (c)
+  rejected: narrowing the item would drop Inv-P from the record without a finding or deferral.
+- Why: the earlier test (DEC-003) makes violations results, so those are not deferrable; for the rest D8
+  applies, and the evidence meets the DEFERRED-003 annotation's standard: a measured comparable proof
+  (`core_overlap`, about 2.5–3 h CPU, 10 row files, parallel build out of memory) and a size bound (six
+  modules' clauses; Possession part at least `core_overlap`'s 56 × 1,144 split). Proof convenience was not
+  considered.
+- Affects: `scripts/GlobalSearch.lean`, `scripts/global-search-output.txt`, new witnesses (Play/P5Witness
+  or PlayGaps5), DEFERRED-003 item 5 (closed), DEFERRED-005 (new), REPORT.md / P5 Step B report wording.
+  No gap provisional (D5 not triggered); violations are findings or candidates, not GAPs, until classified.
+
+## DEC-024: `tau5_proj3` refuted at the start anchor: DEFERRED-003 item 2 discharged on P5, start anchor a refinement finding (AUTO-DECISION)
+- Phase: P5    Rule applied: DEC-003 precedent, then D4 (c); H1–H6 checked (H4: (b) changes τ, not a rule
+  guard, but see Why); no standing answer covers it; D1–D3 not applicable
+- Question: Q-P5-2. Is item 2 discharged by the P5-harness statements plus six projected anchors (the start
+  anchor a refinement finding), or must P3's statement at the start anchor be obtained another way?
+- Options considered: (a) discharged on P5 (seven anchors), P3 by projection at six, start anchor =
+  finding; (b) restrict `tauRuns5` at the start anchor to the run through `r_8_1_2_pickUp`; (c) keep item 2
+  open for P3 at the start anchor until P10.
+- Decision: (a). `tau5_proj3_start` and `thm4_fails₅` stay in the build unchanged and are reported as
+  refinement findings (not GAPs), with plain-language reasons: at the landed pull, the global model's
+  pick-up has a second result, Possession's `r_8_1_2_noCarry_pickUp` (B6 reading I2 through FieldLoc's
+  `discAtPivot`), which the P3 harness cannot produce; and τ's `check` / `pivotEstablished` runs fire Core
+  clauses of modules the legacy model did not have. The report must say "P3's theorem 3 (ii) at the start
+  anchor: not derived (projection refuted)", never that it holds. The builder may add a separately named
+  weaker statement (e.g. `tauProj3ExB`: for each legacy successor some matching τ₅ run projects) as a new
+  definition beside `tauProj3B`; it is reported as a claim only after rules-reviewer APPROVE (DEC-003 (a)).
+  Annotation to DEFERRED-002: theorem 4 as a universal statement on the P5 harness is refuted by
+  `thm4_fails₅` (a result, not deferred); DEFERRED-002 still covers the P2-harness universal statements.
+- Why: as in DEC-003, a false refinement statement is the result. (b) filters out a result that the global
+  model's Core produces under an encoded reading (D1), so the projection would hold only because the
+  finding was removed from the statement, which DEC-003 (b) rejected; it also changes `tauRuns5`, on which
+  the P5 theorems 3 (ii) / 3b rest. (c) is a D8 deferral, but nothing is unfinished: the check ran and
+  failed. D4 (c): (a) keeps the approved statement and the literal clause set. Proof convenience was not
+  considered.
+- Affects: Play/Refine5Proj.lean (no change required), REPORT.md and proposals/P5-stepB-report.md
+  ("Refinement findings": start-anchor projection, theorem 4 at six anchors), DEFERRED-003 item 2 (closed),
+  DEFERRED-002 (annotation). Nothing provisional.
+
 ## DEFERRED-001: Legacy refinement theorem 2 (start: pull, land, pick up)
 - Phase: P2    Rule applied: D8    Revisit in: P5
 - Item: PLAN.md §5.1 theorem 2, "`α` applied to the new state after 'pull, land, pick up'
@@ -597,6 +667,15 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   definition, not prove that the real pull sequence reaches the legacy start. P2 proves
   theorems 1, 3 and 4 against `start₂`; theorem 2 is proved in P5 against the real
   StartOfPlay path from the global `start`. The build is not affected (no `sorry`, H3).
+
+- Status (builder, P5 Step B, 2026-12-12): **discharged via reading R** (DEC-015). `Play/Refinement5.lean`:
+  `theorem2_land` (pull, land, pick up from `start₅ ⟨A, _⟩` reaches a state whose abstraction is
+  `Legacy.start`, through Possession's `r_7_10_land`), `theorem2_B` (receiver B), `theorem2_pickUp`.
+  Under reading L the landing has two further successors (`t2_readingL`: offence B, projection not
+  `start₄`); their abstraction is still `Legacy.start` (`theorem2_readingL`: `alpha₅` forgets the
+  team), so theorem 2 holds under either reading; what needs reading R is `prefix_land`. The claim
+  that reading L never reaches `posStart` is "one step proved by decide; general claim from search
+  evidence, depth 4" (DEFERRED-004).
 
 ## DEFERRED-002: Kernel proofs of refinement theorems 3b and 4 (and of the revised 1 / 3 (ii)) for every state
 - Phase: P2    Rule applied: D8    Revisit in: P3 (after rules-reviewer decides the DEC-003
@@ -616,6 +695,9 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   vacuous until restated (DEC-003). No `sorry` (H3); the build passes.
 - Re-dated (P3 Step B): not discharged in P3, since it needs the P3 refinement (DEFERRED-003
   item 2). Revisit at P10 at the latest.
+- Annotation (arbiter, DEC-024): theorem 4 as a universal statement on the P5 harness is refuted
+  (`thm4_fails₅`, six anchors); that is a result, not deferred. This entry still covers the universal
+  statements on the P2 harness.
 
 ## DEFERRED-003: P3 verification items not done in Step B (carried-gap translation, refinement, search, exact overlap list, G2 / G3 / Inv-P)
 - Phase: P3    Rule applied: D8    Revisit in: P4 Step B (before P4's own harness work)
@@ -704,3 +786,121 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   - Revisit in: P5 Step B (when a global `start` exists, DEFERRED-001). **Firm deadline**
     (rules-reviewer, P4 Step B round 1): items 2 and 5 are discharged, or escalated to the arbiter,
     before the P5 Step B report is handed in; no further deferral by the implementer.
+- Status (builder, P5 Step B, 2026-12-12; firm deadline):
+  - Item 2: **done on the P5 harness, escalated for the P3 projection at one anchor** (DEC-022's
+    condition). `Play/Refine5Anchors.lean`: theorems 3 (ii) and 3b hold at all seven anchors
+    (`anchors₅_ok`, `thm3_anchors₅`, `thm3b_anchors₅`; kernel `decide`, about 25 s per anchor).
+    `Play/Refine5Proj.lean`: theorem 4 holds at `sTen` (`thm4_sTen`) and **fails** at the other six
+    (`thm4_fails₅`, refinement finding: τ's `check` / `pivotEstablished` runs fire Core clauses of
+    modules P2 did not have); `tau5_proj3` holds at six anchors (`tau5_proj3_six`, P3's theorem 3 (ii)
+    derived there, `thm3_P3_anchors`) and **fails** at the start anchor (`tau5_proj3_start`: the B6
+    I2 pick-up alternative, which the P3 harness cannot produce). Escalated: QUESTIONS.md Q-P5-2.
+  - Item 5: **escalated** (not re-deferred): QUESTIONS.md Q-P5-1, with time evidence. In the build:
+    `Stall.asViewP5`, `Stall.assumeBP5`, `Stall.reachableEnv_P2_P5` (`Play/StallAsView5.lean`);
+    G3 / Inv-SP checked by the global search only.
+- Arbiter (DEC-023 / DEC-024 session, 2026-12-12): item 2 **closed** by DEC-024 (discharged on the P5
+  harness; P3 at six anchors by projection; the start anchor and theorem 4 at six anchors are refinement
+  findings). Item 5 **closed** by DEC-023 once its steps 1–2 are done: violated G3 / Inv-P statements are
+  findings with global witnesses; the kernel proofs of the rest are DEFERRED-005.
+
+## DEFERRED-004: Kernel proof of `t2_readingL`'s general claim (reading L never reaches `posStart`)
+- Phase: P5    Rule applied: D8    Revisit in: P10 (with DEFERRED-002)
+- Item: proposal P5 §5.2, "Refinement finding `t2_readingL`": under reading L alone (`Step5` without the
+  reading-R landings `r_7_10_land` / `r_7_12_land`), no state reachable from `start₅ c` has Possession
+  slice `posStart` (the projection `start₄`), proved through an inductive invariant over `Reach5`.
+- What is in the build: the one-step statement `t2_readingL` (`Play/Refinement5.lean`, `decide`: the
+  landing from `airPrefix` has three successors; the two reading-L ones give the disc to the pulling
+  team and do not project to `start₄`), labelled "one step proved by decide; general claim from search
+  evidence, depth k". Search evidence: `scripts/global-search-output.txt`, run G-L (reading-L filter
+  outside Core, from `start₅ A` and `start₅ B`, every representative event): depth 4, 285,400 states,
+  no state with Possession slice `posStart` (about 80 s); depth 5 is estimated at roughly 10× the
+  states (several million; memory-bound on this machine), not run. Reported as "not reached within
+  depth 4", never "unreachable".
+- Reason (time evidence): the invariant ("under L, `pivotReq = afterPull` only with the disc held or
+  caught from a pull") must be preserved by every Possession clause (56) and every global step,
+  i.e. a case split of the size of `core_overlap` (56 clauses × 1,144 events; that proof costs about
+  2.5–3 h CPU over 10 row files on this machine, and a parallel build runs out of memory). This does
+  not fit the P5 budget, which is already spent on DEFERRED-003's firm deadline.
+- Note (Step B): theorem 2 itself does **not** depend on the reading: `alpha₅` forgets the team, so
+  every landing successor abstracts to `Legacy.start` (`theorem2_readingL`, `Play/P5Witness.lean`).
+  What rests on reading R is `prefix_land` (the P2–P4 stand-in starts), which this item concerns.
+- Arbiter check (DEC-023 / DEC-024 session, 2026-12-12): a legitimate D8 deferral. The item is a
+  verification artefact; the time evidence is item-specific (the G-L run is in
+  `scripts/global-search-output.txt` line 1: depth 4, 285,400 states, no `posStart`; reading R reaches
+  `posStart` at depth 2, so the bound is meaningful) and the proof-size evidence is the measured
+  `core_overlap` cost. Conditions: no report states that reading L "cannot" reach `posStart`; the only
+  claim resting on reading R is `prefix_land`, and it is labelled so; theorem 2 is reported as holding
+  under both readings (`theorem2_readingL`).
+
+## DEFERRED-005: Kernel proofs of G3 (widened AS-view) and Inv-P over `Reach5` (the statements not violated in the global search)
+- Phase: P5    Rule applied: D8 (by the arbiter, DEC-023)    Revisit in: P10 (one proof session with
+  DEFERRED-002 and DEFERRED-004)
+- Item: inductive invariants over `Reach5` for G3 (Possession's produced StallCount view satisfies
+  `Stall.asViewP5`) and the restated Inv-P statements that the global search (DEC-023 step 1) does not
+  violate.
+- What is in the build: `Stall.asViewP5`, `Stall.assumeBP5`, `Stall.reachableEnv_P2_P5`
+  (`Play/StallAsView5.lean`); search evidence from `scripts/GlobalSearch.lean` (bounded depth, reported
+  as "not violated within depth k", never "holds"); witnesses for every violated statement (DEC-023 step 2).
+- Reason (time evidence, Q-P5-1): preservation needs every clause of Calls (53), StartOfPlay (8),
+  Possession (56), FieldLoc (35), Score (2) and StallCount (36) on the invariants' fields; the Possession
+  part is at least the `core_overlap` split (56 × 1,144), measured at about 2.5–3 h CPU over 10 row files
+  with a parallel build running out of memory on this machine (12 cores, 15 GB). No `sorry` (H3); the
+  build passes. Module verdicts that assume G3 / Inv-P stay labelled conditional.
+- Step B status (P5 round 2, 2026-12-12): DEC-023 steps 1–2 done. `scripts/GlobalSearch.lean`
+  (`g3InvViolations`; G-pre depth 5, G-seed / G-goal depth 4) finds five violated statements, each with a kernel witness from
+  `start₅` in `Play/P5Candidates.lean`: G3 AS-view (`wG3_asView`), `pivotAfterTurnover` → no pivot
+  requirement (`wG3_pAT`), `retrievalWarned` → pivot requirement (`wG3_warn`), Inv-P awarded → turnover
+  pivot requirement (`wInvP_award`), Inv-P call snapshot → Calls slot pending (`wInvP_snap`). Not violated
+  within the bound, and so the remaining scope of this item: `pcall = atTen → awarded`, `firstPossessor →
+  held, or designated and loose`, `checkRequired → dead`.
+
+## DEFERRED-006: Global search G-pre at depth 6 (Step A's budget)
+- Phase: P5    Rule applied: D8    Revisit in: P10 (with DEFERRED-005; or earlier on a larger machine)
+- Item: the bounded global search from `start₅` (`scripts/GlobalSearch.lean`, run G-pre) at Step A's
+  depth 6. Done in P5: G-pre at depth 5 (layer on; the layer-off run is identical because no goal is
+  reached within 5 steps, which the run checks: "goal-scored observations: 0"), G-seed and G-goal at
+  Step A's depth 4, G-L at depth 4. Every claim resting on the search says "within depth k".
+- Reason (time evidence, measured on this machine, one thread): G-pre has 329,804 states at depth 4
+  (about 11 min) and 2,903,346 states at depth 5 (44.4 million edges; about 1 h 45 min; peak resident
+  memory about 0.71 GB, i.e. about 0.25 KB per state). The growth per level is 8.8×, so depth 6 is
+  about 25 million states: about 15 hours per layer setting and about 6 GB. At depth 6 goals are
+  reachable (a goal needs at least six events from the start), so the layer-off run is no longer
+  identical: about 30 hours in total. Memory fits (15 GB); time is the bound.
+- Correction of the earlier estimate (P5 report, round 2: "about 20 h and well over 15 GB" / "about
+  15 h and 15 GB per setting"): both scaled linearly from small runs (177 MB at 329,804 states, about
+  0.54 KB per state including the run's fixed overhead; 950 MB at 1.9 million states) and assumed a
+  tenfold growth per level. The depth-5 measurement (0.25 KB per state, growth 8.8×) replaces them.
+
+## DEC-025: 7.8 reading R-b is not in the text: `r_7_8_oob` removed from Core (revision of DEC-016)
+- Phase: P5    Rule applied: D1 (its "never strengthen 'if' into 'only if'" clause), then D2; CLAUDE.md
+  convention 1; H1–H6 checked (H4, H5 see Why); no standing answer covers it
+- Question: rules-reviewer escalation from the fresh refuter (proposals/P5-refutation.md, addendum,
+  GAP-021). Is R-b ("a pull caught by an out-of-bounds receiver: play continues") a reading the text
+  supports, or not in the text?
+- Options considered: (a) keep R-b in Core (DEC-016 unchanged); (b) remove `r_7_8_oob` from Core and
+  re-add it as a switchable non-Core layer; (c) remove it from Core, no layer.
+- Decision: (c). `Pos.Core.r_7_8_oob`, its guard `g_r_7_8_oob` and `Clause.r_7_8_oob` are removed; `r_7_8`
+  (R-a) is kept unchanged. No replacement layer.
+- Why: 7.8 has one consequent: "If an offensive player, in-bounds or out-of-bounds, touches the disc ...
+  and the offensive team fails to subsequently establish possession, that is a turnover". A clause whose
+  effect is "no turnover, nothing changes" (`r_7_8_oob` returns `s`) can only come from reading that "if"
+  as "only if", which D1 forbids, so R-b is not a second reading of 7.8 and D1 does not keep it; "in-bounds
+  or out-of-bounds" only qualifies whose touch counts (cf. 7.12 "without first touching ... an offensive
+  player"). No other clause says play continues after an out-of-bounds catch: 11.4 says the opposite ("out-
+  of-bounds turnovers, and no catch is deemed to have occurred"), and 7.9's "nearest to where possession is
+  established" is met by 11.3.2 (caught in bounds, then out), where the disc never goes out. So the text is
+  silent on R-b (D2): transcribe nothing. (b) is rejected: D2 allows only silence defaults in layers, and
+  here 11.4 is not silent, so a layer would be an invented rule, not a default. H4: no transcribed meaning
+  changes (`r_7_8` and `r_11_4` untouched; the removed clause was an inference, not a transcription);
+  removing it also removes a determinism failure, which was not considered (decided on the text alone).
+  H5: GAP-021 stays; its reclassification needs D6 (refuter verdict "refuted" with quotes exists; rules-
+  reviewer APPROVE still required).
+- Affects: Play/Possession.lean (constructor, guard, `Clause` tag, `Clause.all`, `all_length` 56 -> 55,
+  docstring list), every Possession Core/candidates/overlap file citing `r_7_8_oob` (PossOverlap*,
+  PossStage, PossProps, PossWitness, Start, FieldWitness, FieldPrecedence, P5Witness, P5Precedence);
+  `wK15` re-stated with the one result `[r_11_4]`, `K15_prec` and `F25_competitor_P5` withdrawn (P4's
+  `F25_no_competitor` re-checked on P5); search outputs regenerated; COVERAGE.md 7.8 row drops
+  `r_7_8_oob`; REPORT.md F25/K15 paragraph; GAP-021 (Lean evidence, "Provisional on" now DEC-009 and
+  DEC-025, D6 note). Whether `r_7_8` should also fire on the caught-out-of-bounds pull (11.4 "no catch is
+  deemed" + 7.8) is not decided here; it needs its own proposal.
+

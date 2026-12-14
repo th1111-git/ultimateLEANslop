@@ -167,8 +167,9 @@ def stallOutIncompleteEffected : PCall → Option Bool
 
 /-! ## Clauses -/
 
-/-- One tag per Core constructor (50; P4 touch T-P2 adds `r_11_4`, `r_8_1_2_noCarry_pickUp`,
-`r_8_1_2_noCarry_catch`). -/
+/-- One tag per Core constructor (55; P4 touch T-P2 adds `r_11_4`, `r_8_1_2_noCarry_pickUp`,
+`r_8_1_2_noCarry_catch`; P5 touch T-P1 adds `r_7_1`, `r_7_8`, `r_7_10_land`, `r_7_12_land`,
+`r_4_5`; DEC-025 removed 7.8's reading R-b, `r_7_8_oob`). -/
 inductive Clause
   | def_throw | r_12_1 | r_12_1_1 | def_catch_end | r_12_2 | r_12_3
   | r_13_1_1 | r_13_1_1_1 | r_13_1_1_1_pull | r_13_1_2 | r_13_1_3 | r_13_1_4 | r_8_1
@@ -182,6 +183,7 @@ inductive Clause
   | r_1_12_disc | r_16_2_4_2_1_current | r_16_2_4_2_1_passer | r_16_2_4_1_stands
   | r_15_9_1_stands | r_16_3_stands
   | r_11_4 | r_8_1_2_noCarry_pickUp | r_8_1_2_noCarry_catch
+  | r_7_1 | r_7_8 | r_7_10_land | r_7_12_land | r_4_5
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -196,11 +198,12 @@ def Clause.all : List Clause :=
    .fact_callMade, .fact_turnoverAccepted, .fact_retracted,
    .r_1_12_disc, .r_16_2_4_2_1_current, .r_16_2_4_2_1_passer, .r_16_2_4_1_stands,
    .r_15_9_1_stands, .r_16_3_stands,
-   .r_11_4, .r_8_1_2_noCarry_pickUp, .r_8_1_2_noCarry_catch]
+   .r_11_4, .r_8_1_2_noCarry_pickUp, .r_8_1_2_noCarry_catch,
+   .r_7_1, .r_7_8, .r_7_10_land, .r_7_12_land, .r_4_5]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 50 := by decide
+theorem Clause.all_length : Clause.all.length = 55 := by decide
 
 /-! ## Guards and effects, one pair per clause -/
 
@@ -505,6 +508,51 @@ def e_r_8_1_2_noCarry_catch : Slice :=
   | .caught .defence .pass => { e_r_13_1_2 s with pivotReq := .none }
   | _ => { e_r_12_2 v s with pivotReq := .none }
 
+/-! ### P5 (proposal P5 §1.1, §1.3, §1.4; touch T-P1) -/
+
+/-- 7.1 (`r_7_1`): the pull is released from a disc not in play. -/
+def g_r_7_1 : Bool :=
+  match e, s.disc with
+  | .pullReleased, .notInPlay => true
+  | _, _ => false
+/-- The pull is in the air, untouched; the puller (the team that is not the receiving offence,
+K13) is the last thrower (Definitions "Thrower": "the player who has just thrown the disc"). -/
+def e_r_7_1 : Slice :=
+  { s with disc := .inAir (.pull false), lastThrower := some s.offence.other, prevThrower := none }
+
+/-- 7.8 reading R-a (`r_7_8`, DEC-016): the pull touched by the offence comes down or goes out. -/
+def g_r_7_8 : Bool := (isDown e || e == .discOut) && s.disc == .inAir (.pull true)
+
+/-- 7.10, possession half (`r_7_10_land`, DEC-015 reading R): the untouched pull lands on the
+playing field. -/
+def g_r_7_10_land : Bool :=
+  match e, s.disc with
+  | .discDown z, .inAir (.pull false) => z != .out
+  | _, _ => false
+
+/-- 7.12, possession half (`r_7_12_land`, DEC-015 reading R): the untouched pull lands
+out-of-bounds. -/
+def g_r_7_12_land : Bool :=
+  match e, s.disc with
+  | .discOut, .inAir (.pull false) => true
+  | .discDown .out, .inAir (.pull false) => true
+  | _, _ => false
+
+/-- The receiving team keeps the disc, which lies on the ground; it must be carried to the pivot
+location (8.1.2 "after the pull"). -/
+def e_r_7_land : Slice := { s with disc := .onGround true, pivotReq := .afterPull }
+
+/-- 4.5 (`r_4_5`): the next point starts (DEC-012), from a goal state (DEC-014: `newPointDue`),
+with the scoring team recorded (DEC-020). -/
+def g_r_4_5 : Bool :=
+  match e with
+  | .pointStarts => v.newPointDue && v.scorer.isSome
+  | _ => false
+def e_r_4_5 : Slice :=
+  match v.scorer with
+  | some sc => freshPoint sc.other
+  | none => s
+
 end GuardsEffects
 
 /-! ## Core: the transcribed clauses (proposal §1, §4)
@@ -803,6 +851,43 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   | r_8_1_2_noCarry_catch {v : View} {s : Slice} {e : Event} {i : Input}
       (h : g_r_8_1_2_noCarry_catch s e = true) :
       Core .r_8_1_2_noCarry_catch v s e i (e_r_8_1_2_noCarry_catch v s)
+  /-- 7.1: "At the start of the game, after half-time or after a score, play commences with a throw by
+  the defence, called a “pull”." Definitions, "Pull": "The throw by the defence to the offence
+  that starts play at the beginning of a half or after a goal. The pull is not considered a
+  legal pass." (P5; 8.1.1's `notInPlay` is left here. The receiving team is `offence` before
+  the release, K13.) -/
+  | r_7_1 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_7_1 s e = true) :
+      Core .r_7_1 v s e i (e_r_7_1 s)
+  /-- 7.8: "If an offensive player, in-bounds or out-of-bounds, touches the disc before it hits
+  the ground, and the offensive team fails to subsequently establish possession, that is a
+  turnover (a “dropped pull”)." Reading R-a (DEC-016): the dropped-pull turnover (the same
+  result as 13.1.4), also when the touched pull goes out. -/
+  | r_7_8 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_7_8 s e = true) :
+      Core .r_7_8 v s e i (e_r_13_1_1 s)
+  -- DEC-025: 7.8's former reading R-b (`r_7_8_oob`: "a pull caught out of bounds, play
+  -- continues") is not in the text (it reads 7.8's "if" as "only if") and is removed; 11.4 governs.
+  /-- 7.10 (possession half, DEC-015 reading R): "If the disc initially contacts the playing field
+  and never becomes out-of-bounds, the thrower must establish a pivot point where the disc stops,
+  even if that pivot point is in their defending end zone." With 8.5 "after the pull, an
+  offensive player must move ... to directly retrieve the disc" and Definitions, "Possession of
+  the disc": "picked up, or is given to them, after a turnover, pull, or stoppage": the receiving
+  team keeps the disc. GAP-020 (K14 = B4): beside `r_13_1_1` (reading L). -/
+  | r_7_10_land {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_7_10_land s e = true) :
+      Core .r_7_10_land v s e i (e_r_7_land s)
+  /-- 7.12 (possession half, DEC-015 reading R): "If the disc contacts the out-of-bounds area
+  without first touching the playing field or an offensive player, the thrower may establish a
+  pivot point either at the brick mark closest to their defending end zone, or at the location on
+  the central zone closest to where the disc went out-of-bounds (Section 11.8)." (The
+  receiving team keeps the disc. GAP-020 (K14): beside `r_13_1_3` / `r_13_1_1`.) -/
+  | r_7_12_land {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_7_12_land s e = true) :
+      Core .r_7_12_land v s e i (e_r_7_land s)
+  /-- 4.5: "After a goal is scored, and the game has not been won or half time has not been
+  reached: 4.5.1. the next point starts immediately; ... 4.5.3. the team that scored becomes
+  defence and pulls next." (DEC-012: on `pointStarts`; DEC-020: the team
+  that scored is Score's recorded `scorer`; the receiving team is `offence`, K13.) 8.1.1:
+  "After the start of a point, until the pull is released" (`notInPlay`). -/
+  | r_4_5 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_4_5 v e = true) :
+      Core .r_4_5 v s e i (e_r_4_5 v s)
 
 /-! ## The executable version -/
 
@@ -858,6 +943,11 @@ def guard : Clause → View → Slice → Event → Input → Bool
   | .r_11_4, _, s, e, _ => g_r_11_4 s e
   | .r_8_1_2_noCarry_pickUp, v, s, e, _ => g_r_8_1_2_noCarry_pickUp v s e
   | .r_8_1_2_noCarry_catch, _, s, e, _ => g_r_8_1_2_noCarry_catch s e
+  | .r_7_1, _, s, e, _ => g_r_7_1 s e
+  | .r_7_8, _, s, e, _ => g_r_7_8 s e
+  | .r_7_10_land, _, s, e, _ => g_r_7_10_land s e
+  | .r_7_12_land, _, s, e, _ => g_r_7_12_land s e
+  | .r_4_5, v, _, e, _ => g_r_4_5 v e
 
 /-- The effect of each clause. -/
 def eff : Clause → View → Slice → Event → Input → Slice
@@ -911,6 +1001,11 @@ def eff : Clause → View → Slice → Event → Input → Slice
   | .r_11_4, _, s, _, _ => e_r_11_4 s
   | .r_8_1_2_noCarry_pickUp, _, s, _, _ => e_r_8_1_2_noCarry_pickUp s
   | .r_8_1_2_noCarry_catch, v, s, _, _ => e_r_8_1_2_noCarry_catch v s
+  | .r_7_1, _, s, _, _ => e_r_7_1 s
+  | .r_7_8, _, s, _, _ => e_r_13_1_1 s
+  | .r_7_10_land, _, s, _, _ => e_r_7_land s
+  | .r_7_12_land, _, s, _, _ => e_r_7_land s
+  | .r_4_5, v, s, _, _ => e_r_4_5 v s
 
 /-- The executable version of each constructor: `fire c v s e i = some s'` iff
 `Core c v s e i s'` (`core_iff`). -/

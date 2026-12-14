@@ -753,7 +753,7 @@ Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer 
 - DEC-013 (P5, D4 (a), AUTO-DECISION): E-P5-2, StartOfPlay's point stage is the derived `Start.stage`, not a stored field; nothing provisional.
 - DEC-014 (P5, D4 (a), (b), AUTO-DECISION): E-P5-3, no same-event StartOfPlay remedy signal; `newPoint_sync` must be proved and the 7.5.1 restart (`SP.r_7_5_1_restart` / `SC.r_7_5_1_check`) gets a sync theorem or its mismatches are findings; K8, K9 provisional.
 - DEC-015 (P5, D1, not an AUTO-DECISION): E-P5-4, untouched landed pull: retention `r_7_10_land` / `r_7_12_land` beside 13.1.1 / 13.1.3; K14 (= B4) Core contradiction; landing-prefix witnesses not provisional on it.
-- DEC-016 (P5, D1): E-P5-5, 7.8 readings R-a and R-b both encoded; `r_7_8_oob` asserts only "no turnover"; K15 provisional on DEC-009.
+- DEC-016 (P5, D1): E-P5-5, 7.8 readings R-a and R-b both encoded; `r_7_8_oob` asserts only "no turnover"; K15 provisional on DEC-009. Revised by DEC-025.
 - DEC-017 (P5, D1): E-P5-6, 7.5.1 "as if a time-out" readings R-full and R-proc both encoded; allotment stays P6 (Q1).
 - DEC-018 (P5, S2 then D2): E-P5-7, stub `gameGoesOn := true` only in the `newPointDue` projection, never in a Core guard; limitation K18; P9 replaces it.
 - DEC-019 (P5, D2 then D4 (c), AUTO-DECISION): E-P5-8, `AfterGoal` stays a switchable layer, admits `pointStarts` and `substitute`, on by default; every verdict states the setting; K1 and QP5-afterGoal / §4.6 group 2 provisional.
@@ -763,3 +763,8 @@ Arbiter decisions are recorded in `DECISIONS.md` (DEC-NNN), each with a pointer 
 - DEFERRED-001 (P2, D8, revisit P5): refinement theorem 2 (§5.1, pull/land/pick up = `Legacy.start`) moved to P5, since StartOfPlay does not exist before P5.
 - DEFERRED-002 (P2, D8, revisit P3, re-dated to P10 in P3 Step B): universal kernel proofs of refinement theorems 3b and 4 (and of `Theorem1R` / `Theorem3iiR` if approved); the refuted theorems 1 and 3 (ii) are results, not deferred.
 - DEFERRED-003 (P3, D8, revisit P4 Step B): PlayGaps3, Refinement3, PossSearch, exact `core_overlap`, G2/G3/Inv-P; legitimate D8 only once per-item budget evidence is added (arbiter annotation).
+- DEFERRED-004 (P5, D8, revisit P10; arbiter-checked in DEC-023/024 session): kernel proof that reading L never reaches `posStart`; search evidence depth 4 only; only `prefix_land` rests on reading R.
+- DEC-023 (P5, DEC-003 precedent then D8, AUTO-DECISION): Q-P5-1, add G3 (`asViewP5`) / Inv-P checks to `GlobalSearch.lean`; violated statements become findings with `start₅` witnesses; kernel proofs of the rest are DEFERRED-005; DEFERRED-003 item 5 closed.
+- DEC-024 (P5, DEC-003 precedent then D4 (c), AUTO-DECISION): Q-P5-2, DEFERRED-003 item 2 discharged on P5; `tau5_proj3_start` and `thm4_fails₅` are refinement findings; restricting `tauRuns5` rejected; P3 3 (ii) at the start anchor "not derived".
+- DEFERRED-005 (P5, D8 via DEC-023, revisit P10): kernel proofs over `Reach5` of the G3 / Inv-P statements not violated in the global search.
+- DEC-025 (P5, D1 "no if->only if" then D2; revises DEC-016): 7.8 R-b not in the text; `r_7_8_oob` removed from Core, no layer; R-a kept; GAP-021 kept, reclassification pending D6 reviewer APPROVE.

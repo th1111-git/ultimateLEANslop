@@ -159,9 +159,58 @@ def turnoverResult (v : View) (s : Slice) (e : Event) (i : Input) : Slice :=
     { restartCount s 1 with pending := some (snapshot v s (StallClass.ofEvent e)) }
   else (restartCount s 1)
 
+/-! ## P5 guards and effects (proposal P5 §1.1, §1.3 row 20; touch T-S1) -/
+
+/-- 4.5 (`r_4_5`): the next point starts (DEC-012, DEC-014). -/
+def g_r_4_5 (v : View) (e : Event) : Bool :=
+  match e with
+  | .pointStarts => v.newPointDue
+  | _ => false
+
+/-- Calls resolved a false start called by the defence as accepted (7.5.1 "If the defence
+chooses to call a false start", QP1-1: the remedy applies at the resolution). -/
+def fsAccepted (i : Input) : Bool :=
+  match i.1.2 with
+  | .resolved (.violation .falseStart) (some .defence) _ .accepted _ => true
+  | _ => false
+
+/-- The thrower has established a pivot (7.5.1 "the thrower must establish a pivot point"): the
+disc is held and no pivot is required. The same test as StartOfPlay's `Start.pivotDone`. -/
+def pivotDone (v : View) : Bool := v.disc.isHeld && !v.pivotRequired
+
+/-- 7.5.1 (`r_7_5_1`): the restart "as if a time-out had been called" opens a time-out snapshot,
+at the resolution if the pivot is already established, or when it is established. -/
+def g_r_7_5_1 (v : View) (e : Event) (i : Input) : Bool :=
+  match e with
+  | .respond .accept => fsAccepted i && pivotDone v
+  | .pivotEstablished _ => v.fsAwaitPivot
+  | _ => false
+def e_r_7_5_1 (v : View) (s : Slice) : Slice := { s with pending := some (snapshot v s .timeOut) }
+
+/-- Calls checked the disc in. -/
+def checkedInB (i : Input) : Bool :=
+  match i.1.2 with
+  | .checkedIn _ => true
+  | _ => false
+
+/-- 20.3.6 applied at the check-in (reading R-proc of DEC-017): "The stall count restarts at
+maximum nine (9). However if the marker has been switched, the stall count restarts at
+“Stalling one (1)”." -/
+def res751 (v : View) (s : Slice) : Option Slice :=
+  s.pending.bind fun p =>
+    if p.cls == .timeOut then
+      if v.markerSwitchedInTO then some (restart s 1) else (maxN? 9 p.x).map (restart s)
+    else none
+
+def g_r_7_5_1_check (v : View) (s : Slice) (e : Event) (i : Input) : Bool :=
+  (match e with
+   | .check _ _ => true
+   | _ => false) && checkedInB i && v.fsRestart && (res751 v s).isSome
+def e_r_7_5_1_check (v : View) (s : Slice) : Slice := (res751 v s).getD s
+
 /-! ## Clauses -/
 
-/-- One tag per Core constructor (33). -/
+/-- One tag per Core constructor (36 since P5). -/
 inductive Clause
   | r_9_1 | r_9_1_pivotAfterTurnover | r_9_4_leave | fact_markerReturns | r_9_4_switch
   | r_9_4_sub | r_19_3_1 | fact_positioning | r_9_4_completion | r_9_4_turnover
@@ -170,6 +219,7 @@ inductive Clause
   | r_13_4_1_defBreach | r_13_4_1_contested | r_15_9_3_def | r_15_9_3_off
   | r_15_11_def | r_15_11_off | r_17_6_1_3 | r_18_1_3 | r_18_2_5_2
   | fact_timeOut | r_20_3_6 | r_20_3_6_switch | fact_catchDisc
+  | r_4_5 | r_7_5_1 | r_7_5_1_check
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -179,11 +229,12 @@ def Clause.all : List Clause :=
    .r_9_5_1, .r_9_5_2, .r_9_5_3, .r_9_5_4, .r_9_5_5, .r_9_5_5_2, .r_19_1_2_timeOut,
    .r_13_4_1_defBreach, .r_13_4_1_contested, .r_15_9_3_def, .r_15_9_3_off,
    .r_15_11_def, .r_15_11_off, .r_17_6_1_3, .r_18_1_3, .r_18_2_5_2,
-   .fact_timeOut, .r_20_3_6, .r_20_3_6_switch, .fact_catchDisc]
+   .fact_timeOut, .r_20_3_6, .r_20_3_6_switch, .fact_catchDisc,
+   .r_4_5, .r_7_5_1, .r_7_5_1_check]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 33 := by decide
+theorem Clause.all_length : Clause.all.length = 36 := by decide
 
 /-! ## Core: the transcribed clauses (proposal §4)
 
@@ -424,6 +475,25 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   | r_20_3_6_switch {v : View} {s : Slice} {i : Input} {p : PendingSC}
       (hp : s.pending = some p) (hc : p.cls = .timeOut) (hsw : v.markerSwitchedInTO = true) :
       Core .r_20_3_6_switch v s .timeOutEnds i (restart s 1)
+  /-- 4.5: "After a goal is scored, and the game has not been won or half time has not been
+  reached: 4.5.1. the next point starts immediately; ..." (P5; DEC-012, DEC-014): the count of the new
+  point has not started (9.1 "counting from one"). -/
+  | r_4_5 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_4_5 v e = true) :
+      Core .r_4_5 v s e i init
+  /-- 7.5.1: "If the defence chooses to call a false start, the thrower must establish a pivot
+  point as per 7.9, 7.10, 7.11, or 7.12 and then play restarts as soon as possible as if a time-out
+  had been called at that location." Both readings of DEC-017 start here: the snapshot of a
+  time-out (20.3.6's "maximum nine" needs the count; GAP-003, K9: at the start of a point no
+  number has been uttered, GAP-003). Reading R-full continues with `r_20_3_6` at `timeOutEnds`;
+  reading R-proc with `r_7_5_1_check` at the check-in. -/
+  | r_7_5_1 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_7_5_1 v e i = true) :
+      Core .r_7_5_1 v s e i (e_r_7_5_1 v s)
+  /-- 7.5.1 (as above), reading R-proc (DEC-017): the restart procedure of a time-out (20.3.2–
+  20.3.6) applies at the check-in: 20.3.6 "The stall count restarts at maximum nine (9). However
+  if the marker has been switched, the stall count restarts at “Stalling one (1)”." -/
+  | r_7_5_1_check {v : View} {s : Slice} {e : Event} {i : Input}
+      (h : g_r_7_5_1_check v s e i = true) :
+      Core .r_7_5_1_check v s e i (e_r_7_5_1_check v s)
 
 /-! ## The executable version of each constructor -/
 
@@ -574,6 +644,15 @@ def fire_r_20_3_6_switch (v : View) (s : Slice) : Event → Input → Option Sli
     s.pending.bind fun p => guardIf (p.cls == .timeOut && v.markerSwitchedInTO) (restart s 1)
   | _, _ => none
 
+def fire_r_4_5 (v : View) (_ : Slice) (e : Event) (_ : Input) : Option Slice :=
+  guardIf (g_r_4_5 v e) init
+
+def fire_r_7_5_1 (v : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
+  guardIf (g_r_7_5_1 v e i) (e_r_7_5_1 v s)
+
+def fire_r_7_5_1_check (v : View) (s : Slice) (e : Event) (i : Input) : Option Slice :=
+  guardIf (g_r_7_5_1_check v s e i) (e_r_7_5_1_check v s)
+
 /-- The executable version of each constructor: `fire c v s e i = some s'` iff
 `Core c v s e i s'` (`core_iff`). -/
 def fire : Clause → View → Slice → Event → Input → Option Slice
@@ -610,5 +689,8 @@ def fire : Clause → View → Slice → Event → Input → Option Slice
   | .r_20_3_6 => fire_r_20_3_6
   | .r_20_3_6_switch => fire_r_20_3_6_switch
   | .fact_catchDisc => fire_fact_catchDisc
+  | .r_4_5 => fire_r_4_5
+  | .r_7_5_1 => fire_r_7_5_1
+  | .r_7_5_1_check => fire_r_7_5_1_check
 
 end UltimateLEAN.Play.Stall

@@ -48,6 +48,11 @@ inductive VioCat
   | travel
   | offside
   | other
+  /-- P5 (Step B deviation, D4; see the P5 Step B report): 7.5.1 "If the defence chooses to
+  call a false start" is read at the resolution, so the resolved kind must name it. No Calls
+  clause tests it (every Calls guard reads `.violation _`, `.marking`, `.travel` or
+  `.offside`), so Calls' behaviour is unchanged. -/
+  | falseStart
   deriving DecidableEq, Repr
 
 /-- The stop-relevant projection of a call type (15 values). It keeps exactly the
@@ -97,6 +102,7 @@ def _root_.UltimateLEAN.Play.ViolationKind.cat : ViolationKind → VioCat
   | .marking _ => .marking
   | .travel => .travel
   | .offside => .offside
+  | .falseStart => .falseStart
   | _ => .other
 
 /-- The projection of a call type onto `SlotKind`. -/
@@ -183,6 +189,11 @@ structure CallsView where
   checkPendingElsewhere : Bool
   goalScored : Bool
   completedPass : Bool
+  /-- P5 (proposal P5 §3.3, §4.1; DEC-014, DEC-018): 4.5's condition "After a goal is scored,
+  and the game has not been won or half time has not been reached", projected by the harness from
+  Score's goal and the Game stub (`false` in the P1–P4 harnesses). Step B: a Calls view field
+  (the proposal read `goalScored`), so that every `r_4_5` guard reads the same bit. -/
+  newPointDue : Bool := false
   deriving DecidableEq, Repr
 
 def DiscView.isInAir : DiscView → Bool
@@ -335,7 +346,7 @@ def resolvedOut (v : CallsView) (p : PendingCall) (r : Resolution) (d : Directiv
 
 /-! ## Clauses -/
 
-/-- One tag per Core constructor (52; `r_13_4_2` added in P3, DEC-005). -/
+/-- One tag per Core constructor (53; `r_13_4_2` added in P3, DEC-005; `r_4_5` in P5). -/
 inductive Clause
   | r_16_1_call | r_16_1_attempt | r_19_2_1 | r_15_2 | r_13_3_call | r_13_2_stop | r_14_2_call
   | r_15_7 | r_18_1_4 | r_18_2_6 | r_19_1_6 | r_16_2_2 | r_16_2_3_called | r_16_2_3_occurs
@@ -346,6 +357,7 @@ inductive Clause
   | r_18_2_8 | r_13_3_contest | r_13_4_2 | r_14_2_contest | r_15_11 | r_14_2_retract | r_16_3_1 | r_16_3_2
   | r_15_9_1 | r_15_9_2 | r_1_12 | r_13_3_unresolved
   | r_10_4 | r_10_5_warning | r_10_5_discIn | r_10_6_1_1 | r_10_6_1_2 | r_10_6_2
+  | r_4_5
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -357,11 +369,11 @@ def Clause.all : List Clause :=
    .q4_accept, .r_18_2_5, .r_17_6_1_3, .r_15_10, .r_18_1_2, .r_18_1_2_contactReading,
    .r_18_2_8, .r_13_3_contest, .r_13_4_2, .r_14_2_contest, .r_15_11, .r_14_2_retract, .r_16_3_1, .r_16_3_2,
    .r_15_9_1, .r_15_9_2, .r_1_12, .r_13_3_unresolved,
-   .r_10_4, .r_10_5_warning, .r_10_5_discIn, .r_10_6_1_1, .r_10_6_1_2, .r_10_6_2]
+   .r_10_4, .r_10_5_warning, .r_10_5_discIn, .r_10_6_1_1, .r_10_6_1_2, .r_10_6_2, .r_4_5]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 52 := by decide
+theorem Clause.all_length : Clause.all.length = 53 := by decide
 
 /-! ## Core: the transcribed clauses (proposal §4)
 
@@ -743,6 +755,14 @@ inductive Core : Clause → CallsView → CallsSlice → Event → CallsSlice �
       (hs : s.slot = none) (hd : v.disc.isOnGround = true) :
       Core .r_10_6_2 v s (.check .groundDiscIn w) (checkedIn s)
         (.checkedIn (s.verifiedO && s.verifiedD))
+  /-- 4.5: "After a goal is scored, and the game has not been won or half time has not been
+  reached: 4.5.1. the next point starts immediately; ..." (P5; DEC-012: the start of the point
+  is the input event `pointStarts`; DEC-014: every module resets its own slice through its own
+  `r_4_5`, all reading `newPointDue`, `newPoint_sync`). Calls' slice returns to `init` (P1 §8:
+  "P5 must reset Calls' slice at the start of a point"). GAP-014 (K1): a contested or
+  retracted goal call still pending (14.2 "play must restart with a check") is discarded. -/
+  | r_4_5 {v : CallsView} {s : CallsSlice} (h : v.newPointDue = true) :
+      Core .r_4_5 v s .pointStarts init .quiet
 
 /-! ## Executable clauses -/
 
@@ -1102,6 +1122,10 @@ def fire_r_10_6_2 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlic
       (checkedIn s, .checkedIn (s.verifiedO && s.verifiedD))
   | _ => none
 
+def fire_r_4_5 (v : CallsView) (_ : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
+  | .pointStarts => guardIf v.newPointDue (init, .quiet)
+  | _ => none
+
 /-- The executable version of each constructor: `fire c v s e = some (s', o)` iff
 `Core c v s e s' o` (`core_iff`). -/
 def fire : Clause → CallsView → CallsSlice → Event → Option (CallsSlice × CallOutcome)
@@ -1157,5 +1181,6 @@ def fire : Clause → CallsView → CallsSlice → Event → Option (CallsSlice 
   | .r_10_6_1_1 => fire_r_10_6_1_1
   | .r_10_6_1_2 => fire_r_10_6_1_2
   | .r_10_6_2 => fire_r_10_6_2
+  | .r_4_5 => fire_r_4_5
 
 end UltimateLEAN.Play.Calls

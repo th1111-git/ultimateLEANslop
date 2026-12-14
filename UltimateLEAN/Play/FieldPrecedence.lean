@@ -153,6 +153,9 @@ theorem F25_pull_incl (v : Possession.View) (s : Possession.Slice) (i : Possessi
     Possession.g_r_11_4 s .discOut = true := by
   simp [Possession.g_r_11_4, hs]
 
+/-- P4's statement, re-checked on the P5 model. In P5 round 2 it was false (7.8's reading R-b,
+`r_7_8_oob`, competed with `r_11_4`; `F25_competitor_P5`); DEC-025 removed `r_7_8_oob` from Core and
+`F25_competitor_P5` is withdrawn, so P4's statement holds again. -/
 theorem F25_no_competitor :
     let g := witAir [ev (.catchDisc .offence)]
     ((callsC .full g (.inl .discOut)).all fun x =>

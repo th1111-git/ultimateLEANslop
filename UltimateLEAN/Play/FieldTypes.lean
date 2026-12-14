@@ -177,6 +177,8 @@ structure View where
   pcall : PCall
   acceptedTurnover : Bool
   uncalledTurnover : Bool
+  /-- P5 (DEC-014, DEC-018): 4.5's condition, projected by the harness (`false` in P4). -/
+  newPointDue : Bool := false
   deriving DecidableEq, Repr
 
 /-- The view projected from Possession's slice. -/
@@ -192,14 +194,29 @@ end Loc
 
 namespace Score
 
-/-- The Score slice: 14.1 / 14.4. -/
+/-- The Score slice: 14.1 / 14.4. P5 (DEC-020): `goal` records the team that scored ("the team
+that scored", 4.5.3), `none` while no goal has been scored in the point (3 values; P4 had a
+`Bool`, now `goal.isSome`). -/
 structure Slice where
-  goal : Bool
+  goal : Option Team
   deriving DecidableEq, Repr
 
+/-- Score's view of Possession's pre-state. `offence` (P5, DEC-020): the team in possession, to
+record the scoring team at the goal. `newPointDue` (P5, DEC-014 / DEC-018): the harness's
+projection of 4.5's condition (`false` in the P4 harness). -/
 structure View where
   disc : DiscState
+  offence : Team := .A
+  newPointDue : Bool := false
   deriving DecidableEq, Repr
+
+/-- DEC-020: the team whose player established possession on the goal: the catcher's team (an
+offensive or simultaneous catch: the offence, 12.3; a defender's catch, the Callahan case F23:
+the other team). -/
+def View.scorer (v : View) : Team :=
+  match v.disc with
+  | .caught .defence _ => v.offence.other
+  | _ => v.offence
 
 abbrev Input := Calls.CallOutcome × PosOut
 

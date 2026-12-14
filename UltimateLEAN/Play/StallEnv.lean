@@ -175,6 +175,7 @@ def meaninglessB (v : View) (s : Slice) (e : Event) (i : Input) : Bool :=
   | .utter => s.count == .uttered 10
   | .claimFastCount => !(s.pending.any (·.cls == .stallOut)) || !v.disc.isHeld
   | .timeOutEnds => !(s.pending.any (·.cls == .timeOut))
+  | .pointStarts => !v.newPointDue
   | _ => (resolvedOf e i).isSome && s.pending.isNone
 
 /-- No Core clause fires on a meaningless input except those that need no snapshot
@@ -186,7 +187,8 @@ signal. Possession never sends one there (`r_13_2_2_atTen` needs the count at ni
 theorem meaningless_utter_noCore {v : View} {s : Slice} {i : Input}
     (h : s.count = .uttered 10) (ht : i.2.turnover = false) : NoCore v s .utter i := by
   intro c s' hc
-  cases hc <;> simp_all (config := { decide := true }) [nextUtter?, resolvedOf]
+  cases hc <;> simp_all (config := { decide := true }) [nextUtter?, resolvedOf, g_r_4_5,
+    g_r_7_5_1, g_r_7_5_1_check]
 
 /-! ## Env-reachable slices -/
 
@@ -323,12 +325,17 @@ thrower (20.2 before the pull, P5 / P6; after the pull 20.3 allows only the thro
 def uncoveredP2 : List Event :=
   [.pivotEstablished false, .timeOut .marker, .timeOut .receiver, .timeOut .otherDefender]
 
+/-- P5 regression: `pivotEstablished _` is handled by `Stall.r_7_5_1` when StartOfPlay waits for
+the 7.5.1 pivot (`fsAwaitPivot`, never set in the P2–P4 harnesses), so the statement is now
+restricted to those views. -/
 theorem uncoveredP2_stall (e : Event) (he : e ∈ uncoveredP2) (c : Stall.Clause) (v : Stall.View)
-    (s : Stall.Slice) (i : Stall.Input) (s' : Stall.Slice) : ¬ Stall.Core c v s e i s' := by
+    (s : Stall.Slice) (i : Stall.Input) (s' : Stall.Slice) (hv : v.fsAwaitPivot = false) :
+    ¬ Stall.Core c v s e i s' := by
   simp only [uncoveredP2, List.mem_cons, List.not_mem_nil, or_false] at he
   intro h
   rcases he with rfl | rfl | rfl | rfl <;> cases h <;>
-    simp_all [Stall.turnoverEvent₃, Stall.isResolveEvent, Stall.isCallEvent, Stall.resolvedOf]
+    simp_all [Stall.turnoverEvent₃, Stall.isResolveEvent, Stall.isCallEvent, Stall.resolvedOf,
+      Stall.g_r_4_5, Stall.g_r_7_5_1, Stall.g_r_7_5_1_check]
 
 theorem uncoveredP2_calls (e : Event) (he : e ∈ uncoveredP2) (c : Calls.Clause)
     (v : Calls.CallsView) (s s' : Calls.CallsSlice) (o : Calls.CallOutcome) :

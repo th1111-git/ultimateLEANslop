@@ -54,13 +54,14 @@ def inCatchersDefendEZ (d : DiscState) (sp : Spot) : Bool :=
 opposition; a turnover-location zone with none pending; a pivot dispute with no pivot location
 to dispute; the 14.1.1 judgment `goalContacts = true` for a catcher who stops in their own
 defending end zone (all their catch contacts cannot have been in their attacking end zone,
-about 64 m away, 2.1). -/
+about 64 m away, 2.1); P5: `pointStarts` without `newPointDue` (`P5.meaninglessPointStarts`). -/
 def meaninglessB (v : View) (s : Slice) (e : Event) : Bool :=
   match e with
   | .requestContactPoint g => s.altered != some g.other
   | .turnoverLocationIn _ => !pendingTL s
   | .pivotDispute => s.pivotLoc == .none || s.pivotLoc == .established
   | .possessionEstablished _ sp true => inCatchersDefendEZ v.disc sp
+  | .pointStarts => !v.newPointDue
   | _ => false
 
 /-! ## Starts (stand-ins for P5, DEFERRED-001) -/
@@ -131,19 +132,41 @@ end UltimateLEAN.Play.Field.Loc
 
 namespace UltimateLEAN.Play.Field.Score
 
+/-- At most one Score clause fires (P5: `r_14_1` and `r_4_5` fire on different events). -/
+theorem not_both (v : View) (e : Event) (h : goal_14_1 v.disc e = true) : g_r_4_5 v e = false := by
+  cases e <;> first | rfl | simp [goal_14_1] at h
+
+theorem fire_cases (v : View) (sl : Slice) (e : Event) :
+    fire v sl e = [] ∨ ∃ s', fire v sl e = [s'] := by
+  unfold fire
+  cases h1 : goal_14_1 v.disc e <;> cases h2 : g_r_4_5 v e <;> simp
+  exact absurd (not_both v e h1) (by simp [h2])
+
 /-- Every candidate of the Score stage has the same slice. -/
 theorem cand_slice {m : FrameMode} {v : View} {sl : Slice} {e : Event} {x : Slice × Unit × Bool}
-    (hx : x ∈ candidates m (v, sl) e) :
-    x.1 = if goal_14_1 v.disc e then { sl with goal := true } else sl := by
-  simp only [candidates, fire] at hx
-  by_cases hg : goal_14_1 v.disc e = true
-  · have ha : alphabet e = true := by
-      unfold goal_14_1 at hg; split at hg <;> simp_all [alphabet]
-    simp [hg, ha] at hx
-    simp [hg, hx]
-  · simp only [hg, Bool.false_eq_true, if_false, List.map_nil, List.nil_append,
-      List.mem_append] at hx ⊢
+    (hx : x ∈ candidates m (v, sl) e) : x.1 = (fire v sl e).headD sl := by
+  simp only [candidates] at hx
+  rcases fire_cases v sl e with h | ⟨s', h⟩
+  · rw [h] at hx ⊢
+    simp only [List.map_nil, List.nil_append, List.mem_append] at hx
     rcases hx with hx | hx <;> (split at hx <;> simp_all)
+  · rw [h] at hx ⊢
+    simp only [List.map_cons, List.map_nil, List.cons_append, List.nil_append, List.mem_cons,
+      List.mem_append] at hx
+    rcases hx with hx | hx | hx
+    · simp [hx]
+    · split at hx
+      · rename_i hc
+        exfalso
+        have : alphabet e = true := by
+          obtain ⟨c, hc'⟩ := (mem_fire (i := ((.quiet : Calls.CallOutcome), (⟨false, none⟩ :
+            Possession.PosOut)))).1 (h ▸ List.mem_cons_self)
+          exact core_alphabet hc'
+        simp_all
+      · simp at hx
+    · split at hx
+      · simp_all
+      · simp at hx
 
 /-- **Score is deterministic** in every mode (one clause; the frames apply only when it does not
 fire). -/
@@ -158,14 +181,15 @@ theorem det (m : FrameMode) : DetOn stage.rel m (fun _ _ _ => True) := by
 theorem not_total {m : FrameMode} (hm : m ≠ .full) :
     ¬ TotalOn stage.rel m (fun _ _ _ => True) := by
   intro ht
-  obtain ⟨s, o, c, h⟩ := ht (⟨.caught .offence .pass⟩, ⟨false⟩)
+  obtain ⟨s, o, c, h⟩ := ht ({ disc := .caught .offence .pass }, ⟨none⟩)
     (.possessionEstablished true .rep false) (.quiet, ⟨false, none⟩) trivial
   change stage.Step m _ _ _ _ _ _ at h
   replace h := rules_iff.1 h
   cases m with
   | full => exact hm rfl
-  | coreOnly => simp [candidates, fire, goal_14_1, FrameMode.alphabetOn, FrameMode.situationalOn] at h
-  | alphabet => simp [candidates, fire, goal_14_1, alphabet, FrameMode.alphabetOn,
+  | coreOnly => simp [candidates, fire, goal_14_1, g_r_4_5, FrameMode.alphabetOn,
+      FrameMode.situationalOn] at h
+  | alphabet => simp [candidates, fire, goal_14_1, g_r_4_5, alphabet, FrameMode.alphabetOn,
       FrameMode.situationalOn] at h
 
 end UltimateLEAN.Play.Field.Score

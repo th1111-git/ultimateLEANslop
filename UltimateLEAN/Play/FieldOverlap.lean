@@ -49,7 +49,8 @@ def shape : Clause → Shape
   | .r_14_3 | .r_14_3_crossed => .loc .goalLine false
   | .r_8_4_1 => .loc .contactPoint true
   | .r_8_5_4 => .loc .midpoint false
-  | .r_7_11 | .r_13_12_loc | .def_pivotLoc_established => .var
+  | .r_7_5_2_brick => .loc .brick true
+  | .r_7_11 | .r_13_12_loc | .def_pivotLoc_established | .r_4_5 => .var
 
 /-- The clauses whose guard contains `!anyLabel`. -/
 def guardedBase : Clause → Bool
@@ -57,9 +58,12 @@ def guardedBase : Clause → Bool
   | .r_13_7_5_call | .fact_tlZone | .fact_snapCleared => true
   | _ => false
 
-/-- The (sufficient) overlap list. -/
+/-- The (sufficient) overlap list. P5: `r_4_5` (on `pointStarts`, where no other clause's event
+occurs) is listed with every clause, so the list stays sufficient without a proof that nothing
+co-fires with it; the searches show it never co-fires. -/
 def overlapPair (c1 c2 : Clause) : Bool :=
-  !(guardedBase c1 || guardedBase c2) && (shape c1 != shape c2 || shape c1 == .var)
+  c1 == .r_4_5 || c2 == .r_4_5 ||
+  (!(guardedBase c1 || guardedBase c2) && (shape c1 != shape c2 || shape c1 == .var))
 
 theorem guardedBase_spec {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice}
     (h : Core c v s e i s') (hb : guardedBase c = true) :
@@ -68,7 +72,7 @@ theorem guardedBase_spec {c : Clause} {v : View} {s : Slice} {e : Event} {i : In
     g_r_13_7_3_call, g_r_13_7_4_call, g_r_13_7_5_call, g_fact_tlZone, g_fact_snapCleared]
 
 theorem nonBase_anyLabel {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input}
-    {s' : Slice} (h : Core c v s e i s') (hb : guardedBase c = false) :
+    {s' : Slice} (h : Core c v s e i s') (hb : guardedBase c = false) (h45 : c ≠ .r_4_5) :
     anyLabel v s e i = true := by
   cases h <;> simp_all [guardedBase, anyLabel]
 
@@ -83,12 +87,20 @@ theorem shape_spec {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {
 theorem core_overlap {c1 c2 : Clause} {v : View} {s : Slice} {e : Event} {i : Input}
     {s1 s2 : Slice} (h1 : Core c1 v s e i s1) (h2 : Core c2 v s e i s2) :
     s1 = s2 ∨ overlapPair c1 c2 = true := by
+  by_cases h45 : c1 = .r_4_5 ∨ c2 = .r_4_5
+  · right; rcases h45 with rfl | rfl <;> simp [overlapPair]
+  simp only [not_or] at h45
+  obtain ⟨h45a, h45b⟩ := h45
+  have hov : overlapPair c1 c2 = (!(guardedBase c1 || guardedBase c2) &&
+      (shape c1 != shape c2 || shape c1 == .var)) := by
+    simp [overlapPair, h45a, h45b]
+  rw [hov]
   cases hb1 : guardedBase c1 <;> cases hb2 : guardedBase c2
   · -- neither is a guarded base clause
-    by_cases ho : overlapPair c1 c2 = true
+    by_cases ho : (!(false || false) && (shape c1 != shape c2 || shape c1 == .var)) = true
     · exact Or.inr ho
     · left
-      simp only [overlapPair, hb1, hb2, Bool.or_false, Bool.not_false, Bool.true_and,
+      simp only [Bool.or_false, Bool.not_false, Bool.true_and,
         Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq, not_or, Decidable.not_not] at ho
       obtain ⟨hs, hv⟩ := ho
       have e1 := shape_spec h1
@@ -98,8 +110,8 @@ theorem core_overlap {c1 c2 : Clause} {v : View} {s : Slice} {e : Event} {i : In
       | base => rw [e1.1 hsh, e2.1 hsh]
       | loc p d => rw [e1.2 p d hsh, e2.2 p d hsh]
       | var => exact absurd (hs.trans hsh) hv
-  · exact absurd (guardedBase_spec h2 hb2).2 (by simp [nonBase_anyLabel h1 hb1])
-  · exact absurd (guardedBase_spec h1 hb1).2 (by simp [nonBase_anyLabel h2 hb2])
+  · exact absurd (guardedBase_spec h2 hb2).2 (by simp [nonBase_anyLabel h1 hb1 h45a])
+  · exact absurd (guardedBase_spec h1 hb1).2 (by simp [nonBase_anyLabel h2 hb2 h45b])
   · exact Or.inl ((guardedBase_spec h1 hb1).1.trans (guardedBase_spec h2 hb2).1.symm)
 
 end UltimateLEAN.Play.Field.Loc

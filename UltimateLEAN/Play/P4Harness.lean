@@ -9,7 +9,8 @@ Pipeline: `seq Calls (seq Env4 (seq Possession (seq FieldLoc (seq Score Stall)))
 composite state `G4` and the events `E4 := Event ⊕ Env4Evt`.
 
 * `Env4` is P3's reduced stand-in without `goalScored` (P6's facts only; no rules).
-* Views: `CallsView.goalScored := g.score.goal`; `Possession.View.discAtPivot :=
+* Views: `CallsView.goalScored := g.score.goal.isSome` (P5, DEC-020: Score's goal is an
+  `Option Team`); `Possession.View.discAtPivot :=
   Field.discAtPivot g.loc`; FieldLoc / Score views from `g.pos`.
 * Starts (stand-ins for P5, DEFERRED-001): `start₄` (the pull has landed in the central zone),
   `start₄air` (the pull is in the air, untouched); `start₄_proj` relates them to `start₃` /
@@ -58,7 +59,7 @@ def stallOutPending (g : G4) : Bool := g.stall.pending.any (·.cls == .stallOut)
 def cview (g : G4) : CallsView :=
   { disc := g.pos.disc.view, offence := g.pos.offence,
     checkPendingElsewhere := g.env.otherStoppage || g.pos.checkRequired,
-    goalScored := g.score.goal,
+    goalScored := g.score.goal.isSome,
     completedPass := Possession.completedPass g.pos (stallOutPending g) &&
       Possession.noNewCountTen (P3.countAt g.stall.count) g.stall.restartedSinceCatch }
 
@@ -81,7 +82,7 @@ def pview (g : G4) : Possession.View :=
 
 def lview (g : G4) : Field.Loc.View := Field.Loc.View.ofPos g.pos
 
-def scview (g : G4) : Field.Score.View := ⟨g.pos.disc⟩
+def scview (g : G4) : Field.Score.View := { disc := g.pos.disc, offence := g.pos.offence }
 
 /-! ## The stand-in contract (P2's P6 rows; no rules) -/
 
@@ -168,7 +169,7 @@ def afterGoalAdmits : E4 → Bool
 
 /-- The P4 global step under the frame mode `m` and the `AfterGoal` switch `ag`. -/
 def Step4 (ag : Bool) (m : FrameMode) (g : G4) (e : E4) (g' : G4) : Prop :=
-  (ag = true → g.score.goal = true → afterGoalAdmits e = true) ∧ Step pipeline pack m g e g'
+  (ag = true → g.score.goal.isSome = true → afterGoalAdmits e = true) ∧ Step pipeline pack m g e g'
 
 /-- **`afterGoal_mono`**: every step with the layer on is a step with it off. -/
 theorem afterGoal_mono {m : FrameMode} {g g' : G4} {e : E4} (h : Step4 true m g e g') :
@@ -183,7 +184,7 @@ def env₀ : Env4Slice :=
 stops, 7.10). -/
 def start₄ : G4 :=
   { env := env₀, calls := Calls.init, pos := Possession.posStart, loc := Field.Loc.locStart,
-    score := ⟨false⟩, stall := Stall.init }
+    score := ⟨none⟩, stall := Stall.init }
 
 /-- `start₄air`: `start₃air` with an empty Field. -/
 def start₄air : G4 := { start₄ with pos := Possession.posStartAir, loc := Field.Loc.empty }
@@ -192,7 +193,7 @@ def start₄air : G4 := { start₄ with pos := Possession.posStartAir, loc := Fi
 `start₃air` (Calls, Possession, StallCount slices; the stand-in's `goalScored` is Score's goal). -/
 theorem start₄_proj :
     start₄.calls = P3.start₃.calls ∧ start₄.pos = P3.start₃.pos ∧
-      start₄.stall = P3.start₃.stall ∧ start₄.score.goal = P3.start₃.env.goalScored ∧
+      start₄.stall = P3.start₃.stall ∧ start₄.score.goal.isSome = P3.start₃.env.goalScored ∧
     start₄air.calls = P3.start₃air.calls ∧ start₄air.pos = P3.start₃air.pos ∧
       start₄air.stall = P3.start₃air.stall := by decide
 
@@ -238,7 +239,7 @@ def cands4C (m : FrameMode) (g : G4) (e : E4) : List (G4 × Bool) :=
               (⟨en, cs, ps, ls, ss, st⟩, c1 || (c2 || (c3 || (c4 || c5))))
 
 /-- The layer: no successor after a goal unless the event is admitted. -/
-def gate (ag : Bool) (g : G4) (e : E4) : Bool := !(ag && g.score.goal) || afterGoalAdmits e
+def gate (ag : Bool) (g : G4) (e : E4) : Bool := !(ag && g.score.goal.isSome) || afterGoalAdmits e
 
 def cands4 (ag : Bool) (m : FrameMode) (g : G4) (e : E4) : List G4 :=
   if gate ag g e then (cands4C m g e).map Prod.fst else []
@@ -327,8 +328,8 @@ theorem step4_iff {ag : Bool} {m : FrameMode} {g : G4} {e : E4} {g' : G4} :
   unfold Step4 cands4 gate
   constructor
   · rintro ⟨hg, c, h⟩
-    have : (!(ag && g.score.goal) || afterGoalAdmits e) = true := by
-      cases ag <;> cases hgl : g.score.goal <;> simp_all
+    have : (!(ag && g.score.goal.isSome) || afterGoalAdmits e) = true := by
+      cases ag <;> cases hgl : g.score.goal.isSome <;> simp_all
     rw [if_pos this]
     exact List.mem_map.2 ⟨(g', c), step4C_iff.1 h, rfl⟩
   · intro h

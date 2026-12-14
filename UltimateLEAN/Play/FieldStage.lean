@@ -45,7 +45,8 @@ def alphabet : Event → Bool
   | .possessionEstablished _ _ _ | .pass | .intentionalDrop false | .turnoverLocationIn _
   | .signalBrick | .signalGoalLine | .fake | .stayOrMove _ | .requestContactPoint _
   | .pivotDispute | .pivotEstablished _ | .unknowingContinuation | .call .. | .respond _
-  | .claimAffected | .utter => true
+  | .claimAffected | .utter | .pointStarts => true
+  | .signalReady _ | .pullReleased
   | .intentionalDrop true | .catchDisc _ | .catchLost | .handover | .discuss | .playOn
   | .check .. | .verify _ | .delayWarning .. | .limitExceeded _ | .markerLeaves
   | .markerReturns | .markerSwitch | .substitute _ | .positioning _ | .claimFastCount
@@ -66,6 +67,7 @@ theorem guard_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
       g_r_13_7_3_call, g_r_13_7_4_call, g_r_13_7_5_call, g_fact_tlZone, g_r_13_8, g_r_13_9,
       g_r_13_10, g_r_13_11, g_r_13_11_1_stay, g_r_13_11_1_fake, g_r_13_11_2, g_r_13_11_2_1,
       g_r_11_3_2_1, g_r_14_3, g_r_14_3_crossed, g_r_8_4_1, g_r_8_5_4, g_r_13_12_loc,
+      g_r_7_5_2_brick, g_r_4_5,
       g_fact_snapCleared, ok13, trig13, isLocEvent, isOutContact, isPickUp, isPivot,
       isCall1373, isPlainLoc, pullLanding, Stall.turnoverEvent₃]
 
@@ -204,7 +206,14 @@ namespace Score
 
 inductive Clause
   | r_14_1
+  | r_4_5
   deriving DecidableEq, Repr
+
+/-- 4.5 (P5): the guard every `r_4_5` shares (`newPoint_sync`). -/
+def g_r_4_5 (v : View) (e : Event) : Bool :=
+  match e with
+  | .pointStarts => v.newPointDue
+  | _ => false
 
 inductive Core : Clause → View → Slice → Event → Input → Slice → Prop
   /-- 14.1: "A goal is scored if an in-bounds player catches a legal pass and: 14.1.1. all their
@@ -217,33 +226,56 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   and fixes 14.4's time. "In-bounds": defenders always are (11.2); an offensive catcher whose
   first contact was out-of-bounds produced `discOut` instead (11.4.2). "A legal pass": not the
   pull. A defender's catch is judged against the end zone that defender attacks (the Callahan
-  case, F23).) GAP (candidate F12): nothing undoes the goal after a contested goal call that
-  cannot be agreed. -/
+  case, F23).) P5 (DEC-020): the scoring team is recorded (`View.scorer`), read by 4.5.3. GAP
+  (candidate F12 / K1): nothing undoes the goal after a contested goal call that cannot be
+  agreed. -/
   | r_14_1 {v : View} {s : Slice} {e : Event} {i : Input} (h : goal_14_1 v.disc e = true) :
-      Core .r_14_1 v s e i { s with goal := true }
+      Core .r_14_1 v s e i { s with goal := some v.scorer }
+  /-- 4.5: "After a goal is scored, and the game has not been won or half time has not been
+  reached: 4.5.1. the next point starts immediately; ..." (P5; DEC-012, DEC-014): the new point
+  has no goal yet (4.1 "Each point ends with the scoring of a goal"). -/
+  | r_4_5 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_4_5 v e = true) :
+      Core .r_4_5 v s e i { s with goal := none }
 
 def fire (v : View) (s : Slice) (e : Event) : List Slice :=
-  if goal_14_1 v.disc e then [{ s with goal := true }] else []
+  (if goal_14_1 v.disc e then [{ s with goal := some v.scorer }] else []) ++
+  (if g_r_4_5 v e then [{ s with goal := none }] else [])
 
 theorem core_iff {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice} :
-    Core c v s e i s' ↔ s' ∈ fire v s e := by
+    Core c v s e i s' ↔ s' ∈ fire v s e ∧
+      (c = .r_14_1 → goal_14_1 v.disc e = true ∧ s' = { s with goal := some v.scorer }) ∧
+      (c = .r_4_5 → g_r_4_5 v e = true ∧ s' = { s with goal := none }) := by
   constructor
-  · rintro ⟨h⟩; simp [fire, h]
+  · rintro (⟨h⟩ | ⟨h⟩) <;> simp_all [fire]
+  · rintro ⟨-, h1, h2⟩
+    cases c
+    · obtain ⟨h, rfl⟩ := h1 rfl; exact .r_14_1 h
+    · obtain ⟨h, rfl⟩ := h2 rfl; exact .r_4_5 h
+
+theorem mem_fire {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice} :
+    s' ∈ fire v s e ↔ ∃ c, Core c v s e i s' := by
+  constructor
   · intro h
-    unfold fire at h
-    split at h
-    · rename_i hg; cases c; simp at h; subst h; exact .r_14_1 hg
-    · simp at h
+    simp only [fire, List.mem_append] at h
+    rcases h with h | h
+    · split at h
+      · simp at h; subst h; exact ⟨.r_14_1, .r_14_1 (by assumption)⟩
+      · simp at h
+    · split at h
+      · simp at h; subst h; exact ⟨.r_4_5, .r_4_5 (by assumption)⟩
+      · simp at h
+  · rintro ⟨c, h⟩; exact (core_iff.1 h).1
 
 /-- The Score alphabet. -/
 def alphabet : Event → Bool
-  | .possessionEstablished _ _ _ => true
+  | .possessionEstablished _ _ _ | .pointStarts => true
   | _ => false
 
 theorem core_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice}
     (h : Core c v s e i s') : alphabet e = true := by
   cases h with
   | r_14_1 h => unfold goal_14_1 at h; split at h <;> simp_all [alphabet]
+  | r_4_5 h => unfold g_r_4_5 at h; split at h <;> simp_all [alphabet]
 
 /-- The situational frame: QP4-noScore. -/
 inductive Frame : View → Slice → Event → Input → Slice → Prop
@@ -276,7 +308,7 @@ theorem rules_iff {m : FrameMode} {g : View × Slice} {e : Event} {i : Input} {s
     | core hc =>
       obtain ⟨cl, hcl⟩ := hc
       simp only [candidates, List.mem_append, List.mem_map]
-      exact Or.inl (Or.inl ⟨s, core_iff.1 hcl, rfl⟩)
+      exact Or.inl (Or.inl ⟨s, (core_iff.1 hcl).1, rfl⟩)
     | alphabet ha he =>
       simp only [stage] at he
       simp [candidates, ha, he, stage]
@@ -289,8 +321,8 @@ theorem rules_iff {m : FrameMode} {g : View × Slice} {e : Event} {i : Input} {s
         have : fire v sl e = [] := by
           rcases hf : fire v sl e with _ | ⟨x, _⟩
           · rfl
-          · exact absurd (core_iff (c := .r_14_1) (i := i).2 (hf ▸ List.mem_cons_self))
-              (hn _ _)
+          · obtain ⟨c, hc⟩ := (mem_fire (i := i)).1 (hf ▸ List.mem_cons_self)
+            exact absurd hc (hn _ _)
         rw [this]
         simp [hs, ha]
   · intro h
@@ -298,7 +330,7 @@ theorem rules_iff {m : FrameMode} {g : View × Slice} {e : Event} {i : Input} {s
     rcases h with (⟨x, hm, he⟩ | h) | h
     · simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, -, rfl⟩ := he
-      exact .core ⟨.r_14_1, core_iff.2 hm⟩
+      exact .core ((mem_fire (i := i)).1 hm)
     · split at h
       · rename_i hc
         simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
@@ -312,7 +344,7 @@ theorem rules_iff {m : FrameMode} {g : View × Slice} {e : Event} {i : Input} {s
         simp only [List.mem_singleton, Prod.mk.injEq] at h
         obtain ⟨rfl, -, rfl⟩ := h
         refine .frame hc.1.1 hc.1.2 (.situational fun c s' hcs => ?_)
-        have := core_iff.1 hcs
+        have := (core_iff.1 hcs).1
         rw [hc.2] at this
         exact List.not_mem_nil this
       · simp at h
@@ -323,13 +355,21 @@ theorem total_full : TotalOn stage.rel .full (fun _ _ _ => True) := by
   · exact ⟨g.2, (), false, .alphabet rfl ha⟩
   rcases h : fire g.1 g.2 e with _ | ⟨s', _⟩
   · refine ⟨g.2, (), false, .frame rfl ha (.situational fun c s' hcs => ?_)⟩
-    have := core_iff.1 hcs; rw [h] at this; exact List.not_mem_nil this
-  · exact ⟨s', (), true, .core ⟨.r_14_1, core_iff.2 (h ▸ List.mem_cons_self)⟩⟩
+    have := (core_iff.1 hcs).1; rw [h] at this; exact List.not_mem_nil this
+  · exact ⟨s', (), true, .core ((mem_fire (i := i)).1 (h ▸ List.mem_cons_self))⟩
 
-/-- Score is deterministic (one clause, one result). -/
+/-- Score is deterministic (P5: the two clauses fire on different events). -/
 theorem core_det {c₁ c₂ : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s₁ s₂ : Slice}
     (h₁ : Core c₁ v s e i s₁) (h₂ : Core c₂ v s e i s₂) : s₁ = s₂ := by
-  cases h₁; cases h₂; rfl
+  cases h₁ with
+  | r_14_1 h =>
+    cases h₂ with
+    | r_14_1 => rfl
+    | r_4_5 h' => unfold goal_14_1 at h; unfold g_r_4_5 at h'; split at h <;> simp_all
+  | r_4_5 h =>
+    cases h₂ with
+    | r_4_5 => rfl
+    | r_14_1 h' => unfold goal_14_1 at h'; unfold g_r_4_5 at h; split at h' <;> simp_all
 
 end Score
 

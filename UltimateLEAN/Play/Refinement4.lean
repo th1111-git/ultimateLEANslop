@@ -21,7 +21,7 @@ open P3 (alpha₃ toG2 toE2 domB₃)
 
 /-- The P3 harness state a P4 state projects to. -/
 def proj₄ (g : G4) : P3.G3 :=
-  { env := { goalScored := g.score.goal, otherStoppage := g.env.otherStoppage,
+  { env := { goalScored := g.score.goal.isSome, otherStoppage := g.env.otherStoppage,
              injuryChargedTO := g.env.injuryChargedTO,
              markerSwitchedInTO := g.env.markerSwitchedInTO },
     calls := g.calls, pos := g.pos, stall := g.stall }

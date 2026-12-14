@@ -21,7 +21,7 @@ Conventions (E-P4-6):
 * 13.8.1's ranking of 13.8 over 13.9–13.11 is the Textual precedence layer
   (`FieldPrecedence.lean`), never a Core guard.
 
-`Core` has one constructor per clause (33), indexed by `Clause`; `fire` is the executable
+`Core` has one constructor per clause (35 since P5), indexed by `Clause`; `fire` is the executable
 version (a list: `r_13_12_loc` gives one result per candidate), `core_iff` proves they agree.
 -/
 
@@ -226,6 +226,7 @@ inductive Clause
   | r_13_11_2_1
   | r_11_3_2_1 | r_14_3 | r_14_3_crossed | r_8_4_1 | r_8_4_1_unstated | r_8_5_4 | r_13_12_loc
   | def_pivotLoc_established | fact_snapCleared
+  | r_7_5_2_brick | r_4_5
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -236,11 +237,11 @@ def Clause.all : List Clause :=
    .r_13_8, .r_13_9, .r_13_10, .r_13_11, .r_13_11_1_stay, .r_13_11_1_fake, .r_13_11_2,
    .r_13_11_2_1,
    .r_11_3_2_1, .r_14_3, .r_14_3_crossed, .r_8_4_1, .r_8_4_1_unstated, .r_8_5_4, .r_13_12_loc,
-   .def_pivotLoc_established, .fact_snapCleared]
+   .def_pivotLoc_established, .fact_snapCleared, .r_7_5_2_brick, .r_4_5]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 33 := by decide
+theorem Clause.all_length : Clause.all.length = 35 := by decide
 
 /-! ## Guards and label effects -/
 
@@ -338,6 +339,19 @@ def e_def_pivotLoc_established : Slice :=
              | .pivotEstablished true => pivotZone s.pivotLoc s
              | _ => none }
 
+/-- 7.5.2 (`r_7_5_2_brick`, P5): the pull lands after the offence called offside (Calls'
+`continuationEnded (violation offside) false`, `r_7_5_2_ground`). -/
+def g_r_7_5_2_brick : Bool :=
+  (match e with
+   | .discDown _ => true
+   | _ => false) && i.1 == .continuationEnded (.violation .offside) false
+
+/-- 4.5 (`r_4_5`, P5): the next point starts (DEC-012, DEC-014). -/
+def g_r_4_5 : Bool :=
+  match e with
+  | .pointStarts => v.newPointDue
+  | _ => false
+
 /-- Some label clause fires. -/
 def anyLabel : Bool :=
   g_r_7_9 v s e i || g_r_7_10 v s e i || g_r_7_11 v s e i || g_r_7_11_1 v s e i ||
@@ -345,7 +359,7 @@ def anyLabel : Bool :=
   g_r_13_8 v s e i || g_r_13_9 v s e i || g_r_13_10 v s e i || g_r_13_11 v s e i ||
   g_r_13_11_1_stay s e || g_r_13_11_1_fake s e || g_r_13_11_2 s e || g_r_13_11_2_1 v s e ||
   g_r_11_3_2_1 e || g_r_14_3 v s e i || g_r_14_3_crossed v e i || g_r_8_4_1 s e ||
-  g_r_8_5_4 s e || g_r_13_12_loc v e || isPivot e
+  g_r_8_5_4 s e || g_r_13_12_loc v e || isPivot e || g_r_7_5_2_brick e i
 
 /-- The plain location events (`fact_location`). -/
 def isPlainLoc : Event → Bool
@@ -571,6 +585,20 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   | fact_snapCleared {v : View} {s : Slice} {e : Event} {i : Input}
       (h : g_fact_snapCleared v s e i = true) :
       Core .fact_snapCleared v s e i (base v s e i)
+  /-- 7.5.2: "If the offence chooses to call offside, they must let the disc hit the ground
+  untouched and then resume play as if a brick has been called (no check is required)." (P5;
+  the "no check" half is Calls' `r_7_5_2_ground`.) 7.12: "The binding brick option" (the brick
+  mark, binding). GAP (K11, precedence only, not in GAPS.md): beside `r_7_10` / `r_7_12_options` on the same landing
+  (SpecificText row, `P5Precedence`). GAP-019 (K10): the offence catches the pull anyway. -/
+  | r_7_5_2_brick {v : View} {s : Slice} {e : Event} {i : Input}
+      (h : g_r_7_5_2_brick e i = true) :
+      Core .r_7_5_2_brick v s e i (withLoc v s e i .brick true)
+  /-- 4.5: "After a goal is scored, and the game has not been won or half time has not been
+  reached: 4.5.1. the next point starts immediately; 4.5.2. the teams switch the end zone that they
+  are defending; ..." (P5; DEC-012, DEC-014). The new point has no location facts; 4.5.2 changes no
+  relative zone (Q6, `P5.zones_4_5_2`). -/
+  | r_4_5 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_4_5 v e = true) :
+      Core .r_4_5 v s e i empty
 
 /-! ## The executable version -/
 
@@ -609,6 +637,8 @@ def guard : Clause → View → Slice → Event → Input → Bool
   | .r_13_12_loc, v, _, e, _ => g_r_13_12_loc v e
   | .def_pivotLoc_established, _, _, e, _ => isPivot e
   | .fact_snapCleared, v, s, e, i => g_fact_snapCleared v s e i
+  | .r_7_5_2_brick, _, _, e, i => g_r_7_5_2_brick e i
+  | .r_4_5, v, _, e, _ => g_r_4_5 v e
 
 /-- The results of each clause (one per candidate for `r_13_12_loc`). -/
 def results : Clause → View → Slice → Event → Input → List Slice
@@ -618,6 +648,8 @@ def results : Clause → View → Slice → Event → Input → List Slice
   | .fact_snapCleared, v, s, e, i => [base v s e i]
   | .r_7_9, v, s, e, i => [withLoc v s e i .possessionPoint false]
   | .r_7_10, v, s, e, i => [withLoc v s e i .discStop false]
+  | .r_7_5_2_brick, v, s, e, i => [withLoc v s e i .brick true]
+  | .r_4_5, _, _, _, _ => [empty]
   | .r_7_11, v, s, e, i => [withLoc v s e i (l_r_7_11 s i) false]
   | .r_7_11_1, v, s, e, i => [withLoc v s e i .crossing false]
   | .r_7_12_options, v, s, e, i => [withLoc v s e i .choice7_12 false]

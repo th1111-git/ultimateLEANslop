@@ -72,7 +72,19 @@ def overlapList : List (Clause × Clause) :=
    (.r_12_2, .r_8_1_2_noCarry_catch), -- P4 Step A §3.6
    (.r_12_3, .r_8_1_2_noCarry_catch), -- P4 Step A §3.6
    (.r_13_1_2, .r_8_1_2_noCarry_catch), -- P4 Step A §3.6
-   (.r_13_4_3_afterContest, .r_8_1_2_noCarry_catch)] -- symbolic (interception while a stall-out is contested)
+   (.r_13_4_3_afterContest, .r_8_1_2_noCarry_catch), -- symbolic (interception while a stall-out is contested)
+   -- P5 touch T-P1 (proposal P5 §9.2): the pull landing (K14 = B4), 7.8 R-b vs 11.4 (K15 = F25),
+   -- 7.8 R-a and the landings in dead play (8.1, K7)
+   (.r_7_10_land, .r_13_1_1), -- P5 Step A §5.3 (K14)
+   (.r_7_12_land, .r_13_1_3), -- P5 Step A §5.3 (K14)
+   (.r_7_12_land, .r_13_1_1), -- P5 Step A §5.3 (K14, `discDown out`)
+   (.r_7_8, .r_8_1), -- P5 Step A §9.2 (K7 ii)
+   (.r_7_10_land, .r_8_1), -- P5 Step B (dead play during the pull, K7 i)
+   (.r_7_12_land, .r_8_1), -- P5 Step B (dead play during the pull, K7 i)
+   (.r_13_4_3_afterContest, .r_7_8), -- symbolic (as the 13.1.4 pair: a contested stall-out call while the touched pull is in the air)
+   (.r_13_4_3_afterContest, .r_7_10_land), -- symbolic (a contested stall-out call while the untouched pull lands)
+   (.r_13_4_3_afterContest, .r_7_12_land), -- symbolic (as above, out of bounds)
+   (.r_7_8, .r_13_1_3)] -- P5 Step B: 7.8 R-a on `discOut` (the 13.1.4 effect: disc `downDisc`) vs 13.1.3 (disc `outDisc`); same turnover, different disc state
 
 def overlapPair (c1 c2 : Clause) : Bool :=
   c1 == c2 || overlapList.contains (c1, c2) || overlapList.contains (c2, c1)

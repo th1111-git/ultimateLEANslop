@@ -158,6 +158,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists, **verdict change (reported, not a reclassification)**. `UltimateLEAN.Play.P2.gap006`: path `counted 5 ++ [call injury marker, respond accept]` (α = `sInjured`, `p006_alpha`), then `substitute marker`: "one" (`r_9_4_sub`) vs "six" (`r_19_3_1`). Per mode: alphabet fails; full fails. The Play model uses encoding B (substitution is its own event, PLAN §8), so the gap **stands under every StallCount layer** (`gap006_stands_all`, `gap006_encodings`); legacy encoding A stays resolved under TSE. Also the witness of `not_det2_full` / `not_det2_alphabet`.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**. 19.3.1 vs 20.3.6: the scopes cross (any role vs any cause), so "stands under every layer" is textually sound.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap006_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap006_P5`, `Play/PlayGaps5.lean`). Related candidate: the same two StallCount results occur on a substitution of the marker before the pull (`wK6`, K6, now GAP-015).
 
 ### GAP-011: Offsetting fouls are accepted breaches by both teams
 
@@ -198,6 +199,7 @@ pairs).
 - Possible resolutions: (a) offsetting fouls restart at "Stalling one" (defence breach
   dominates); (b) max nine; (c) treat as an "other call" (max six); state it in 17.9 or 9.5.
 - P2 (full model, 2026-12-12): witness deferred to P7 (two pending calls; the real scenario is both fouls while the pass is in the air). The legacy witness `gap011_offsetting` stands unchanged.
+- P5 (StartOfPlay, 2026-12-12): not re-witnessed (still deferred to P7, two pending calls); the entry is unchanged.
 
 ### GAP-010: A check violation that is also an accepted breach (or agreed no effect, etc.)
 
@@ -227,10 +229,98 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap010`: path `counted 7 ++ [call (foul receiving) marker, respond contest, respond (cannotAgree current), check defenderTouch true, utter, call (violation check) marker]` (α = `sLive (uttered 6)`), then `respond accept`: "seven" (9.5.2) vs the snapshot "six" (9.5.5.2). Per mode: alphabet fails; full fails. Stands under Textual (`gap010_T_stands`).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (moderate). 9.5.5.2 sits under 9.5.5 "However:", and 9.6 lists only "9.5.2, 9.5.5, or 20.3.6". Side note: a receiving foul by the marker at "seven" in the P2 path is barely plausible under 17.2.1.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap010_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap010_P5`, `Play/PlayGaps5.lean`).
 
 ---
 
+### GAP-020: Untouched pull lands: 13.1.1 turnover vs 7.10 / 7.12 retention
+
+- Rules involved: 13.1.1, 13.1.3, 13.1.4, 7.10, 7.12, Introduction
+- Type: contradiction (stands only with precedence off)
+- Strength: weak (refuter: weakened)
+- Found: in Lean (P3 candidate B4, P5 K14)
+- Provisional on: none (DEC-015 encodes both readings, not an AUTO-DECISION)
+- Weakest precedence layer that resolves it: SpecificText (`K14_prec`, `Play/P5Precedence.lean`)
+- Situation: The pull is released and nobody touches it. It lands in the central zone and
+  stops there (or goes straight out of bounds).
+- What the text says: 13.1.1: a turnover occurs when "the disc contacts the ground while it is
+  not in the possession of an offensive player (a “down”)", and 13.1.4 ("during the pull, the
+  offence touches the disc before it hits the ground, and subsequently fails to establish
+  possession of the disc") shows that 13.1 applies during the pull. 7.10: "If the disc initially
+  contacts the playing field and never becomes out-of-bounds, the thrower must establish a pivot
+  point where the disc stops, even if that pivot point is in their defending end zone." 7.12:
+  "If the disc contacts the out-of-bounds area without first touching the playing field or an
+  offensive player, the thrower may establish a pivot point either at the brick mark closest to
+  their defending end zone, or at the location on the central zone closest to where the disc
+  went out-of-bounds (Section 11.8)." Read literally, the landing is both a "down" (the
+  disc goes to the pulling team) and the start of the receivers' 7.10 / 7.12 procedure.
+- Refuter's verdict (proposals/P5-refutation.md): **weakened**. 7.10 deals with exactly this
+  case, and the Introduction says "some rules cover specific situations and override the
+  general case". The conflict stands only with precedence off.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, `AfterGoal` on and off): `wK14`: on
+  `airPrefix`, `discDown central` gives Possession `[r_13_1_1, r_7_10_land]` (two results), and
+  `discOut` gives `[r_13_1_3, r_7_12_land]`. `K14_prec`: SpecificText keeps only the 7.10 / 7.12
+  results. Note: `prefix_land` and every P2–P4 result stated from the stand-in starts
+  (`start₄`, `posStart`) rest on reading R (the receivers keep the disc); `theorem2_readingL`
+  shows theorem 2 holds under either reading.
+- Possible resolutions: (a) state in 13.1.1 that an untouched pull landing is not a "down";
+  (b) rely on the Introduction ("some rules cover specific situations and override the
+  general case") for 7.10 / 7.12 over 13.1.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-023).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): the refuter's further quotes, appended: 13.6 "If the player in possession after a turnover, or
+  after a pull that has already hit the ground, intentionally drops the disc"; 8.5 "After a turnover,
+  and after the pull, an offensive player must move at walking pace or faster to directly retrieve the
+  disc and establish a pivot point"; 8.1.2 "When the disc must be carried to the pivot location after
+  the pull or a turnover, until a pivot point is established"; Definitions, "Possession": "A player
+  can also establish possession when a disc that has already hit the ground is picked up, or is given
+  to them, after a turnover, pull, or stoppage." These treat "after the pull" as its own case beside
+  "after a turnover", which supports 7.10 / 7.12. Type stays contradiction (fully literal reading,
+  precedence off only); Strength stays weak; not a headline finding.
+
 ## Ambiguous wording
+
+### GAP-021: A pull caught out of bounds: where to restart (7.9 vs 13.8)
+
+- Rules involved: 7.8, 7.9, 11.4.1, 11.6, Definitions ("Receivers")
+- Type: ambiguous wording: where to restart after an out-of-bounds pull catch (7.9 vs 13.8) (formerly: contradiction, stands only with precedence off)
+- Strength: weak (formerly: medium; refuter: stands, then refuted for R-b)
+- Found: in Lean (P4 candidate F25, P5 K15)
+- Provisional on: DEC-009 (owner of 11.4's turnover), DEC-025 (7.8 reading R-b removed) (formerly: DEC-009, DEC-016)
+- Weakest precedence layer that resolves it: none needed in Core (formerly: SpecificText, `K15_prec`, now withdrawn)
+- Situation: A receiver catches the pull while standing out of bounds (or lands out of bounds
+  first after catching it in the air).
+- What the text says: 11.4: "The following are out-of-bounds turnovers, and no catch is deemed
+  to have occurred: 11.4.1. any part of an offensive receiver is out-of-bounds when they contact
+  the disc"; 11.6: "A disc that has been caught by an offensive player has the same
+  in/out-of-bounds status as that player." Definitions, "Receivers": "All offensive players
+  other than the thrower." 7.8: "If an offensive player, in-bounds or out-of-bounds, touches the
+  disc before it hits the ground, and the offensive team fails to subsequently establish
+  possession, that is a turnover (a “dropped pull”)." 7.9: "If an offensive player catches the
+  pull and subsequently establishes possession, they must establish a pivot point at the
+  location on the playing field nearest to where possession is established". Reading R-b of
+  7.8 ("in-bounds or out-of-bounds") lets the out-of-bounds touch continue the play; 11.4.1
+  makes it a turnover.
+- Refuter's verdict (proposals/P5-refutation.md): **stands (conflict)**. 7.8 covers only a
+  failed catch; 7.9 "nearest to where possession is established" suggests an out-of-bounds catch
+  is legal; "Receivers" includes the pull catcher. Note: 7.8 reading R-b is itself contestable,
+  so the SpecificText ranking (7.8 over 11.4) is too.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, `AfterGoal` on and off): `wK15`: on
+  `airPrefix ++ [catchDisc offence]`, `discOut` gives Possession `[r_11_4, r_7_8_oob]` (two
+  results). `K15_prec`: SpecificText keeps `r_7_8_oob`; `F25_competitor_P5` (P4's
+  `F25_no_competitor` no longer holds on the P5 model).
+- Possible resolutions: (a) state that 11.4 applies to the pull (an out-of-bounds catch is a
+  turnover); (b) state that 7.8 / 7.9 govern the pull and an out-of-bounds catch is kept.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-024).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): reclassified from contradiction to ambiguous wording. The contradiction existed only under the
+  former reading R-b of 7.8 (play continues after an out-of-bounds catch), which DEC-025 removed
+  from Core as not in the text (it reads 7.8's "if" as "only if"). What remains: 11.4 makes the catch
+  an out-of-bounds turnover, and the restart location is either 7.9's "the location on the playing
+  field nearest to where possession is established" or 13.8's "the location on the central zone
+  nearest to where the disc went out-of-bounds (Section 11.8)". Lean evidence (updated): `wK15` now
+  shows the single Possession result `[r_11_4]` (no determinism failure); `K15_prec` and
+  `F25_competitor_P5` are withdrawn; P4's `F25_no_competitor` holds again on the P5 model
+  (`FieldPrecedence.lean`). The Lean evidence text above is the round-2 history. Former title: "A pull
+  caught out of bounds: 7.8 vs 11.4.1".
 
 ### GAP-007: Stall-out with an unanswerable fast count: "either" 9.5.1 "or" 9.5.3
 
@@ -260,6 +350,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the contested witness.** `gap007` (claim contested, no agreement) is weakened (refuter, 9.5.3 "contested stall-out"): 15.10 settles that case as "a contested stall-out (9.5.3)", i.e. eight. New witness: `UltimateLEAN.Play.P2.gap007_accepted` (path `p007 ++ [claimFastCount]`, then `respond accept`): "one" (`r_13_4_1_defBreach`, 9.5.1) vs "eight" (`r_13_4_1_contested`); alphabet fails, full fails.
 - P3 (Possession, 2026-12-12; candidate harness from `start₃`, D7): **persists**. `UltimateLEAN.Play.P3.gap007_P3` (contested claim) and `gap007_accepted_P3` (accepted claim: 9.5.1 vs 9.5.3). The first P3 run also reported a 9.4 result on the accepted claim; that was an encoding artefact (13.2 reading (b), `r_13_2_accepted`, fired on the accepted 13.4.1 fast-count claim, which 13.4.1 treats as "an accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)", neither a transfer; refutation addendum in proposals/P3-refutation.md). Since DEC-007 Possession sees the pending claim and has no clause on that acceptance (frame-covered under `full`), so there is no 9.4 result. Provisional (D5, DEC-007).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap007_P4`, `gap007_accepted_P4` (no 9.4 result), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap007_P5`, `gap007_accepted_P5` (no 9.4 result), `Play/PlayGaps5.lean`). Provisional as before (DEC-007).
 
 ### GAP-012: What does "charge their own team with a time-out" bring with it?
 
@@ -296,8 +387,55 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap012`: path `counted 7 ++ [call injury receiver, injuryChoiceTO]`, then `respond accept`: "six" vs "eight". Per mode: alphabet fails; full fails. Stands under Textual (`gap012_T_stands`). Candidate S10 (P6 ordering) noted in the P2 report.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the receiver witness.** `gap012` is weakened (refuter, 20.3 "After the pull only a thrower with possession of the disc may call a time-out"): an injured receiver cannot charge a time-out, so 20.3.6 is out of reach. New witness: `UltimateLEAN.Play.P2.gap012_thrower` (path `counted 7 ++ [call injury thrower, injuryChoiceTO]`, then `respond accept`: "six" (9.5.5) vs "eight" (20.3.6 via 19.1.2); alphabet fails, full fails).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap012_P4` (receiver and thrower), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap012_P5` (receiver and thrower), `Play/PlayGaps5.lean`). Provisional P6 (the path uses the stand-in event `injuryChoiceTO`).
 
 ---
+
+### GAP-014: Contested goal call: what is "disputed" (1.12), and does 4.5 wait for the dispute?
+
+- Rules involved: 14.2, 1.12, 4.5, 4.5.1, 10.1, 14.4
+- Type: ambiguous wording
+- Strength: weak (refuter: weakened)
+- Found: by reading (the Lean witnesses are state witnesses only)
+- Provisional on: DEC-012 (`pointStarts` is an input event), DEC-019 (`AfterGoal` layer),
+  DEC-020 (the scoring team is recorded at the goal)
+- Weakest precedence layer that resolves it: none
+- Situation: A receiver catches the disc in the attacking end zone and calls "goal". The defence
+  contests the call. After discussion the players cannot agree.
+- What the text says: 14.2: "If a player believes a goal has been scored, they may call “goal”
+  and play stops. After a contested or retracted goal call play must restart with a check and
+  the call is deemed to have been made when the player established possession." 1.12: "If after
+  discussion players cannot agree, or it is not clear and obvious: ... the disc must be returned
+  to the last non-disputed thrower." 10.1 lists a "contested goal" among the stoppages that
+  restart "with a check". 4.5: "After a goal is scored, and the game has not been won or half
+  time has not been reached: 4.5.1. the next point starts immediately". 14.2 places the restart
+  at the catch ("deemed to have been made when the player established possession"); 1.12 sends
+  the disc to "the last non-disputed thrower". Who restarts with the disc is not stated.
+- Refuter's verdict (proposals/P5-refutation.md): **weakened**. 4.5 applies only "After a goal
+  is scored"; a contested goal is not established, so 4.5.1 does not compete with 14.2. The
+  residue is 14.2 vs 1.12.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, state witnesses only): `wK1` (the goal is
+  recorded by Score, the contested goal call is pending, `pointStarts` is admitted and Calls'
+  `r_4_5` discards the call); `wK2` (after `cannotAgree previous`, Score's goal is still
+  recorded and `pointStarts` still gives the pull to the other team). The model reads 4.5's
+  "After a goal is scored" as Score's fact (14.1); the reading as an undisputed goal is not
+  encoded, which is why the model can start the next point.
+- Possible resolutions: (a) say who restarts after a contested goal call (the catcher, as 14.2's
+  "deemed" time suggests, or the last non-disputed thrower, 1.12); (b) say that 4.5 waits until
+  the goal is no longer disputed.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-014, reframed by
+  the reviewer).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): former title "After a contested goal call, who restarts and how: 14.2 vs 1.12 (vs 4.5.1)"; Type
+  (ambiguous wording) and Strength (weak) unchanged. The residue is rewritten: 14.2 says when the call
+  counts ("the call is deemed to have been made when the player established possession") and 1.12 says
+  who restarts ("the disc must be returned to the last non-disputed thrower"), so they do not compete.
+  What stays open: which thrower is "disputed" after a contested goal (the catcher, or the one who
+  threw the disputed pass), and whether 4.5 ("After a goal is scored") waits until the dispute is
+  settled. The Situation above was garbled (the defence "calling goal in dispute") and is corrected:
+  the catcher calls, the defence contests. Lean: `wK1` / `wK2` re-proved with the offence's goal call
+  (`goalCall` = the thrower, i.e. the catcher) and the defence's contest; the verdict is unchanged
+  (the goal is recorded, the contested call is pending, `pointStarts` discards it; after `cannotAgree
+  previous` the goal is still recorded and the next pull goes to team B).
 
 ## Missing cases
 
@@ -326,6 +464,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands; P2 witness weakened.** `gap003` is weakened (refuter, 15.4 / 13.2.1): the marker claims a receiving foul (15.4 "Only the player fouled may claim a foul"), and an accepted offensive receiving foul is a turnover with stoppage (13.2.1, 17.2.2), so 9.4 may apply instead of 9.5.2. New witness with no turnover: `UltimateLEAN.Play.P2.gap003_injury` (path `base ++ [call injury thrower]`, then `respond accept`: 9.5.5 "maximum six" has no x; alphabet fails, full covered by situational frame, Core fails). A time-out with nothing uttered (S9) is a further instance.
 - P3 (Possession, 2026-12-12; candidate harness from the stand-in `start₃`, D7): **witness changes**. `UltimateLEAN.Play.P3.gap003_P3_changes`: on the P3 harness Possession decides the stand-in's optional turnover. Under the 13.2.1 reading (`r_13_2_1`, transfer) StallCount's 9.4 gives "one" (`r_9_4_turnover`); under the 8.1 reading (`r_8_1`, no transfer, candidate B2) the 9.5.2 no-result persists. `gap003_injury_P3` persists unchanged. The "9.4 gives one" step is shaky: 9.1 "counting from one (1)" and 17.2.2 "the stall count can not be started" ground a count from one better than 9.4 does (refutation addendum, non-blocking).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap003_P4_changes` (same form as on the P3 harness), `gap003_injury_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap003_P5` (same changed form as on the P3 / P4 harness: one produced input has no result, the other gets 9.4), `gap003_injury_P5`, `Play/PlayGaps5.lean`). Further instance found (candidate, not a reclassification): the 7.5.1 restart "as if a time-out had been called" after a false start, when no number has been uttered, has no 20.3.6 value (`wK9`, `fs_sync_b_converse_fails`, `Play/P5Witness.lean`; provisional, DEC-014 / DEC-017).
 
 ### GAP-008: 18.1.3 "minus one" can be undefined, or produce "zero"
 
@@ -351,6 +490,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists, both parts. (a) `UltimateLEAN.Play.P2.gap008a`: path `base ++ [call (infraction straddle) thrower]`, then `respond accept`: no result (alphabet fails; full covered by situational frame, Core: fails). (b) `gap008b`: after one utterance, the accepted infraction is a Core transition to "Stalling zero" (`r_18_1_3`) in every mode; the gap is the value.
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (both parts). (a) 18.1.3 "resume the stall count" presupposes a running count, but this is not stated; (b) no counter: "one" minus one is zero.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap008a_P4`, `gap008b_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap008a_P5`, `gap008b_P5`, `Play/PlayGaps5.lean`).
 
 ### GAP-009: Time-out with none remaining: base count undefined, and "seconds" added to a count
 
@@ -377,6 +517,8 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap009`: path `counted 5`, then `timeOut thrower` not granted: no StallCount result (alphabet fails; full covered by situational frame, Core: fails). **New:** the dead-play part (the same after a stopping call) has its first witness, `gap009_dead` (path `counted 5 ++ [call (foul receiving) marker]`).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**; the dead-play part is weak: `gap009_dead` is weak because 20.4 applies only "while play is live", so the attempt in dead play plausibly has no effect.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap009_P4` (live and dead), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap009_P5` (live and dead), `Play/PlayGaps5.lean`). Related candidate: a time-out by the thrower after both teams signalled readiness, before the pull (`wK5`, provisional P6).
+- P5 review (2026-12-12): the related candidate `wK5` is now entered as GAP-016 (no time-out rule between both readiness signals and the pull); GAP-009 itself is unchanged.
 
 ### GAP-005: Retracting a travel or contact call, or a marking infraction with no pass
 
@@ -406,6 +548,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap005`: path `counted 5 ++ [call (infraction travel) marker true]`, then `respond retract`: no result. Per mode: alphabet fails; full covered by situational frame (Core: fails).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak). 15.2 "Infractions do not stop play" and 9.5 apply only "After a stoppage in play", so after a retracted travel the count may simply continue; this leaves 15.11 with nothing to do for infractions, as the entry says.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap005_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap005_P5`, `Play/PlayGaps5.lean`).
 
 ### GAP-013: Injured player who must "choose" a time-out the team no longer has
 
@@ -430,8 +573,212 @@ pairs).
 - Possible resolutions: (a) state that substitution is mandatory when no time-outs remain;
   (b) extend 20.4's penalty to this case.
 - P2 (full model, 2026-12-12): deferred to P6 (time-out accounting). No P2 witness; the entry is unchanged.
+- P5 (StartOfPlay, 2026-12-12): still deferred to P6 (time-out accounting); no witness; the entry is unchanged.
 
 ---
+
+### GAP-015: Breaches before the pull (7.2, 7.1.1, 5.3) are violations (15.3) with no stated remedy
+
+- Rules involved: 7.2, 7.1.1, 5.3, 15.3, 15.6, 16.1, 8.1.1, 8.5.2, 5.1
+- Type: missing case
+- Strength: medium (refuter: weakened, residue stands)
+- Found: in Lean (P5 K3, K4, K6)
+- Provisional on: none
+- Weakest precedence layer that resolves it: none
+- Situation: (a) the defence pulls before both teams have raised a hand; (b) a team takes far
+  too long to get ready for the pull; (c) the receiving team substitutes a player after it has
+  signalled readiness.
+- What the text says: 7.2: "The pull may be made only after both teams have signalled their
+  readiness by having the puller and a player on offence raise a hand above their head." 7.1.1:
+  "Teams must prepare for the pull without unreasonable delay." 5.3: "A team may make unlimited
+  substitutions after a goal is scored and before their team signals readiness for the pull."
+  15.3: "Every other breach of the rules is a violation." 16.1: "Whenever a foul or violation
+  call is made, or a player attempts to stop play in any way, play stops immediately and no
+  turnover is possible". 8.1.1: play is dead "After the start of a point, until the pull is
+  released". No rule states a remedy (no re-pull, no thrower to return the disc to). By
+  contrast, 8.5.2 gives a remedy for delay after the pull: "If the offence breaches 8.5, or
+  8.5.1, the defence may give a warning".
+- Refuter's verdict (proposals/P5-refutation.md): proposed GAP-015, 016 and 018 each
+  **weakened**: each breach is a violation under 15.3, but no remedy is stated (one root). For
+  (c) before the first point of the game, choosing the line is arguably not a substitution
+  (5.1: "Each team will put a maximum of seven (7) players and a minimum of five (5) players on
+  the field during each point."), and half time follows a goal (4.3), so 5.3 covers it.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, `AfterGoal` on and off): `wK3` (the pull with
+  no readiness signal: StartOfPlay has no result under `alphabet`, no global successor), `wK4`
+  (`limitExceeded pullPrep`: no Core clause in any module; `uncovered₅`), `wK6` first conjunct
+  (a substitution after the receivers' signal: StartOfPlay has no result). `wK6` second conjunct
+  (a substitution before the first point) is subject to the refuter's 5.1 objection above.
+- Possible resolutions: (a) state a remedy for each pre-pull breach (e.g. a re-pull, a warning);
+  (b) state that the 15.3 violation has no effect before the pull.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-015, 016 and 018,
+  merged by the reviewer).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): part (c) (a substitution after the readiness signal) is **weak**: 5.3 ("A team may make
+  unlimited substitutions after a goal is scored and before their team signals readiness for the pull")
+  only permits substitutions in that window; it does not say a later one is a breach, so 15.3 is not
+  shown to apply. Parts (a) and (b) stand. Cross-reference: for (a) (the pull made before both
+  signals) see also GAP-019, which covers touching the pull against 7.5.2 / 7.7 (the other pre-catch
+  breaches without a remedy). New instance (d), merged from GAP-016: a time-out between both readiness
+  signals and the pull (20.2, 20.3, 20.4; `wK5`; pending P6).
+
+### GAP-016: No time-out rule covers the time between both readiness signals and the pull
+
+- Rules involved: 20.2, 20.3, 20.4
+- Type: missing case
+- Status: merged into GAP-015 (as instance (d)); pending P6
+- Strength: medium (refuter: weakened, reframed as a missing case)
+- Found: in Lean (P5 K5)
+- Provisional on: P6 (time-outs are not yet modelled; StallCount's stand-in only)
+- Weakest precedence layer that resolves it: none
+- Situation: Both teams have raised a hand. Before the pull, a player calls a time-out.
+- What the text says: 20.2: "After the start of a point and before both teams have signalled
+  readiness, a player from either team may call a time-out." 20.3: "After the pull only a
+  thrower with possession of the disc may call a time-out." 20.4 covers only an attempt "while
+  play is live and when their team has no remaining time-outs". Between the two signals and the
+  pull no rule allows, forbids or gives a consequence for a time-out.
+- Refuter's verdict (proposals/P5-refutation.md): **weakened (reframe)**: 20.2 and 20.3 do not
+  overlap here, so this is a missing case, not a conflict.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`): `wK5` (path `rdy`, both signals; `timeOut
+  thrower` has no StallCount result under `alphabet` for every produced input).
+- Related candidate (not part of this gap): a time-out called by the thrower inside the 7.5.1
+  procedure (after a false start is accepted and before the pivot): `wFsSyncA_timeOut`
+  (`Play/P5Candidates.lean`); P6 family.
+- Possible resolutions: (a) extend 20.2 up to the pull; (b) state that no time-out is
+  possible in that window.
+- Cross-reference: GAP-009's P5 line names this witness (`wK5`) as a related candidate.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-017, reframed).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): merged into GAP-015 as instance (d) (the same root: a pre-pull situation with no stated rule).
+  This entry is kept (H5) with Status "merged into GAP-015; pending P6"; Type and Strength above are
+  its history.
+
+### GAP-017: A call made before the release: 16.1's "play stops" during dead play (8.1.1), 7.8 vs 8.1.3, and 10.2.1 / 15.9
+
+- Rules involved: 7.5, 7.8, 16.1, 8.1, 8.1.1, 8.1.3, 10.2.1, 15.9, Definitions ("Play")
+- Type: (i) missing case; (ii) settled by the text (7.5 "(7.8 still applies)"); Textual (formerly: contradiction, stands with precedence off)
+- Strength: medium (refuter: stands)
+- Found: in Lean (P5 K7 (i), K7 (ii)); the 10.2.1 / 15.9 part by reading (refuter's related gap)
+- Provisional on: none
+- Weakest precedence layer that resolves it: (i) none; (ii) Textual: the approved row `textualK7`
+  (`K7ii_prec`, `Play/P5Precedence.lean`); with precedence off it stands (layer verdict kept)
+- Situation: (i) After both teams signal readiness, the defence calls a false start before the
+  pull is released; the pull is then released. (ii) As (i), and a receiver touches the pull and
+  drops it.
+- What the text says: 7.5: "If a team breaches 7.3 (“false start”) or 7.4 (“offside”) the
+  opposing team may call the relevant violation. This must be called before the offence touches
+  the disc (7.8 still applies)." 16.1: "Whenever a foul or violation call is made, or a player
+  attempts to stop play in any way, play stops immediately and no turnover is possible". 8.1.1:
+  play is dead "After the start of a point, until the pull is released"; Definitions, "Play":
+  "The time after the Pull has commenced and prior to the scoring of a goal." So 16.1's "play
+  stops" has nothing to act on before the release, and nothing says when stopped play restarts.
+  8.1: "Play is “dead”, and no turnover is possible:" 8.1.3: "After a call which stops the play
+  or any other stoppage, until the disc is checked in". 7.8: "If an offensive player, in-bounds
+  or out-of-bounds, touches the disc before it hits the ground, and the offensive team fails to
+  subsequently establish possession, that is a turnover (a “dropped pull”)." In (ii) 8.1.3 says
+  no turnover is possible and 7.8 (which 7.5 says "still applies") says it is a turnover. The
+  refuter's related gap: 10.2.1 ("If play stops before a pass is thrown, all players must return
+  to the location they held when the call was made.") and 15.9 ("After a player initiates a
+  stoppage incorrectly ...", 15.9.2 "the disc must be returned to the last non-disputed thrower")
+  presuppose live play and a thrower, neither of which exists before the pull.
+- Refuter's verdict (proposals/P5-refutation.md): **stands** (proposed GAP-019). Related gap
+  suggested: 8.1.1 vs 16.1, 10.2.1 and 15.9, included here.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, `AfterGoal` on and off): `wK7i` (path `rdy ++
+  [falseStart call]`: Calls is stopped; `pullReleased` puts the pull in the air while Calls stays
+  stopped, and nothing restarts play); `wK7ii` (path `pK7ii`: `discDown` gives Possession
+  `[r_13_1_1, r_13_1_4, r_8_1, r_7_8]`, two different results); `K7ii_prec` (the
+  `textualK7` row resolves it; without it, it stands).
+- Possible resolutions: (a) state that a 7.5 call before the release stops nothing until the
+  pull lands, then 7.5.1 / 7.5.2 apply; (b) state whether 7.8 or 8.1.3 governs a dropped pull
+  with a 7.5 call pending.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-019).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): (i) **stands** (missing case). (ii) is reclassified from "contradiction" to "settled by the text
+  (7.5 '(7.8 still applies)'); Textual": 7.5's parenthesis ranks 7.8 over the stop, so `textualK7` is
+  text-backed and is now an approved Textual row; the layer verdict "stands with precedence off" is
+  kept. This entry absorbs GAP-018 (a): a false start called and accepted before the release (`wK20`,
+  residue R2 `wRes_start`; provisional DEC-014) is an instance of (i), a call made before the release.
+
+### GAP-018: 7.5.1's remedy when none of 7.9–7.12 can apply (narrowed: the false start resolved after a dropped pull)
+
+- Rules involved: 7.5, 7.5.1, 7.8, 7.9, 7.10, 7.11, 7.12, 13.7
+- Type: missing case
+- Strength: strong (refuter: stands)
+- Found: in Lean (P5 K20, K8; search residue R2; related K16)
+- Provisional on: DEC-014 (no same-event StartOfPlay remedy signal)
+- Weakest precedence layer that resolves it: none
+- Situation: (a) Both teams signal readiness, the defence calls a false start and the receiving
+  team accepts it before the pull is released. (b) The defence calls a false start while the
+  pull is in the air; a receiver touches the pull and drops it (a dropped pull); the call is then
+  accepted.
+- What the text says: 7.5.1: "If the defence chooses to call a false start, the thrower must
+  establish a pivot point as per 7.9, 7.10, 7.11, or 7.12 and then play restarts as soon as
+  possible as if a time-out had been called at that location". 7.9–7.12 each describe a pull
+  that has been caught or has landed (7.9 "If an offensive player catches the pull", 7.10 "If
+  the disc initially contacts the playing field", 7.12 "If the disc contacts the out-of-bounds
+  area"). In (a) there is no thrower and no pulled disc, so none of 7.9–7.12 can apply. In (b)
+  7.5 says "(7.8 still applies)": the dropped pull is a turnover, the pulling team now has the
+  disc, and 7.9–7.12 do not cover that location.
+- Refuter's verdict (proposals/P5-refutation.md): **stands** (proposed GAP-020, whose quotation
+  of 7.5.1 was wrong and is corrected here). The two cases above are the refuter's.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, `AfterGoal` on and off): `wK20` (primary; path
+  `rdy ++ [falseStart call]`, then `accept`: StartOfPlay records the remedy (`fs := awaitPivot`)
+  with the disc not in play; Possession and StallCount have no result); `wK8` (path `pK8pre`:
+  Start and Possession have no result on the acceptance). K8's missing result comes from reading
+  the caller's side relative to the current offence (roles, not players, Q13): after the
+  turnover the calling team is the offence, so 7.5.1's "the defence chooses" no longer matches.
+  Follow-on: `wRes_start` (a further `accept` after (a): no Calls clause, no StartOfPlay
+  result). Related: `wK16` (after the dropped pull, "the offence" in 7.5 is the pulling team).
+- Possible resolutions: (a) state that a false start accepted before the release leads to a
+  re-pull or to the receivers starting at a stated place; (b) state how 7.5.1 combines with a
+  dropped pull.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-020 with K16).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): narrowed to (b): a false start resolved after a dropped pull (7.5 "(7.8 still applies)" makes
+  it a turnover; 7.9–7.12 do not cover the new location). Type missing case; it **stands**; witness
+  `wK8` (and `wK16`). Former scope (a) (accepted before the release, `wK20`, residue R2) is recorded as
+  merged into GAP-017 (i), still provisional DEC-014.
+
+### GAP-019: Touching the pull against 7.5.2 or 7.7: the 16.2 remedies speak of "the pass" and "the thrower"
+
+- Rules involved: 7.5.2, 7.7, 16.2.3, 16.2.4.1, 16.2.4.2.1, 13.1.2, 13.1.3, 15.3, Definitions
+  ("Pull", "Thrower")
+- Type: missing case
+- Strength: medium (refuter: weakened, residue stands)
+- Found: in Lean (P5 K10, K12; search residue R1)
+- Provisional on: DEC-001 (whether 16.2.4 applies after the pull) for the K10 part
+- Weakest precedence layer that resolves it: none
+- Situation: (a) The receiving team calls offside while the pull is in the air and then catches
+  it anyway. (b) A defender catches the untouched pull. (c) A defender catches the untouched
+  pull (or a pass) and the disc then goes out of bounds before possession is established.
+- What the text says: 7.5.2: "If the offence chooses to call offside, they must let the disc
+  hit the ground untouched and then resume play as if a brick has been called (no check is
+  required)." 7.7: "No player on the defensive team may touch the disc after a pull until a
+  member of the offensive team contacts the disc or the disc hits the ground." 16.2.3: "is
+  called or occurs when the disc is in the air, ... then play continues until possession has been
+  established." 16.2.4.1: "If the team that called the foul or violation gains or retains
+  possession as a result of the pass, the play stands." 16.2.4.2.1: "the disc will be returned
+  to the thrower for a check". Definitions, "Pull": "The pull is not considered a legal pass."
+  13.1.2: a turnover when "a defensive player establishes possession of a pass (an
+  “interception”)". The remedies speak of "the pass" and "the thrower"; whether they fit the
+  pull (and the puller) is not stated.
+- Refuter's verdict (proposals/P5-refutation.md): proposed GAP-021 and GAP-022 **weakened**:
+  touching the pull against 7.5.2 or 7.7 is a violation (15.3); 16.2.4.2.1 returns the disc "to
+  the thrower", which is the puller (Def. "Thrower"); 13.1.2 covers "a pass" only. If 7.5.2
+  governs, the catch is a violation with no remedy.
+- Lean evidence (reachable from `start₅ ⟨A, _⟩`, `AfterGoal` on and off): `wK10` (path `pK10`:
+  the catch is an ordinary catch with the offside call still pending); `wK12` (path `pK12`: no
+  Possession result when the defender establishes possession; StartOfPlay has no result on the
+  catch); `wRes_pos` (residue R1: after the defender's catch of the pull, or of a pass,
+  `discOut` has no Calls or Possession clause).
+- Possible resolutions: (a) state a remedy for touching the pull against 7.5.2 / 7.7 (e.g. the
+  receiving team's choice, a re-pull); (b) state that 16.2 applies to the pull, with its "pass" meaning the
+  pull and "the thrower" the puller.
+- P5 (StartOfPlay, 2026-12-12): entered from the P5 Step B report (proposed GAP-021 and 022, plus
+  residue R1).
+- P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): (a) and (b) **stand, weakened**. Definitions, "Interception": "When a player on the defensive
+  team establishes possession of a throw by a player on the offensive team." The pull is thrown by
+  the defence, so a defender's catch of the pull is not an interception either. (c) is **downgraded to
+  a modelling artefact**: 11.2 says the out-of-bounds area excludes "defensive players, who are always
+  considered “in-bounds”", so a defender holding the caught disc is never out of bounds, and the
+  no-result in `wRes_pos` (an out-of-bounds event right after a defender's catch) shows an encoding
+  omission, not a rule gap. Residue R1 moves to the candidates / artefacts list in
+  REPORT.md.
 
 ## Unstated assumption
 
@@ -464,6 +811,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak), with a counter the entry omitted: 9.4, a marker who "moves beyond the appropriate three (3) metre radius" restarts at one; following the disc almost always leaves the radius, so only a short pass with the marker inside both radii escapes 9.4.
 - P3 (Possession, 2026-12-12; candidate harness from `start₃`, D7; **provisional**, D5: depends on DEC-006 and DEC-008): **new consequence**. In the same-marker case GAP-002's two readings map to 13.4.1 and 13.4.2. `UltimateLEAN.Play.P3.gap002_13_4_overlap`: the stalled thrower's pass, released before the marker reached "ten", is caught; the same defender marks the receiver (no 9.4 restart, the count stays at "ten"); the marker calls a stall-out and the receiver claims a fast count. Calls' `r_13_4_2` (13.4.2 "If the thrower made a completed pass") and StallCount's `r_13_4_1_defBreach` / `r_13_4_1_contested` (13.4.1 "If the thrower still has possession of the disc") are both enabled. If a new thrower always starts a fresh count (resolution (a) of GAP-002), the "ten" belonged to the stalled thrower, who made a completed pass, so 13.4.2 applies; if the count carries over to the receiver, the receiver is the thrower at "ten" and still has possession, so 13.4.1 applies (DEC-008: old count continues / fresh count map to 13.4.1 / 13.4.2).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap002_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md). This limitation matters most for this entry (rules-reviewer, P4 Step B round 1).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap002_P5`, `Play/PlayGaps5.lean`).
 
 ---
 
@@ -495,6 +843,7 @@ pairs).
 - P2 (full model, 2026-12-12): persists. `UltimateLEAN.Play.P2.gap001` (Play/PlayGaps.lean): from `start₂`, path `[pickUp, pivotEstablished true, markerLeaves]`, then `utter`: the StallCount stage has no result under `alphabet` (and `coreOnly`) on every produced input; α of the state = the legacy witness. Per mode: alphabet fails; full covered by StallCount's situational frame (Core: fails). Witness given the P2 stand-in contract (D7).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (observation). In the P2 path `markerLeaves` already triggers 9.4; under `full` the frame's "count unchanged" differs from the reading that uttered numbers count (18.1.3 "number last fully uttered"; 13.2.2).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap001_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md). This limitation matters most for this entry (rules-reviewer, P4 Step B round 1).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap001_P5`, `Play/PlayGaps5.lean`).
 
 ### GAP-004: Pick: resolved by 9.5.5; residual: whose breach is a pick?
 
@@ -517,6 +866,7 @@ pairs).
 - P2 (full model, 2026-12-12): residual persists. `UltimateLEAN.Play.P2.gap004`: path `counted 7 ++ [call (violation pick) marker]`, then `respond retract`: "one" (15.11) vs "six" (9.5.5), two Core results under alphabet and full; composite has two successors. Per mode: alphabet fails; full fails. Precedence: stands under the StallCount Textual layer (`gap004_T_stands`); the no-effect instance is resolved by Textual (`textual_noEffect`).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak observation). "After all other calls" in 9.5.5 may mean calls not covered by 9.5.1–9.5.4; a retracted pick then resumes "as if an accepted breach" (15.11) under 9.5.1.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap004_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
+- P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap004_P5`, `Play/PlayGaps5.lean`).
 
 ---
 

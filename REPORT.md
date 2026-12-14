@@ -372,7 +372,91 @@ reclassifications, D6; all remain candidates, D7):
   `cannotAgree`).
 - F25: stands only with precedence off. No encoded layer removes it
   (`F25_no_competitor`); the SpecificText reading "7.8 / 7.9 over 11.4" (narrower scope,
-  `F25_pull_incl`) has no competing Core clause to rank.
+  `F25_pull_incl`) has no competing Core clause to rank. **P5:** in round 2, 7.8's reading R-b
+  (`r_7_8_oob`) competed with `r_11_4` (`F25_competitor_P5`, `K15_prec`). DEC-025 removed R-b from
+  Core (not in the text), so both are withdrawn and `F25_no_competitor` holds again on the P5 model;
+  F25 = K15 is now GAP-021, reclassified as ambiguous wording (where to restart: 7.9 vs 13.8).
 - F26: weakened, close to refuted: 11.2 + Def. "Possession" suggest 11.6 cannot fire; admitted
   only by DEC-009's widened AP-phys (provisional). The same label applies to the `discOut` from
   a defensive catch residue bucket of `scripts/poss-search-output.txt`.
+- **P5 residue R1 (artefact, rules-reviewer P5 round 2):** a defender catches the untouched pull
+  (or a pass) and the disc then goes out before possession is established: no Calls or Possession
+  clause (`wRes_pos`, `Play/P5Candidates.lean`). 11.2 ("except for defensive players, who are always
+  considered “in-bounds”") makes this an encoding omission, not a rule gap (formerly GAP-019 (c)).
+
+**Since P5 (StartOfPlay and the global start).** New events: `signalReady _`, `pullReleased`,
+`pointStarts`, `limitExceeded pullPrep` (1,144 event values).
+
+- **StartOfPlay** (`UltimateLEAN.Play.Start.alphabet`, P5): `pointStarts`, `signalReady _`,
+  `pullReleased`, `substitute _`, `respond _`, `check ..`, `pivotEstablished _`, `catchDisc _`,
+  `discContact _ _`, `pickUp _`, `possessionEstablished _ _ _`, `limitExceeded pullPrep`.
+  Everything else is outside.
+- **Additions to the others:** Calls `pointStarts`; Possession `pullReleased`, `pointStarts`;
+  FieldLoc `pointStarts`; Score `pointStarts`; StallCount `pointStarts` **and `check ..`** (Step B
+  deviation: `SC.r_7_5_1_check` fires on a check, so `check ..` must be in StallCount's alphabet;
+  under `alphabet` a `check` with no StallCount clause is now a no-result instead of an alphabet
+  frame; under `full` it is a situational frame, class QP5-noFS). `signalReady _` and
+  `pullReleased` are outside Calls, FieldLoc, Score and StallCount; `limitExceeded pullPrep` is
+  outside every module but StartOfPlay (K4).
+
+Named situational-frame classes of StartOfPlay (never gaps; `proposals/P5-stepA.md` §4.3):
+QP5-ready (`signalReady` after the release; also Meaningless by AS-phys), QP5-noFS (`respond`,
+`check`, `pivotEstablished` with no false-start situation; also StallCount's `check` without a
+7.5.1 restart), QP5-touch (a contact event with no pull to touch, or the touch already recorded),
+QP5-sub (`substitute` during the point). Meaningless (every module with `pointStarts`):
+`pointStarts` without `newPointDue` (`P5.meaninglessPointStarts`, `P5.meaningless_agree`).
+**QP5-afterGoal** (META, provisional DEC-019): a play event after a goal and before
+`pointStarts` (`P5.qp5AfterGoal`); it is admitted only with the `AfterGoal` layer off.
+Not classes (gaps): `pullReleased` without both readiness signals (K3), `substitute` after the
+readiness signal (K6 a) and `limitExceeded pullPrep` (K4) are GAP-015.
+
+## 11. P5 findings: refinement, assumptions, synchronisation (P5 Step B)
+
+These are findings about the model and its proofs, not rule gaps (the P5 rule gaps are GAP-014 to
+GAP-021 in GAPS.md). Details: `proposals/P5-stepB-report.md`.
+
+- **Refinement (DEFERRED-003 item 2, DEC-024).** On the P5 harness, theorems 3 (ii) and 3b hold
+  at all seven anchors (`anchors₅_ok`). **Theorem 4 on the P5 harness is refuted**
+  (`thm4_fails₅`, `Play/Refine5Proj.lean`): it holds at `sTen` and fails at six anchors, because
+  the legacy "nothing happens" step for a check-in or a pivot is matched only by global runs in
+  which a newer module's rule fires (Possession records the check-in, FieldLoc the pivot
+  location). P3's theorem 3 (ii) is derived at six anchors (`thm3_P3_anchors`). **P3's theorem 3
+  (ii) at the start anchor: not derived (projection refuted)** (`tau5_proj3_start`: at the landed
+  pull, the global pick-up has a second result, Possession's `r_8_1_2_noCarry_pickUp`, which the P3
+  harness cannot produce).
+- **Possession's G1 at `pointStarts`** (K19): `possession_G1` is restated with `e ≠ pointStarts`;
+  `possession_G1_pointStarts` is the counterexample (a turnover signal on an event outside
+  `turnoverEvent₃`).
+- **Conditional verdicts (DEC-023).** StallCount's verdicts quantified over env-reachable slices
+  under `Assume_SC` (P2, widened by DEC-021: `Stall.assumeB_P5`, `Stall.reachableEnv_P2_P5`) and
+  Possession's verdicts stated under Inv-P (P3) are **conditional on G3 / Inv-P (search evidence,
+  G-pre depth 5, G-seed / G-goal depth 4; kernel proof DEFERRED-005)**. The verdicts concerned: StallCount's `Stall.not_det`,
+  `Stall.not_total`, `P2.coverage_P2` (`Play/StallEnv.lean`, over `ReachableEnv` / `EnvP`) and Possession's `Possession.not_det`, `Possession.not_total`
+  (`Play/PossEnv.lean`, over `EnvP`: Possession's Assume with Inv-P). Their witnesses are also global (re-witnessed
+  from `start₅`), so the failures stand; what is conditional is the claim that the env-reachable
+  slice set covers every slice the global model reaches.
+- **G3 / Inv-P violated** (the global search, every reached state; kernel witnesses from `start₅`
+  in `Play/P5Candidates.lean`):
+  1. G3, AS-view (`wG3_asView`): a handover turnover called before the pull; Possession's
+     `r_13_2_3` fires with the disc not in play, so StallCount sees "pivot required" and no disc.
+  2. G3, `pivotAfterTurnover` → no pivot requirement (`wG3_pAT`): the same pre-pull call, a pivot,
+     then the pull lands.
+  3. G3, `retrievalWarned` → a pivot requirement (`wG3_warn`): the pull lands, the defence warns
+     for slow retrieval, the pick-up takes the B6 reading-I2 successor; the warning flag stays.
+  4. Inv-P, awarded → turnover pivot requirement (`wInvP_award`): the pull is caught, the disc goes
+     out, the pivot is set at an incorrect location.
+  5. Inv-P, a 13.2 call snapshot only with Calls' slot pending (`wInvP_snap`): the pre-pull
+     handover call answered "incorrect".
+  Not violated within the bound (kernel proof DEFERRED-005): `pcall = atTen → awarded`,
+  `firstPossessor → held, or designated and loose`, `checkRequired → dead`.
+- **Synchronisation.** `newPoint_sync`, `fs_sync_a` (guard equality) and `fs_sync_b` (one
+  direction) are theorems. In the global search with the `AfterGoal` layer on, `fs_sync` (b)'s
+  converse **is** violated (G-seed, depth 4: a landed or out-of-bounds pull, a false start
+  accepted, a pivot, then a check): StartOfPlay restarts and StallCount has no clause, the K9
+  case (`fs_sync_b_converse_fails`, GAP-003's 7.5.1 instance); in G-pre (depth 5) the same converse
+  occurs in a GAP-017 (i) (K20) state. The depth-3 report "never violated with the layer on" was wrong
+  at depth 4. The earlier `fs_sync` (a) reports came from a search proxy, now replaced by the guard
+  equality and a firing check, neither violated in any run (`wFsSyncA_timeOut`: StallCount's
+  `r_7_5_1` fires there). Search: `scripts/global-search-output.txt` (G-pre depth 5, the rest depth
+  4); depth 6 is DEFERRED-006.
+

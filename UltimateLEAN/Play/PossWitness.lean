@@ -194,11 +194,14 @@ theorem w_B3_atTen : PosTwoResultWitness (wit (counted 9)) .utter :=
 theorem w_B21_stall : stallClauses (wit (counted 9)) .utter = [.r_9_1, .r_9_4_turnover, .r_9_1] := by
   decide
 
-/-- **B4** (13.1.1 vs 7.8 / 13.1.4): an untouched pull lands in bounds; the only clause is
-`r_13_1_1`, a turnover to the pulling team. -/
-theorem w_B4 : posClauses (witAir []) (.discDown .central) = [.r_13_1_1] ∧
+/-- **B4** (13.1.1 vs 7.8 / 13.1.4): an untouched pull lands in bounds; in P3 the only clause
+was `r_13_1_1`, a turnover to the pulling team. **Changed in P5 (re-run, not patched; B4 is
+re-filed as K14):** Possession's reading-R landing `r_7_10_land` (DEC-015) now also fires, so the
+landing has two results, the turnover (team B) and the retention (team A). The P3 values were
+`[.r_13_1_1]` and `[.B]`. -/
+theorem w_B4 : posClauses (witAir []) (.discDown .central) = [.r_13_1_1, .r_7_10_land] ∧
     ((witAir []).pos.offence = .A ∧
-      ((cands3 .full (witAir []) (.inl (.discDown .central))).map (·.pos.offence)) = [.B]) := by
+      ((cands3 .full (witAir []) (.inl (.discDown .central))).map (·.pos.offence)) = [.B, .A]) := by
   decide
 
 /-- **B5** (DEC-001): the receiving team catches the pull and the disc touches the ground while
@@ -446,7 +449,9 @@ theorem uncoveredP3_noCore (e : Event) (he : e ∈ uncoveredP3) (c : Possession.
       Possession.g_r_16_2_4_2_1_passer, Possession.returnsToThrower,
       Possession.g_r_16_2_4_1_stands, Possession.g_r_15_9_1_stands,
       Possession.g_r_16_3_stands, Possession.g_r_11_4, Possession.g_r_8_1_2_noCarry_pickUp,
-      Possession.g_r_8_1_2_noCarry_catch] <;>
+      Possession.g_r_8_1_2_noCarry_catch, Possession.g_r_7_1, Possession.g_r_7_8,
+      Possession.g_r_7_10_land, Possession.g_r_7_12_land,
+      Possession.g_r_4_5] <;>
     (split at this <;> simp_all)
 
 /-- **`coverage_P3`**: every new or changed event of P3 (T-E1) except `uncoveredP3` is handled

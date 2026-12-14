@@ -45,12 +45,17 @@ theorem interception_dead_typeOnly (v : View) (s : Slice) (b : Bool) (sp : Spot)
 
 set_option maxHeartbeats 8000000 in
 /-- **Guarantee G1** (proposal §5.2): a Possession step that changes the team in possession
-happens only on an event of `Stall.turnoverEvent₃`, the events StallCount's AS-turn allows. -/
+happens only on an event of `Stall.turnoverEvent₃`, the events StallCount's AS-turn allows.
+**P5 restriction (finding, reported):** `pointStarts` is excluded. `Possession.Core.r_4_5` (4.5.3,
+"the team that scored becomes defence") changes the team in possession on `pointStarts`, which is
+not in `turnoverEvent₃`, so G1 as stated in P3 fails there (`possession_G1_pointStarts`, file
+`P5Witness.lean`). -/
 theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice}
-    (h : Core c v s e i s') (ht : s'.offence ≠ s.offence) : Stall.turnoverEvent₃ e = true := by
+    (h : Core c v s e i s') (ht : s'.offence ≠ s.offence) (hp : e ≠ .pointStarts) :
+    Stall.turnoverEvent₃ e = true := by
   obtain ⟨hg, rfl⟩ := core_guard h
   clear h
-  cases c <;> cases e <;>
+  cases c <;> cases e <;> (try exact absurd rfl hp) <;>
     first
     | rfl
     | (simp_all [Stall.turnoverEvent₃, guard, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred,
@@ -66,7 +71,7 @@ theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
         g_fact_callMade, Stall.isCallEvent, g_r_1_12_disc, isReturnResponse,
         g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower, g_r_16_2_4_1_stands,
         g_r_15_9_1_stands, g_r_16_3_stands, isThrowEvent, isPossEst, isDown, isPickUp, isPivot,
-        isCheck, isDrop]; done)
+        isCheck, isDrop, g_r_7_1, g_r_7_8, g_r_7_10_land, g_r_7_12_land, g_r_4_5]; done)
     | (rename_i t _ _ _
        cases t <;> (try rename_i k; try cases k) <;>
          simp_all [Stall.turnoverEvent₃, guard, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred,
@@ -79,7 +84,8 @@ theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
        simp only [eff, e_def_throw, throwEff, e_r_12_1, e_r_12_1_1, e_r_12_2, e_r_13_6_drop,
         e_r_13_6_transfer, e_r_13_6_pass, e_r_13_12, e_r_8_1_2_end, e_r_8_1_3_checkIn,
         e_r_8_5_2_warning, e_fact_callMade, e_fact_turnoverAccepted, e_fact_retracted, e_stands,
-        e_r_13_2_deferred, pickUpEff, e_r_8_1, noTransfer, e_r_8_1_2_noCarry_pickUp]
+        e_r_13_2_deferred, pickUpEff, e_r_8_1, noTransfer, e_r_8_1_2_noCarry_pickUp, e_r_7_1,
+        e_r_7_land]
        repeat' split
        all_goals simp_all
        done)
@@ -102,7 +108,8 @@ theorem utter_atTen_noTurnover {c : Clause} {v : View} {s : Slice} {i : Input} {
     g_r_13_12_uncalled, g_r_8_1_2_end, g_r_8_1_2_wrongLocation, g_r_8_1_3_checkIn,
     g_r_8_5_2_warning, g_r_8_5_2_preStall, g_fact_callMade, Stall.isCallEvent, g_r_1_12_disc,
     isReturnResponse, g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower,
-    g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, e_r_13_2_2_atTen, contestPhys]
+    g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, e_r_13_2_2_atTen, contestPhys,
+    g_r_7_1, g_r_7_8, g_r_7_10_land, g_r_7_12_land, g_r_4_5]
   all_goals (split at hg <;> simp_all [contestPhys])
 
 /-- Stage form: on `utter` at "ten" Possession's turnover signal is `false` in every mode. -/

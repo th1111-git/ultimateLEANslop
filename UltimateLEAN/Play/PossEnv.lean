@@ -49,6 +49,7 @@ def assumeB (s : Slice) (e : Event) (i : Input) : Bool :=
     | .call (.turnover .handover) _ a _ =>
       CallType.wfAgainst (.turnover .handover) a && !s.disc.isInAir
     | .call t _ a _ => t.wfAgainst a
+    | .pullReleased => s.disc == .notInPlay
     | _ => true) &&
   !(match e, s.disc with
     | .possessionEstablished false _ _, .caught .defence _ => true
@@ -59,9 +60,11 @@ def assumeB (s : Slice) (e : Event) (i : Input) : Bool :=
 /-- **`Meaningless_Pos`** (proposal §5.1): the offence giving a delay warning (8.5.2: "the
 defence may give a warning"); a `pickUp true` (by the designated player) with nobody
 designated; `unknowingContinuation` with no turnover to continue after (the event presupposes
-one; A34-type reasoning). -/
-def meaninglessB (s : Slice) (e : Event) : Bool :=
+one; A34-type reasoning). P5 (proposal §4.1): `pointStarts` without `newPointDue` (the view's
+bit, passed as the last argument; the shared predicate `P5.meaninglessPointStarts`). -/
+def meaninglessB (s : Slice) (e : Event) (newPointDue : Bool := false) : Bool :=
   match e with
+  | .pointStarts => !newPointDue
   | .delayWarning .retrieval .offence | .delayWarning .preStall .offence => true
   | .pickUp true => !s.designated
   | .unknowingContinuation => !s.acceptedTurnover && !s.uncalledTurnover
@@ -81,6 +84,21 @@ def posStart : Slice :=
 /-- The pull is in the air, untouched (needed for 13.1.4 and DEC-001 R2). -/
 def posStartAir : Slice := { posStart with disc := .inAir (.pull false), pivotReq := .none }
 
+/-- **`posStart₅ r`** (P5, proposal §4.5): the real module start, team `r` receives the pull,
+which has not been released (8.1.1). -/
+def posStart₅ (r : Team) : Slice := freshPoint r
+
+/-- `posStart₅` is `posStart` with the receiver, the disc not in play, no thrower and no pivot
+requirement (proposal §4.5). -/
+theorem posStart₅_eq (r : Team) :
+    posStart₅ r =
+      { posStart with
+          offence := r
+          disc := .notInPlay
+          lastThrower := Option.none
+          pivotReq := PivotReq.none } := by
+  cases r <;> rfl
+
 /-! ## Env-reachable slices -/
 
 /-- Slices reachable from `posStart` or `posStartAir` under mode `m`, with any view and input
@@ -94,7 +112,7 @@ inductive ReachableEnv (m : FrameMode) : Slice → Prop
 
 /-- The inputs of the module-level theorems. -/
 def EnvP (m : FrameMode) (g : View × Slice) (e : Event) (i : Input) : Prop :=
-  ReachableEnv m g.2 ∧ assumeB g.2 e i = true ∧ meaninglessB g.2 e = false
+  ReachableEnv m g.2 ∧ assumeB g.2 e i = true ∧ meaninglessB g.2 e g.1.newPointDue = false
 
 /-- Run a path of (view, event, input, clause) steps from `s`, firing the named clause. -/
 def runEnv : Slice → List (View × Event × Input × Clause) → Option Slice

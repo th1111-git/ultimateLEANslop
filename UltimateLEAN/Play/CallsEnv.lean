@@ -37,13 +37,15 @@ def assumeB (v : CallsView) (e : Event) : Bool :=
 as their own class, never a gap: a `respond` with no pending call; a second `contest` of the
 same call; `playOn` outside `awaitPlayOn`; `claimAffected` without 16.2.4.2 having applied;
 `verify` / `delayWarning check` / `check` when no check is due (P3 touch T-C1: restricted to
-the 10.5 warning; the 8.5.2 warnings are outside the Calls alphabet). -/
+the 10.5 warning; the 8.5.2 warnings are outside the Calls alphabet). P5 (proposal P5 §4.1):
+`pointStarts` without `newPointDue` (the shared predicate `P5.meaninglessPointStarts`). -/
 def meaninglessB (v : CallsView) (s : CallsSlice) : Event → Bool
   | .respond r =>
       s.slot.isNone || (r == .contest && s.slot.any (·.wasContested))
   | .playOn => s.status != .awaitPlayOn
   | .claimAffected => !(s.slot.any (·.after16242))
   | .verify _ | .delayWarning .check _ | .check _ _ => !checkPhase v s
+  | .pointStarts => !v.newPointDue
   | _ => false
 
 /-! ## Env-reachable slices -/

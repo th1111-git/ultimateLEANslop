@@ -176,6 +176,9 @@ theorem w_F4_besideEZ_clauses :
     locClauses (wit pF4) (.possessionEstablished false (.outside .attackEZ) false) =
       [[.r_13_8, .r_11_3_2_1]] := by decide
 
+/-- F4 beside the interceptor's attacking end zone. Note (P4 "Revisit at P5", added in P5 Step
+B): the zone in the spot `outside defendEZ` is relative to the **pre-catch** offence (the thrower's
+team), so it is the end zone the interceptor now attacks; no proof changes. -/
 theorem w_F4_besideAttackEZ :
     LocTwoResultWitness (wit pF4) (.possessionEstablished false (.outside .defendEZ) false) :=
   .mk' (reach_wit (by decide)) (by decide)
@@ -282,8 +285,12 @@ theorem w_F10 : LocTwoResultWitness (witAir pF10) (.discDown .central) :=
 theorem w_F10_clauses :
     locClauses (witAir pF10) (.discDown .central) = [[.r_7_10, .r_13_9]] := by decide
 
-/-- **B4 on the untouched pull** (Field echo): the untouched pull lands; the same two clauses. -/
-theorem w_B4_field : locClauses start₄air (.discDown .central) = [[.r_7_10, .r_13_9]] := by
+/-- **B4 on the untouched pull** (Field echo): the untouched pull lands; the same two clauses.
+**Changed in P5 (re-run, not patched):** Possession now also produces the reading-R landing
+(`r_7_10_land`, DEC-015, no turnover signal), on whose input FieldLoc gives `r_7_10` alone; the
+P4 value was `[[.r_7_10, .r_13_9]]`. -/
+theorem w_B4_field :
+    locClauses start₄air (.discDown .central) = [[.r_7_10, .r_13_9], [.r_7_10]] := by
   decide
 
 /-- **F11** (14.3 vs 8.1.2): 14.3 requires a pivot at the goal line while Possession requires no
@@ -303,7 +310,7 @@ def pF12 : List (E4 × Nat) :=
     ev (.respond (.cannotAgree .previous)), ev (.check .defenderTouch true)]
 
 theorem w_F12 :
-    Reach4 true .full (wit pF12) ∧ (wit pF12).score.goal = true ∧
+    Reach4 true .full (wit pF12) ∧ (wit pF12).score.goal.isSome = true ∧
       (wit pF12).calls.status = .clear ∧ (wit pF12).calls.slot = none ∧
       cands4 true .full (wit pF12) (.inl .pass) = [] ∧
       (cands4 false .full (wit pF12) (.inl .pass)).length = 1 :=
@@ -362,13 +369,15 @@ and a 13.10 turnover location (FieldLoc), compatibly. -/
 def pF23 : List (E4 × Nat) := pF4 ++ [ev (.possessionEstablished false (.field .defendEZ) true)]
 
 theorem w_F23 :
-    Reach4 true .full (wit pF23) ∧ (wit pF23).score.goal = true ∧
+    Reach4 true .full (wit pF23) ∧ (wit pF23).score.goal.isSome = true ∧
       (wit pF23).loc.pivotLoc = .goalLine ∧
       locClauses (wit pF4) (.possessionEstablished false (.field .defendEZ) true) =
         [[.r_13_10]] := ⟨reach_wit (by decide), by decide, by decide, by decide⟩
 
 /-- **F25** (11.4.1 / 11.4.2 vs 7.12, 7.11.1, 7.8, 7.9): a receiver catches the pull and their
-first contact is out-of-bounds: `r_11_4` gives the disc to the pulling team. -/
+first contact is out-of-bounds: `r_11_4` gives the disc to the pulling team.
+P5 round 2 showed `[r_11_4, r_7_8_oob]` (7.8's reading R-b); DEC-025 removed `r_7_8_oob` from Core,
+so the P4 values are back: `[[.r_11_4]]` and FieldLoc `[[.r_13_8]]`. -/
 theorem w_F25 :
     Reach4 true .full (witAir [ev (.catchDisc .offence)]) ∧
       posClauses (witAir [ev (.catchDisc .offence)]) .discOut = [[.r_11_4]] ∧

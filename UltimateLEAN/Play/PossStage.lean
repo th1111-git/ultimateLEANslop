@@ -43,7 +43,9 @@ def alphabet : Event → Bool
   | .pass | .intentionalDrop _ | .handover | .catchDisc _ | .catchLost
   | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ | .discOut | .pivotEstablished _
   | .delayWarning .retrieval _ | .delayWarning .preStall _ | .call .. | .discuss | .respond _
-  | .claimAffected | .playOn | .check .. | .unknowingContinuation | .utter => true
+  | .claimAffected | .playOn | .check .. | .unknowingContinuation | .utter
+  | .pullReleased | .pointStarts => true
+  | .signalReady _
   | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
   | .claimFastCount | .timeOut _ | .timeOutEnds | .verify _ | .delayWarning .check _
   | .limitExceeded _
@@ -69,7 +71,8 @@ theorem guard_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
       g_r_8_5_2_preStall, g_fact_callMade, Stall.isCallEvent, g_r_1_12_disc,
       isReturnResponse, g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower,
       g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, g_r_11_4,
-      g_r_8_1_2_noCarry_pickUp, g_r_8_1_2_noCarry_catch, isThrowEvent, isPossEst,
+      g_r_8_1_2_noCarry_pickUp, g_r_8_1_2_noCarry_catch, g_r_7_1, g_r_7_8,
+      g_r_7_10_land, g_r_7_12_land, g_r_4_5, isThrowEvent, isPossEst,
       isDown, isPickUp, isPivot, isCheck, isDrop] <;>
     (try (split at h <;> simp at h))
 

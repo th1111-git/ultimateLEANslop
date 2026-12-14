@@ -53,7 +53,7 @@ def _root_.UltimateLEAN.Play.Stall.View.deadFacts (v : View) : DeadFacts :=
     callStopped := v.callsStatus == .stopped, otherStoppage := v.otherStoppage,
     onGround := v.disc.isOnGround }
 
-/-- 8.1.1: play is dead "After the start of a point until the pull is released". The stand-in
+/-- 8.1.1: play is dead "After the start of a point, until the pull is released". The stand-in
 reads this as "the disc is not in play" (owner P5). -/
 def dead_8_1_1 (v : View) : Bool := v.deadFacts.d_8_1_1
 
@@ -61,18 +61,19 @@ def dead_8_1_1 (v : View) : Bool := v.deadFacts.d_8_1_1
 until a pivot point is established" (owner P3). -/
 def dead_8_1_2 (v : View) : Bool := v.deadFacts.d_8_1_2
 
-/-- 8.1.3: "After a call that stops play, or any other stoppage, until the check": Calls'
-status is `stopped`, or another module requires a check (time-out, ...). -/
+/-- 8.1.3: "After a call which stops the play or any other stoppage, until the disc is checked
+in": Calls' status is `stopped`, or another module requires a check (time-out, ...). -/
 def dead_8_1_3 (v : View) : Bool := v.deadFacts.d_8_1_3
 
-/-- 8.1.4: "After the disc hits the ground until the appropriate team establishes possession"
+/-- 8.1.4: "After a disc hits the ground, until possession is established by the appropriate
+team"
 (owner P3). -/
 def dead_8_1_4 (v : View) : Bool := v.deadFacts.d_8_1_4
 
-/-- 8.1: "Play is dead, and no turnover is possible, in the following situations:" 8.1.1–8.1.4. -/
+/-- 8.1: "Play is “dead”, and no turnover is possible:" 8.1.1–8.1.4. -/
 def dead (v : View) : Bool := dead_8_1_1 v || dead_8_1_2 v || dead_8_1_3 v || dead_8_1_4 v
 
-/-- 8.2: "Play that is not dead is live." -/
+/-- 8.2: "Play that is not dead is “live”." -/
 def live (v : View) : Bool := !dead v
 
 /-- `dead_stallView_eq` (P3 touch T-L1): StallCount's `dead` is the shared 8.1 definition on its

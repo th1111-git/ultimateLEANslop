@@ -108,7 +108,7 @@ def isMoveEvent : Event → Bool
   | .stayOrMove _ | .markerLeaves | .markerReturns | .markerSwitch | .positioning _ => true
   | _ => false
 
-/-- **`QP4_move`** (8.1.5: "Players may move during dead play unless specified otherwise.";
+/-- **`QP4_move`** (8.1.5: "Players are allowed to move during dead play (unless specified otherwise).";
 META): a movement event while play is dead (Possession's `dead`, 8.1) on which the receiving
 module has no Core result. It is a named situational-frame class ("movement allowed, nothing
 changes"), never a gap. The exceptions with a stated consequence are not in it, because a Core

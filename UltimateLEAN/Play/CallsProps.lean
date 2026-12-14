@@ -27,7 +27,7 @@ theorem invG_core {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event} {s' 
     {o : CallOutcome} (hI : InvG s) (h : Core c v s e s' o) : InvG s' := by
   intro q hq hk
   cases h <;> simp_all [InvG, withCall, newCall, PendingCall.new, setVerified, checkedIn,
-    SlotKind.isFV]
+    SlotKind.isFV, init]
   all_goals (try (cases hk2 : CallType.toSlotKind ‹CallType› <;> simp_all [SlotKind.isFV,
     SlotKind.isAttempt, SlotKind.isInfraction, SlotKind.isTurnover]))
   all_goals (try (subst hq; simp_all))
@@ -147,11 +147,12 @@ play must restart as quickly as possible with a check." -/
 /-- The clauses that move the status out of `stopped`. Besides the four checks (10.5, 10.6),
 they are: 7.5.2 ("no check is required", A19 b, the SpecificText exception); 16.2.1 (the pass
 after a call against the thrower, QP1-4, A1); and the call-time 16.2 / 19.1.6 clauses when a
-new call is made while play is stopped with no call pending (candidate A31). -/
+new call is made while play is stopped with no call pending (candidate A31). P5: 4.5.1's
+`r_4_5` (the next point starts; a stopped point is discarded without a check, GAP-014, K1). -/
 def stoppedExits : List Clause :=
   [.r_10_5_discIn, .r_10_6_1_1, .r_10_6_1_2, .r_10_6_2, .r_7_5_2_ground, .r_16_2_1,
    .r_19_1_6, .r_16_2_2, .r_16_2_3_called, .r_16_2_3_occurs, .r_16_2_4_1_late,
-   .r_16_2_4_1_late_pull]
+   .r_16_2_4_1_late_pull, .r_4_5]
 
 theorem stopped_exits {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event}
     {s' : CallsSlice} {o : CallOutcome} (h : Core c v s e s' o) (hs : s.status = .stopped)
@@ -274,14 +275,23 @@ the thrower may claim an infraction, by calling the specific name of the infract
 call a travel infraction." 15.6: "Any opposing player may claim a violation, by calling the
 specific name of the violation or "Violation", unless specified otherwise by the particular
 rule." Other call types are not regulated by section 15 (13.3 "a player", 14.2 "a player",
-19.2.1 "Any player", 1.7.4 teams; injury: 19.1.1, P6). -/
-def entitled : CallType → Role → Bool → Entitlement
-  | .foul _, _, _ => .judgment
-  | .infraction .doubleTeam, r, _ => if r.side == .offence then .yes else .no
-  | .infraction .travel, r, _ => if r == .thrower || r.side == .defence then .yes else .no
-  | .infraction _, r, _ => if r == .thrower then .yes else .no
-  | .violation _, r, a => if a then (if r.side == .defence then .yes else .no) else .judgment
-  | .injury, _, _ => .judgment
-  | _, _, _ => .yes
+19.2.1 "Any player", 1.7.4 teams; injury: 19.1.1, P6).
+P5 (P1 §8, proposal P5 §1.3 row 19): 7.5 "the opposing team may call the relevant violation. This
+must be called before the offence touches the disc (7.8 still applies)." A false start (7.3, the
+offence's breach) is the defence's call, offside (7.4, the defence's breach) the offence's;
+both only while `offTouched` (StartOfPlay's `Start.Slice.offTouched`) is false (the last
+argument; `false` reproduces the P1 behaviour of every other call type). "Opposing" is read
+from the caller's side relative to the receiving team (K13, K16). A late call is in the A22
+class: no consequence is stated. -/
+def entitled : CallType → Role → Bool → Bool → Entitlement
+  | .foul _, _, _, _ => .judgment
+  | .infraction .doubleTeam, r, _, _ => if r.side == .offence then .yes else .no
+  | .infraction .travel, r, _, _ => if r == .thrower || r.side == .defence then .yes else .no
+  | .infraction _, r, _, _ => if r == .thrower then .yes else .no
+  | .violation .falseStart, r, _, ot => if r.side == .defence && !ot then .yes else .no
+  | .violation .offside, r, _, ot => if r.side == .offence && !ot then .yes else .no
+  | .violation _, r, a, _ => if a then (if r.side == .defence then .yes else .no) else .judgment
+  | .injury, _, _, _ => .judgment
+  | _, _, _, _ => .yes
 
 end UltimateLEAN.Play.Calls

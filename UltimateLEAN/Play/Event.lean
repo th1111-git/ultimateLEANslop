@@ -53,6 +53,9 @@ inductive Response
 (16.2.4.1) has passed. -/
 inductive LimitKind
   | playOnWindow
+  /-- P5 (proposal P5 §3.4): 7.1.1 "Teams must prepare for the pull without unreasonable
+  delay" has been breached (Q8: a time limit is an input event). -/
+  | pullPrep
   deriving DecidableEq, Repr
 
 /-- Kinds of delay warning. `check`: 10.5 ("Delay of Game"). P3 (proposal P3 E-P3-6):
@@ -88,7 +91,7 @@ inductive CheckAct
   | warnedDiscIn (stationaryPositioned : Bool)
   deriving DecidableEq, Repr
 
-/-- Events (1,139 values; 1,098 before P4).
+/-- Events (1,144 values since P5; 1,139 in P4; 1,098 before P4).
 * `call t caller againstThrower timing`: a call of type `t` by a player in role `caller`;
   `againstThrower` says whether it is called against the thrower (16.2.1);
 * `discuss`: play stops for a discussion without any call (15.7);
@@ -171,6 +174,14 @@ inductive Event
   | fake
   | stayOrMove (moves : Bool)
   | turnoverLocationIn (z : Zone)
+  /-- P5 (proposal P5 §3.4): 7.2 a readiness signal by `side` ("both teams have signalled their
+  readiness by having the puller and a player on offence raise a hand above their head"; offence:
+  a player on offence, defence: the puller). -/
+  | signalReady (side : Side)
+  /-- P5: the pull is released (7.1, 7.2, 7.6, 8.1.1). -/
+  | pullReleased
+  /-- P5 (DEC-012): the start of the next point (4.5.1 "the next point starts immediately"). -/
+  | pointStarts
   deriving DecidableEq, Repr
 
 end UltimateLEAN.Play

@@ -33,3 +33,11 @@ root = "scripts.PossSearch"
 [[lean_exe]]
 name = "fieldsearch"
 root = "scripts.FieldSearch"
+
+[[lean_exe]]
+name = "globalsearch"
+root = "scripts.GlobalSearch"
+
+[[lean_exe]]
+name = "rewitness"
+root = "scripts.Rewitness"

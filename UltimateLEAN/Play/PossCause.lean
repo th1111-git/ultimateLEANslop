@@ -16,7 +16,11 @@ namespace UltimateLEAN.Play.Possession
 13.1.1 / 13.1.3 / 13.1.4 / 11.4 a stop; 13.1.2 (and its B6 reading) an interception; 13.2.2 at
 the act or at the call a stall-out; 13.2.3–13.2.7 at the call a non-stall-out 13.2 turnover;
 13.2 at the acceptance the kind of the recorded call; 13.2.1 a receiving foul; 13.4.3 "the
-turnover stands"; the 1.12 / 16.2.4.2.1 returns a return. Every other clause never transfers. -/
+turnover stands"; the 1.12 / 16.2.4.2.1 returns a return. P5: 7.8 (R-a) a stop (DEC-011); 4.5.3
+(`r_4_5`) changes the team in possession whenever the scoring team was the offence: no 13.7 case
+or `TCause` names it, and `causeOf`'s fallthrough gives `returned` (P5 Step B observation K19:
+the signal reports a turnover on `pointStarts`; no downstream clause reads it there). Every
+other clause never transfers. -/
 def clauseCause : Clause → Slice → Option TCause
   | .r_13_1_1, _ | .r_13_1_3, _ | .r_13_1_4, _ | .r_11_4, _ => some .stop
   | .r_13_1_2, _ | .r_8_1_2_noCarry_catch, _ => some .intercept
@@ -31,6 +35,8 @@ def clauseCause : Clause → Slice → Option TCause
   | .r_13_2_1, _ => some .receivingFoul
   | .r_13_4_3_afterContest, _ | .r_13_4_3_afterPass, _ => some .stands13_4_3
   | .r_1_12_disc, _ | .r_16_2_4_2_1_current, _ | .r_16_2_4_2_1_passer, _ => some .returned
+  | .r_7_8, _ => some .stop
+  | .r_4_5, _ => some .returned
   | _, _ => none
 
 theorem notePass_stands (p : PCall) : p.notePass = .stallOutStands ↔ p = .stallOutStands := by
@@ -98,7 +104,7 @@ theorem causeOf_clause {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
        simp only [e_def_throw, throwEff, e_r_12_1, e_r_12_1_1, e_r_12_2, e_r_13_2_deferred,
          pickUpEff, e_r_13_6_drop, e_r_13_6_transfer, e_r_13_6_pass, e_r_13_12, e_r_8_1_2_end,
          e_r_8_1_3_checkIn, e_r_8_5_2_warning, e_fact_callMade, e_fact_turnoverAccepted,
-         e_fact_retracted, e_stands, e_r_8_1_2_noCarry_pickUp]
+         e_fact_retracted, e_stands, e_r_8_1_2_noCarry_pickUp, e_r_7_1, e_r_7_land]
        done)
     | (exfalso; apply hne
        simp only [e_r_12_1, e_r_12_1_1, e_r_12_2]
@@ -189,5 +195,14 @@ theorem causeOf_clause {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
     refine (ite_false_of ?_).trans rfl
     simp only [e_r_16_2_4_2_1_current, e_r_16_2_4_2_1_passer]
     split <;> simp [returnEff, entry] <;> split <;> simp
+  -- P5: 7.8 (reading R-a), and 4.5.3
+  case r_7_8 =>
+    cases e <;> simp [g_r_7_8, isDown] at h
+    all_goals (rw [noteN_cond s _ rfl]; simp [clauseCause])
+  case r_4_5 =>
+    cases e <;> simp [g_r_4_5] at h
+    refine (ite_false_of ?_).trans rfl
+    simp only [e_r_4_5]
+    split <;> simp [freshPoint]
 
 end UltimateLEAN.Play.Possession

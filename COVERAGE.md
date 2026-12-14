@@ -74,42 +74,42 @@ are not in `refs/`; their rules are not covered here.
 | 3.2 | UNMAPPED | | |
 | 3.3 | UNMAPPED | | |
 | 3.4 | UNMAPPED | | |
-| 4.1 | UNMAPPED | | |
+| 4.1 | META | `UltimateLEAN.Play.P5.pointOver` | point end = `UltimateLEAN.Play.Field.Score.Slice.goal`; read by `AfterGoal` and `newPointDue`; "a game consists of points" P9 (partial) |
 | 4.2 | UNMAPPED | | |
 | 4.3 | UNMAPPED | | |
-| 4.4 | UNMAPPED | | |
-| 4.5 | UNMAPPED | | |
-| 4.5.1 | UNMAPPED | | |
-| 4.5.2 | UNMAPPED | | |
-| 4.5.3 | UNMAPPED | | |
-| 5.1 | UNMAPPED | | |
-| 5.2 | UNMAPPED | | |
-| 5.3 | UNMAPPED | | |
+| 4.4 | TYPE/CONST | `UltimateLEAN.Play.P5.start` | first point of the first half (the global start); second half P9 |
+| 4.5 | TRANSITION | `UltimateLEAN.Play.Start.Core.r_4_5` | condition via `newPointDue`, whose projection uses the stub `P5.gameGoesOn` (DEC-018, P9) |
+| 4.5.1 | TRANSITION | `UltimateLEAN.Play.Start.Core.r_4_5`, `UltimateLEAN.Play.Calls.Core.r_4_5`, `UltimateLEAN.Play.Possession.Core.r_4_5`, `UltimateLEAN.Play.Field.Loc.Core.r_4_5`, `UltimateLEAN.Play.Field.Score.Core.r_4_5`, `UltimateLEAN.Play.Stall.Core.r_4_5` | `P5.newPoint_sync`; event `Event.pointStarts` (DEC-012); K1 |
+| 4.5.2 | TYPE/CONST | `UltimateLEAN.Play.P5.defends_after_4_5` | `P5.zones_4_5_2` (relative zones unchanged) |
+| 4.5.3 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_4_5`, `UltimateLEAN.Play.Field.Score.Core.r_14_1` | scorer recorded at the goal (DEC-020), `offence := scorer.other`; K2 (superseded) |
+| 5.1 | TYPE/CONST | `UltimateLEAN.Play.Teams.maxOnField`, `UltimateLEAN.Play.Teams.minOnField` | S4; unread (Q13) |
+| 5.2 | TYPE/CONST | `UltimateLEAN.Play.Teams.Representative` | S4; read by 1.2.1 / 3.1 (P9) |
+| 5.3 | TRANSITION | `UltimateLEAN.Play.Start.Core.r_5_3` | K6 |
 | 5.4 | UNMAPPED | | |
-| 6.1 | UNMAPPED | | |
-| 6.1.1 | UNMAPPED | | |
-| 6.1.2 | UNMAPPED | | |
-| 6.2 | UNMAPPED | | |
+| 6.1 | TYPE/CONST | `UltimateLEAN.Play.P5.InitialChoice` | pre-game choice = parameter of `start₅` |
+| 6.1.1 | TYPE/CONST | `UltimateLEAN.Play.P5.InitialChoice.receiver` |  |
+| 6.1.2 | TYPE/CONST | `UltimateLEAN.Play.P5.InitialChoice.receiverDefends` | absolute shadow only (Q6) |
+| 6.2 | TYPE/CONST | `UltimateLEAN.Play.P5.InitialChoice` |  |
 | 6.3 | UNMAPPED | | |
 | 6.4 | UNMAPPED | | |
-| 7.1 | UNMAPPED | | |
-| 7.1.1 | UNMAPPED | | |
-| 7.2 | UNMAPPED | | |
-| 7.3 | UNMAPPED | | |
-| 7.4 | UNMAPPED | | |
-| 7.5 | UNMAPPED | | |
-| 7.5.1 | UNMAPPED | | |
-| 7.5.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_7_5_2_ground` | partial: brick restart P5; stop at the call is `Core.r_16_1_call` |
-| 7.6 | UNMAPPED | | |
-| 7.7 | UNMAPPED | | |
-| 7.8 | UNMAPPED | | |
+| 7.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_7_1` |  |
+| 7.1.1 | INPUT | `UltimateLEAN.Play.Event.limitExceeded` | `LimitKind.pullPrep`; uncovered (K4) |
+| 7.2 | TRANSITION | `UltimateLEAN.Play.Start.Core.r_7_2_signal`, `UltimateLEAN.Play.Start.Core.r_7_2_pull` | K3 |
+| 7.3 | INPUT | `UltimateLEAN.Play.Event.call` | `violation falseStart` |
+| 7.4 | INPUT | `UltimateLEAN.Play.Event.call` | `violation offside` |
+| 7.5 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` | with `Start.Slice.offTouched`; A22 class; K7, K16 |
+| 7.5.1 | TRANSITION | `UltimateLEAN.Play.Start.Core.r_7_5_1_res`, `UltimateLEAN.Play.Start.Core.r_7_5_1_pivot`, `UltimateLEAN.Play.Start.Core.r_7_5_1_restart`, `UltimateLEAN.Play.Stall.Core.r_7_5_1`, `UltimateLEAN.Play.Stall.Core.r_7_5_1_check` | QP1-1; DEC-017; `fs_sync` (DEC-014); K8, K9 |
+| 7.5.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_7_5_2_ground`, `UltimateLEAN.Play.Field.Loc.Core.r_7_5_2_brick` | stop at the call is `Core.r_16_1_call`; the brick restart is FieldLoc's (P5) |
+| 7.6 | TYPE/CONST | `UltimateLEAN.Play.Start.lineupBinds` |  |
+| 7.7 | TYPE/CONST | `UltimateLEAN.Play.Start.breach_7_7` | no consequence (K12) |
+| 7.8 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_7_8` | DEC-016 (R-a); R-b removed by DEC-025; K15 = GAP-021 |
 | 7.9 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_9` | F6 |
-| 7.10 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_10` | F6, F10 |
+| 7.10 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_10`, `UltimateLEAN.Play.Possession.Core.r_7_10_land` | F6, F10; possession half DEC-015 (K14) |
 | 7.11 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_11` | F10 |
 | 7.11.1 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_11_1` |  |
-| 7.12 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_12_options`, `UltimateLEAN.Play.Field.Loc.Core.r_7_12_signal`, `UltimateLEAN.Play.Field.Loc.Core.r_7_12_open`, `UltimateLEAN.Play.Field.Loc.Core.r_7_12_closed` | F7 |
+| 7.12 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_7_12_options`, `UltimateLEAN.Play.Field.Loc.Core.r_7_12_signal`, `UltimateLEAN.Play.Field.Loc.Core.r_7_12_open`, `UltimateLEAN.Play.Field.Loc.Core.r_7_12_closed`, `UltimateLEAN.Play.Possession.Core.r_7_12_land` | F7; possession half `Possession.Core.r_7_12_land` (DEC-015) |
 | 8.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_1`, `UltimateLEAN.Play.dead` | "no turnover is possible" (P3); disjunction of the 8.1.x definitions |
-| 8.1.1 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_1` | disc not in play; view field from the P2 stand-in, owner P5 |
+| 8.1.1 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_1` | disc not in play; source `Possession.Slice.disc = notInPlay`, entered by `Possession.Core.r_4_5` / `start₅`, left by `Possession.Core.r_7_1` |
 | 8.1.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_1_2_end`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_wrongLocation`, `UltimateLEAN.Play.dead_8_1_2`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_noCarry_pickUp`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_noCarry_catch` | source `Possession.Slice.pivotReq` (P3); B20; B6 reading I2 (P4) |
 | 8.1.3 | TRANSITION | `UltimateLEAN.Play.dead_8_1_3`, `UltimateLEAN.Play.Possession.Core.r_8_1_3_checkIn` | Calls status + other stoppage; "other stoppage" includes `Possession.Slice.checkRequired` |
 | 8.1.4 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_4` | disc on the ground; source `Possession.Slice.disc` (P3) |
@@ -176,7 +176,7 @@ are not in `refs/`; their rules are not covered here.
 | 11.4 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_11_4`, `UltimateLEAN.Play.Possession.Core.r_13_1_3` | DEC-009 |
 | 11.4.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_3`, `UltimateLEAN.Play.Possession.Core.r_11_4` |  |
 | 11.4.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_11_4` | DEC-010; F21, F22 (provisional DEC-009/010) |
-| 11.5 | TYPE/CONST | `UltimateLEAN.Play.Field.discInBounds` | F14 |
+| 11.5 | TYPE/CONST | `UltimateLEAN.Play.Field.discInBounds` | F14; "when play starts" = `Event.pullReleased` |
 | 11.6 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_11_6` | status is J of `discOut` |
 | 11.7 | INPUT | `UltimateLEAN.Play.Event.discOut` | flight over the out-of-bounds area is not contact |
 | 11.8 | TYPE/CONST | `UltimateLEAN.Play.Field.PivotLoc.centralNearestOB` | label (Q7) |
@@ -206,7 +206,7 @@ are not in `refs/`; their rules are not covered here.
 | 13.1.1.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_1_1`, `UltimateLEAN.Play.Possession.Core.r_13_1_1_1_pull` | B5, DEC-001 |
 | 13.1.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_2` | B1 caveat (`interception_dead_typeOnly`) |
 | 13.1.3 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_3` | B1, B4; a caught disc going out is `Possession.Core.r_11_4` (P4) |
-| 13.1.4 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_4` |  |
+| 13.1.4 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_1_4` | 7.8 (`Possession.Core.r_7_8`) has the same result |
 | 13.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_13_2_stop`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | stoppage: Calls; transfer: Possession (E-P3-2) |
 | 13.2.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_1` | provisional P7; DEC-002 |
 | 13.2.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_13_2_2_atTen`, `UltimateLEAN.Play.Possession.Core.r_13_2_2_notAtUtter`, `UltimateLEAN.Play.Possession.Core.r_13_2_2`, `UltimateLEAN.Play.Possession.Core.r_13_2_deferred`, `UltimateLEAN.Play.Possession.Core.r_13_2_accepted` | B3, B11, B21 |
@@ -243,17 +243,17 @@ are not in `refs/`; their rules are not covered here.
 | 14.1 | TRANSITION | `UltimateLEAN.Play.Field.Score.Core.r_14_1` | Callahan included (F23) |
 | 14.1.1 | INPUT | `UltimateLEAN.Play.Event.possessionEstablished` | `goalContacts` |
 | 14.1.2 | TRANSITION | `UltimateLEAN.Play.Field.Score.Core.r_14_1` |  |
-| 14.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_14_2_call`, `UltimateLEAN.Play.Calls.Core.r_14_2_contest`, `UltimateLEAN.Play.Calls.Core.r_14_2_retract` | "deemed made when the player established possession" = Score's event (P4) |
+| 14.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_14_2_call`, `UltimateLEAN.Play.Calls.Core.r_14_2_contest`, `UltimateLEAN.Play.Calls.Core.r_14_2_retract` | "deemed made when the player established possession" = Score's event (P4); K1 (vs 4.5.1) |
 | 14.3 | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_14_3`, `UltimateLEAN.Play.Field.Loc.Core.r_14_3_crossed` | F5, F6; `Field.applies_14_3` |
-| 14.4 | TRANSITION | `UltimateLEAN.Play.Field.Score.Core.r_14_1` | the event of the goal |
+| 14.4 | TRANSITION | `UltimateLEAN.Play.Field.Score.Core.r_14_1` | the event of the goal; the point ends here (4.1, `P5.pointOver`); the scoring team is recorded (DEC-020) |
 | 15.1 | TYPE/CONST | `UltimateLEAN.Play.CallType.foul` | non-minor contact is a judgment |
 | 15.1.1 | UNMAPPED | | |
 | 15.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_2` | category is `CallType.infraction` |
 | 15.3 | TYPE/CONST | `UltimateLEAN.Play.CallType.violation` |  |
-| 15.4 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` | no consequence stated (A22) |
-| 15.5 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` |  |
+| 15.4 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` | no consequence stated (A22); `entitled` gains `offTouched` (7.5) |
+| 15.5 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` | `entitled` gains `offTouched` (7.5) |
 | 15.5.1 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` |  |
-| 15.6 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` |  |
+| 15.6 | TYPE/CONST | `UltimateLEAN.Play.Calls.entitled` | `entitled` gains `offTouched` (7.5) |
 | 15.7 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_7` | first sentence's stop is `Core.r_16_1_call` |
 | 15.8 | INPUT | `UltimateLEAN.Play.Event.respond` | via `incorrect t` |
 | 15.9 | INPUT | `UltimateLEAN.Play.Event.respond` | `incorrect t` |
@@ -393,6 +393,8 @@ are not in `refs/`; their rules are not covered here.
 | Def:Affect the play | INPUT | `UltimateLEAN.Play.Event.claimAffected`, `UltimateLEAN.Play.Event.respond` | judgment |
 | Def:Spirit Stoppage | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit` |
 | Def:Possession of the disc | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_pickUp`, `UltimateLEAN.Play.Possession.Core.r_12_2` | DEC-004 (`awarded`) |
+| Def:Pull | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_7_1` | P5 |
+| Def:Play | TYPE/CONST | `UltimateLEAN.Play.P5.inPlay` | P5; basis of DEC-019 |
 | Def:Thrower | TYPE/CONST | `UltimateLEAN.Play.Possession.throwerTeam` | B9 |
 | Def:Throw | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_throw` |  |
 | Def:Catch | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_catch_end` |  |

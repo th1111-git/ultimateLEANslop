@@ -110,6 +110,12 @@ structure View where
   otherStoppage : Bool
   injuryChargedTO : Bool
   markerSwitchedInTO : Bool
+  /-- P5 (DEC-014, DEC-018): 4.5's condition, projected by the harness (`false` in P2–P4). -/
+  newPointDue : Bool := false
+  /-- P5: StartOfPlay's 7.5.1 state is `awaitPivot` (`false` in P2–P4). -/
+  fsAwaitPivot : Bool := false
+  /-- P5: StartOfPlay's 7.5.1 state is `restartAsTO` (`false` in P2–P4). -/
+  fsRestart : Bool := false
   deriving DecidableEq, Repr
 
 /-- The input: Calls' outcome (after the pipeline's `Unit`) and the P3 / P6 signals. -/
