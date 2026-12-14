@@ -1181,3 +1181,302 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   unchanged), and REPORT.md's alphabets (`equipmentFix _`). Provisional (D5, depends on DEC-036 and
   this addendum): any witness whose failing step uses the stall-count outcome of 15.9.3 after an
   `equipmentFix r` attempt. Such a witness is never headlined.
+
+## DEC-037: E-P7-1, Infractions emits a same-event `Remedy` signal as a `seq` stage after Stoppages; departure from PLAN §2.2's `par` / `Merge` (AUTO-DECISION)
+- Phase: P7    Rule applied: standing answer QP1-6 (ownership) first, then D4 (a), (b); standing answer
+  PLAN §8 D1 (sibling merge) checked and kept (see conditions); H1–H6 checked, none broken: no frozen file
+  is touched (H1) and no guard changes a transcribed rule (H4); D1–D3 not applicable (an interface
+  question, not a reading of the text)
+- Question: E-P7-1 (proposals/P7-stepA.md rev. 3, §0.2, §5.2, §5.5, §10). How do Infractions' remedies
+  reach the tier-3 consumers (Possession, Score, FieldLoc, StallCount), and how does Infractions sit beside
+  its tier-2 siblings StartOfPlay and Stoppages?
+- Options considered: (a) a same-event `Remedy` signal (`quiet | fouledGains t | toThrower |
+  staysWithReceiver | goalAwarded t | lastNonDisputed | asOffenceViolation | noConsequence b |
+  revertToThrower`), Infractions a `seq` stage after Stoppages
+  (`seq calls (seq start (seq stop (seq infr (seq pos …))))`), swap proofs both ways with StartOfPlay and
+  Stoppages, no `par` / `Merge`; (b) PLAN §2.2 as written: tier 2 as `par` with a symmetric `Merge` of the
+  siblings' remedies, which needs StartOfPlay and Stoppages to emit `Remedy` too; (c) the DEC-014 / DEC-030
+  pre-state route: consumers read Infractions' pre-state and hold the remedy clauses themselves.
+- Decision: (a).
+  **Departure from PLAN §2.2, recorded:** PLAN §2.2 makes tier 2 a `par` of the three siblings, each
+  producing a `Remedy`, combined by a symmetric `Merge` (`Merge.comm`) that yields both outcomes when two
+  are non-quiet. P7 does not build that. Infractions is a `seq` stage after Stoppages. StartOfPlay's output
+  stays `Unit` (DEC-014) and Stoppages' stays `Bool` (`granted`, DEC-030), so no two siblings emit a
+  `Remedy` and PLAN §8 D1 holds vacuously for same-type outputs. The siblings' remedies (StartOfPlay's
+  7.5.1 R-full / R-proc and 7.5.2, Stoppages' 19.1.6, 19.2.3.1, 19.2.3.2) stay realised through the
+  pre-state, by consumer clauses that read the sibling's slice.
+  Conditions:
+  1. Clashes between a sibling's pre-state remedy and an Infractions remedy are made visible by the
+     mechanisms of proposal §5.5, never by `Merge` and never by a guard: two results of a consumer on one
+     event where both sides have consumer clauses; otherwise a stated theorem that the violated side
+     asserts (`stands_19_1_6`, `stands_19_2_3_1`, `fs_restart_kept`, `brick_kept`), whose violation is a
+     finding with a path; and for the cross-event pair 19.2.3.2 the two-order comparison, whose difference
+     is an order-dependence finding (CLAUDE.md). N25 is a violation of `stands_19_1_6`.
+  2. `seq_swap_start_infr`, `seq_swap_infr_start`, `seq_swap_stop_infr`, `seq_swap_infr_stop` are proved
+     (`Ignores` both ways). If a swap fails, the order-dependence is a finding, not fixed by reordering.
+  3. `remedy_sync` is proved or its counterexamples are findings with paths (DEC-014 / DEC-030 condition).
+  4. `stands_19_1_6` is never deferred (proposal §9.3). If a §5.5 theorem for a cross-event pair is
+     reduced to a search check under D8, the report says "checked in the search to depth k only" for that
+     pair; it never says "no clash".
+  5. If a later phase gives a sibling a non-quiet same-event output of the same type as Infractions',
+     this entry is re-opened and PLAN §8 D1's merge applies to that pair.
+- Why: QP1-6 gives the kind-specific remedies to Infractions ("Infractions owns only remedies"), so its
+  Core clauses must decide them. It cannot write the consumers' slices (D4 (a), one owner per field), so a
+  signal is the only route that keeps both. Option (c) would move the remedy clauses into the consumers,
+  against QP1-6, which comes before D1–D8. Option (b) would add a `Remedy` output to two siblings that have
+  no same-event remedy to emit and a `Merge` instance with nothing to merge (D4 (b)). PLAN defaults rank
+  below the policy, so the departure is allowed; it is recorded here and must be stated in REPORT.md.
+- Affects: `Remedy`, `Infr.out`, `Possession.Input := CallOutcome × Remedy`, `Stall.EnvSig.remedy`,
+  FieldLoc / Score inputs, `pipeline₇`, the four swap theorems, `remedy_sync`, `Guarantee_Infr` and its
+  edges, the §5.5 theorems, the `*_quiet_agree` lemmas, REPORT.md (pipeline and the departure).
+  Provisional (D5, depends on DEC-037): N22, N25, every `remedy_sync` finding and every §5.5 finding.
+
+## DEC-038: E-P7-2 / E-P7-4, the second pending-call slot, the two response readings, and 15.12 as a Textual row limited to its own scope with a call-time encoding of breach time (AUTO-DECISION for the shape and the encodings only)
+- Phase: P7    Rule applied: D1 for which call a response answers (both readings in Core) and for 15.12's
+  "before play stops" in dead play that is not a stoppage (part 4); CLAUDE.md (precedence never in Core or
+  in the event semantics) for 15.12; D4 (a)–(c) for the slot shape and for the breach-time encoding.
+  Standing answers applied: Q5 (two slots from P7), Q8 (time is event order, no clock), Q9 ("same play").
+  H1–H6 checked, none broken. D3 is not invoked: the readings need no incompatible types.
+- Question: E-P7-2: how is the second pending call represented, and which call does `respond r` answer
+  when two are pending? E-P7-4: how is 15.12 ("If multiple breaches occur on the same play or before play
+  stops, the outcomes should be resolved in reverse sequence (latest breach first, earliest breach last)")
+  encoded, given that the model has no breach time, only call order? Review additions: which Calls
+  statuses count as "not stopped", and how breaches called in dead play that is not a stoppage (8.1.1,
+  8.1.2, 8.1.4) are treated.
+- Options considered: shape: (a) `slot` (earlier) + `slot2` (later) in Calls, no new event, a slot index
+  on response constructors, a new outcome `resolvedUnder`; (b) a stack where `respond` answers only the
+  top call (decides 15.12 in Core; rejected by the reviewer in round 1); (c) a new `respondSecond` event
+  (more events, every consumer touched, still needs both readings). 15.12: (i) Textual row over the two
+  Core instances; (ii) order in the event semantics (rejected, as (b)); (iii) D3 type choice (withdrawn in
+  rev. 2). Breach time: (x) breach order = call order and "before play stops" read from the status at the
+  call; (y) a breach-time parameter on each call (new event values for every call).
+- Decision: shape (a), 15.12 (i), breach time (x), with the following parts.
+  1. **Two response readings (D1, not AUTO).** With two calls pending, `respond r` carries no target, so
+     every response constructor fires once per index: `top` (the later call; outcome `resolved`) and
+     `under` (the earlier call; outcome `resolvedUnder`). Both are Core. Calls' determinism fails visibly on
+     every such step. On a one-slot state only `top` exists (the P6 behaviour, `calls_oneSlot_agree`).
+     The two readings are a D1 pair: they are built or deferred together (proposal §9.3).
+  2. **15.12 is a Textual precedence row, limited to its own scope.** `P7Prec.row_15_12` ranks the
+     `top`-answering instance of a response over the `under`-answering instance of the same response on
+     the same step, and only when both pending records have a breach kind (`CallType.fine? ≠ none`:
+     foul, infraction, violation, 15.1–15.3) and either (same play) both records carry the same non-`none`
+     `play` (Calls' `throwInvolved` at the call, Q9) or (before play stops) both records have
+     `beforeStop = true` (part 3). Quotation: 15.12 as above. Every other two-call pair is ranked by
+     nothing under every layer (N30, part 5). The row is never a guard and never part of the event
+     semantics.
+  3. **Breach-time encoding (AUTO, D4 (b), (c)).** The row's "latest breach" is the later call (Q8: time
+     is event order). "Before play stops" is read at each call and recorded per record as `beforeStop`.
+     Every verdict resting on the row names its weakest layer "Textual (with the Q8 breach-time
+     encoding)". **Statuses:** `beforeStop` can be true only when Calls' status at the call is `clear`,
+     `continuing` or `awaitPlayOn`. `continuing` is not stopped by text (16.2 "play continues until
+     possession has been established"; 19.1.6). `awaitPlayOn` is not stopped by text (16.2.4.1 "Play can
+     continue without a stoppage if ... 'Play on'": no stoppage has occurred yet). `stopped` gives
+     `beforeStop = false`.
+  4. **Dead play that is not a stoppage (D1).** Calls' `clear` also covers dead play under 8.1.1 (before
+     the pull is released), 8.1.2 (carrying the disc to the pivot) and 8.1.4 (disc on the ground). These
+     are not a "Stoppage of play" (Definitions: "Any halting of play due to a foul, violation, discussion,
+     contested call, injury or time-out, that requires a check to restart play"), but play is "dead" (8.1)
+     and not "live" (8.2). The proposal does not settle this. Two readings: R-pre, play has not stopped,
+     so a breach called then is "before play stops"; R-live, "before play stops" presupposes running
+     (live) play, so it is not. Core is unaffected (both response instances exist anyway). The row ranks
+     only where both readings put the pair in 15.12's scope, which keeps both results visible wherever the
+     readings differ:
+     `beforeStop := (status ∈ {clear, continuing, awaitPlayOn}) ∧ ¬(dead_8_1_1 ∨ dead_8_1_2 ∨ dead_8_1_4)`,
+     read from the pre-state view at the call (the `Live.lean` predicates; Infractions' view gains a
+     read-only projection if it lacks them, no new slice field). The same-play branch is independent of
+     this (Q9 decides it). A pair that is in scope only under R-pre is unranked, has two results under
+     every layer, and is in N30 (b) as ambiguous wording of 15.12. This narrows the proposal's §3.2
+     comment ("Calls' status was not `stopped`"); Step B builds this definition.
+  5. **N30 is split into two subsets.**
+     - **N30 (a), outside 15.12 by its text:** at least one of the two pending calls is not a breach
+       (15.1–15.3 define fouls, infractions, violations): an injury (19.1), technical (19.2) or spirit
+       (1.7.4) call, a `discuss` (15.7), or the DEC-036 attempt slot (a time-out is not a breach; the
+       Definitions list it beside foul and violation as a cause of a stoppage). Witnesses `wN30_attempt`
+       (note-3 path; also provisional on DEC-036), `wN30_injury`. Candidate (missing case: nothing says
+       which is resolved first); a gap only with a global witness (D7).
+     - **N30 (b), excluded only by the encoding:** both calls are breaches, and the row does not apply
+       only because of what is recorded at the call: `beforeStop = false` on a record (called while
+       `stopped`, or in dead play under part 4), or different / `none` `play`, where the breach itself may
+       have occurred on the same play or before play stopped (delayed calls 17.8.1.1, 18.3.1.1; a 16.2.3
+       breach that "occurs when the disc is in the air"). Witness `wN30_diffPlay` and any of its kind.
+       **Provisional (D5, depends on DEC-038). Not counted as a gap, and not headlined, until a refutation
+       pass addresses the call-time encoding of breach time (and, for dead-play pairs, part 4's two
+       readings) on that witness, and the rules-reviewer approves.**
+  6. **Same-play check (condition).** `play` is a throw kind, not a throw identity. Step B proves (decided
+     lemma on reachable states) that two pending records with equal non-`none` `play` belong to the same
+     release, or lists the pairs where they do not. Such pairs are not ranked by the same-play branch;
+     they fall to the before-stop branch or to N30 (b).
+- Why: the event does not say which call is answered and 15.12 only says the order "should" be reverse,
+  so both answers are readings and D1 requires both in Core; CLAUDE.md puts precedence only in a layer,
+  and 15.12 is quoted, so the layer is Textual, limited to the text's own condition ("multiple breaches",
+  "on the same play or before play stops"). For the shape, D4: (a) Calls stays the only owner of the
+  slots; (b) no new event (the existing uses of `respond` keep their meaning on one-slot states) and one
+  Bool per record for the encoding, against (y)'s new event values; (c) players answer one call at a
+  time. Part 4 is D1, which comes before D4: two readings of "before play stops" exist, so the row must not
+  pick one; ranking only where both agree is the D1 outcome for a precedence layer (Core keeps both
+  instances in every case).
+- Affects: `CallsSlice.slot2`, `Inv_slots`, `SlotIx`, `slotAt`, `push`, `popAt`, `depth`, `admits2`,
+  the restated call-opening / response / continuation constructors, `CallOutcome.resolvedUnder`,
+  `resolvedAt?`, `under_needs_two`, `calls_oneSlot_agree`, `Infr.Rec.beforeStop`, `Infr.Rec.play`,
+  `P7Prec.row_15_12`, `layers_acyclic₇`, COVERAGE row 15.12, the §4.4 restated statements, witnesses
+  `w_twoReadings`, `w_15_12_row`. Provisional (D5, depends on DEC-038): N6, N18 (shape part), N21, N27,
+  N29, N30 (b) (as above), every witness with two calls pending, and every verdict whose weakest layer is
+  "Textual (with the Q8 breach-time encoding)". N30 (a) depends on DEC-038 only through the shape.
+
+## DEC-039: E-P7-3, turnover and goal calls never take the second slot; N18, N19, N21 and single-record (L33-type) items are limitations only (AUTO-DECISION)
+- Phase: P7    Rule applied: D4 (b), (c); H1–H6 checked, none broken (H5: A21 was an artefact class, not a
+  gap; nothing is deleted); D1–D3 not applicable (which calls may share a slot is a modelling bound, not a
+  reading)
+- Question: E-P7-3. Which calls may open slot 2? And how are the items that follow from the slot bound and
+  from the call-time encoding reported?
+- Options considered: (a) every call that opens a slot today may open slot 2; (b) every such call except
+  turnover calls and goal calls (`discuss`, 15.7, still opens none).
+- Decision: (b). The following are **reported only as limitations** in REPORT.md (listed with the
+  limitation witnesses), never as candidates or gaps:
+  - N18: a third call while two are pending (class A21-2, Q5);
+  - N19: a turnover or goal call while another call is pending (class A21, e.g. a stall-out call during a
+    pending fast-count infraction), `w_A21_turnover`;
+  - N21: a delayed call of an earlier breach (17.8.1.1, 18.3.1.1) or a 16.2.3 breach called after a later
+    call: both orders are in Core, and the 15.12 row, ordering by call time, ranks the instance 15.12 would
+    put second. This is a limitation of DEC-038's breach-time encoding, stated with the row; whether it
+    shows a rule gap is not claimed;
+  - L33-type items: single-record / single-snapshot bounds (Stoppages' single injury record, L33;
+    FieldLoc's single 13.7 call snapshot with a receiving foul in slot 2 over a slot-1 turnover call,
+    E-P7-14 (iii); Possession's single `pcall`).
+- Why: (a) would need a second Possession `pcall` and a second FieldLoc 13.7 snapshot (D4 (b)). (b) is
+  also closer to the text (D4 (c)): 15.12 speaks of "breaches", and Def. "Turnover" says "A turnover is not
+  considered a violation". The excluded cases are bounds of the model, so they are limitations.
+- Affects: `admits2`, `r_13_3_call`, `r_13_2_stop`, `r_14_2_call` (keep `s.slot = none`),
+  `CallsEnv.assumeB` / `meaninglessB` (A21 restated), `tw_A21_2`, `w_A21_turnover`, `wN21`, REPORT.md
+  limitations list. Provisional (D5, depends on DEC-039): any verdict whose path would need a turnover or
+  goal call in slot 2.
+
+## DEC-040: E-P7-6, remedy judgments are parameters of the foul call (`FoulKind` restructure) (AUTO-DECISION)
+- Phase: P7    Rule applied: CLAUDE.md convention 2 (judgments are inputs), then D4 (c); DEC-027 precedent;
+  H1–H6 checked, none broken; D1–D3 not applicable
+- Question: E-P7-6. How do "would have been a goal" (17.3.2, 17.5.2), the force-out ground (17.5.1.1 /
+  17.5.1.2), "whichever is applicable" (17.4.1), "the most relevant foul" (17.1.1) and simultaneous contact
+  (17.9.2) reach the model?
+- Options considered: (a) parameters of the foul kind on the `call` event (`strip (wouldBeGoal)`,
+  `forceOut (g)`, `blocking (asReceiving)`, `dangerous (as : DangerAs)` with `noneRelevant`, new
+  `simultaneous`); (b) separate judgment events after the call; (c) inferring them from state.
+- Decision: (a). `CallType` 45 → 59 values, events 1,207 → 1,543. Calls ignores the parameters
+  (`calls_ignores_foulParams`; StallCount likewise, `stall_ignores_foulParams`).
+- Why: each is a judgment, so an input (convention 2); (c) would let the model decide it. It is a fact
+  about the breach, known when it is called (DEC-027 put the injury cause on the call for the same
+  reason), so (a) is closest to the text (D4 (c)); (b) adds events with their own ordering.
+- Affects: `ForceOutGround`, `DangerAs`, `FoulKind`, `CallType.all` / `all_length`, `FoulKind.treatedAs`,
+  `isReceivingClass`, `StallClass.ofCallType`, `FoulKind.toP6`, every P1–P6 statement over call values.
+  Provisional (D5, depends on DEC-040): N1, N2, N20, and every witness whose failing step uses a new foul
+  value's parameter.
+
+## DEC-041: E-P7-9, 17.9.1's memory `accFoul : Option Team`; "same play" by Q9 (AUTO-DECISION for the field)
+- Phase: P7    Rule applied: standing answer Q9 for "same play"; D4 (a), (b) for the field; H1–H6 checked,
+  none broken; D1 also applies to "the last non-disputed thrower" (E-P7-8, not AUTO, both Q3 values)
+- Question: E-P7-9. How does 17.9.1 ("offsetting fouls ... on the same play") know that a foul by the other
+  team was accepted, and what is "the same play"?
+- Options considered: (a) Infractions keeps `accFoul : Option Team`, set when a foul is accepted while the
+  other call is still pending, and 17.9.1 fires at the second acceptance; same play = both records carry
+  the same non-`none` `throwInvolved` (Q9), subject to DEC-038 part 6; (b) a per-record history in Calls.
+- Decision: (a).
+- Why: Q9 fixes "same play". The field is a fact about the calls' history, and Infractions owns the fine
+  kinds (D4 (a)); one `Option Team` is the least state (D4 (b)).
+- Affects: `Infr.Slice.accFoul`, `Infr.Core.r_17_9_1`, `fact_resolvedQuiet`. Provisional (D5, depends on
+  DEC-041): N5, `gap011_P7_two`, `w_17_9_1`.
+
+## DEC-042: E-P7-11 (field only), StallCount's `thrResolved : Bool` for 9.5.5.1's thrower-first order (AUTO-DECISION)
+- Phase: P7    Rule applied: D4 (a), (b) for the field; the readings of 9.5.5.1 (narrow / wide, both
+  orders) are D1 and not part of this entry; H1–H6 checked, none broken
+- Question: E-P7-11. When the call involving the thrower is resolved before the receiving breach, how does
+  StallCount know this at the receiving breach's resolution, so that `r_9_5_5_1_after` can keep the
+  thrower call's count?
+- Options considered: (a) a StallCount `Bool` `thrResolved`; (b) reading Calls' or Infractions' history
+  through a view.
+- Decision: (a). Set by the thrower call's resolution while the receiving-breach snapshot is pending.
+  Reset to `false` when that snapshot is popped (by `r_9_5_5_1_after` or any other clause popping it), at
+  the check-in, and by `r_4_5`. `stall_oneSlot_agree` has `thrResolved = false` among its hypotheses.
+- Why: StallCount owns its snapshots (D4 (a)); one Bool is the least state (D4 (b)); (b) would need a
+  history field in another module only for StallCount.
+- Affects: `Stall.Slice.thrResolved`, `Stall.Core.r_9_5_5_1_after`, `restart`, `stall_oneSlot_agree`.
+  Provisional (D5, depends on DEC-042): N27, `wN27`, `wN27_claim`.
+
+## DEC-043: E-P7-13, Infractions records the per-call facts (`passAtt`, `passRes`, `beforeStop`, `play`, the travel window) (AUTO-DECISION)
+- Phase: P7    Rule applied: D4 (a), (b); H1–H6 checked, none broken; D1–D3 not applicable
+- Question: E-P7-13. Who records the facts that 18.1.5, 18.1.2.1, 18.2.6, 17.9.1 and 15.12 read: a pass
+  attempted with the call pending, its result, whether play had stopped at the call, the play the call
+  belongs to, the 18.2.6 travel window?
+- Options considered: (a) Infractions, per record (`passAtt`, `passRes`, `beforeStop`, `play`) plus
+  `travelOpen` / `travelCompleted`, set from Possession's and Calls' pre-state views on `pass`,
+  `possessionEstablished`, `discDown`, `pivotEstablished` and at the call; (b) Possession's `pcall`
+  extended; (c) Calls' slots extended.
+- Decision: (a). `beforeStop` is defined by DEC-038 parts 3 and 4; `play` is Calls' `throwInvolved` at the
+  call (Q9, DEC-038 part 6).
+- Why: these are facts about pending calls, whose fine kinds Infractions owns (D4 (a)); (b) would make
+  `pcall` a second record of the same calls, and (c) would put remedy facts into Calls, against QP1-6's
+  split. (a) adds a few Bools per record (D4 (b)).
+- Affects: `Infr.Rec` (`passAtt`, `passRes`, `beforeStop`, `play`), `travelOpen`, `travelCompleted`,
+  `fact_kindMade`, `fact_passAttempted`, `fact_passResult`, `r_18_2_5_1`. Provisional (D5, depends on
+  DEC-043): N11, N12, N13, `w_18_1_2_1`, `w_18_1_5`, `w_18_2_6`; for `beforeStop` and `play`, also
+  DEC-038's provisional list.
+
+## DEC-044: E-P7-14, re-targeting the call snapshots: `PCall.receiving` to Infractions, StallCount's `cls` kept (AUTO-DECISION)
+- Phase: P7    Rule applied: D4 (a), (b); H1–H6 checked, none broken; D1–D3 not applicable
+- Question: E-P7-14. P2 (E-2) and P3 (E-P3-7) planned to remove StallCount's `cls` and re-target
+  Possession's `pcall` receiving part at P7. What is done?
+- Options considered: (a) Possession drops `PCall.receiving` and reads the answered call's fine kind from
+  Infractions' view (`receivingFoulTop`), `fact_callMade` only for slot-1 calls; StallCount keeps `cls`
+  (it also holds `stallOut`, `timeOut`, which Infractions does not own), gains `offsetting` and a second
+  snapshot `pending2`; FieldLoc's 13.7.5 snapshot also fires on receiving-class fouls, its single
+  `callSnap` a limitation; (b) remove `cls` as planned, with a view for the non-breach classes.
+- Decision: (a). P2's plan for `cls` is not carried out, and this is reported.
+- Why: once Infractions stores the fine kind, Possession's copy is a second owner (D4 (a)); for `cls`,
+  (b) would add a view and still keep a field for the classes Infractions does not own (D4 (b)).
+- Affects: `PCall`, `Pos.Core.r_13_2_1`, `Pos.Core.fact_callMade`, `pos_quiet_agree`, `overlap_transfer`,
+  `PossOverlapRows12` / `13`, `Stall.Slice.pending2`, `StallClass.offsetting`, `g_r_13_7_5_call`.
+  Provisional (D5, depends on DEC-044): the Δ⁻-pcall class of R7-2, every 13.2.1 witness, the FieldLoc
+  single-snapshot limitation (DEC-039).
+
+## DEC-045: E-P7-15, P6 review note 1 is a modelling artefact; `Stall.Core.fact_attemptMade` (AUTO-DECISION for the shape)
+- Phase: P7    Rule applied: CLAUDE.md convention 1 (no rule changes), then D4 (a); H1–H6 checked, none
+  broken (H5: `wAttemptClose` was never counted under GAP-009, so nothing is deleted or reclassified);
+  D1–D3 not applicable
+- Question: E-P7-15. StallCount has no result on 15.9 after a refused stop attempt (`wAttemptClose`):
+  gap or artefact?
+- Options considered: (a) artefact: no snapshot is taken for a non-granted attempt; add a `fact_`
+  snapshot (class `other`) on Calls' `made .attempt _ true` when Stoppages did not grant a time-out;
+  (b) count it under GAP-009.
+- Decision: (a). The residue (9.6.1 "prior to the call" when the stoppage is not a "Call") is S9 on
+  15.9.3, candidate N23, provisional on DEC-036. The `wAttemptClose` doc comment's GAP-009 citation is
+  corrected in Step B.
+- Why: the missing result comes from a missing snapshot, not from the text: 15.9.3's 9.5.1 branch needs
+  no number and its 9.5.2 branch has a referent under the reading P2 already encodes; a `fact_` snapshot is
+  9.6.1 / 15.9.3 bookkeeping, not a rule (convention 1). StallCount owns its snapshots (D4 (a)).
+- Affects: `Stall.Core.fact_attemptMade`, `wAttemptClose_P7`, the Δ-snap class of R7-1 / Δ⁻-snap of R7-2.
+  Provisional (D5, depends on DEC-045 and DEC-036): `wAttemptClose_P7`, N23.
+
+## DEC-046: E-P7-16, 17.2.2's count sentence is TYPE/CONST, with the P4 limitation (AUTO-DECISION)
+- Phase: P7    Rule applied: D4 (b); H1–H6 checked, none broken; D1–D3 not applicable
+- Question: E-P7-16. "If, after the check, 14.3 applies, the stall count can not be started until a pivot
+  point is established at the nearest location on the goal line" (17.2.2): a StallCount guard or a
+  constant?
+- Options considered: (a) TYPE/CONST `Infr.countBlocked_17_2_2` plus the existing P4 limitation
+  (StallCount reads no FieldLoc field); (b) a conjunct in `mayCount` for 17.2.2 alone.
+- Decision: (a).
+- Why: (b) would link StallCount to the pivot for 17.2.2 only, while 9.3.1, 9.3.2 and 8.5.2.1 are not
+  linked either (P4 limitation); (a) adds no state (D4 (b)) and keeps the treatment uniform. The
+  limitation is stated in REPORT.md.
+- Affects: `Infr.countBlocked_17_2_2`, COVERAGE row 17.2.2 (note). Provisional: none (no witness rests on
+  it; listed as a limitation).
+
+## DEC-047: E-P7-19, 2.7's caller in `Calls.entitled` as a judgment (AUTO-DECISION)
+- Phase: P7    Rule applied: CLAUDE.md convention 2, then D4 (c); H1–H6 checked, none broken; D1–D3 not
+  applicable
+- Question: E-P7-19. 2.7: "any obstructed player or thrower in possession may call 'Violation'". How is
+  the caller's entitlement encoded?
+- Options considered: (a) `Calls.entitled` gains `violation obstruction` with `.judgment` for any role
+  (whether the player was obstructed is a judgment); (b) restrict to the thrower in possession.
+- Decision: (a). A22's "no consequence for a non-entitled call" is unchanged.
+- Why: whether a player was obstructed is a judgment, so an input (convention 2); (b) drops "any
+  obstructed player" (D4 (c)).
+- Affects: `Calls.entitled` (a Calls touch), COVERAGE row 2.7. Provisional (D5, depends on DEC-047): N15
+  (the 2.7 part).
