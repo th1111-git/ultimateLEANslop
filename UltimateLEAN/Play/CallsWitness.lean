@@ -157,7 +157,7 @@ theorem ow_A26 : OverlapWitness .r_18_1_2_contactReading .r_15_10 (infPath .cont
     (.respond .contest) := ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, by decide⟩
 /-- A19 (a): an injury called while a pass is in the air: 16.1 "play stops immediately"
 (exceptions: 15.9, 16.2, 16.3 only) vs 19.1.6 "play continues". -/
-theorem ow_A19a : OverlapWitness .r_19_1_6 .r_16_1_attempt [] vAir (.call .injury .receiver false .plain) :=
+theorem ow_A19a : OverlapWitness .r_19_1_6 .r_16_1_attempt [] vAir (.call (.injury .notByOpponent) .receiver false .plain) :=
   ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, by decide⟩
 
 /-- **Not deterministic, under every frame mode** (witness: `ow_16_2_3_called`, from `init`). -/
@@ -242,7 +242,8 @@ theorem uncovered (e : Event) (he : e ∈ uncoveredEvents) (c : Clause) (v : Cal
   simp only [uncoveredEvents, List.mem_cons, List.not_mem_nil, or_false] at he
   intro h
   rcases he with rfl | rfl | rfl | rfl | rfl <;> cases h <;>
-    simp_all [establishingTeam, incompletePass, Event.endsInjuryContinuation]
+    simp_all [establishingTeam, incompletePass, Event.endsInjuryContinuation, attemptCaller,
+      checkSlotOk]
 
 /-- A foul call by the thrower (team `A`, on offence) with the disc held: play stops. -/
 abbrev pStop : List (CallsView × Event × Clause) := [(vHeld, foulBy .thrower .plain, .r_16_1_call)]
@@ -256,11 +257,18 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
     (hal : alphabet e = true) :
     ∃ path v c, CoveredBy path v c e := by
   cases e with
-  | utter | markerLeaves | markerReturns | markerSwitch | substitute _ | positioning _
-  | pivotEstablished _ | claimFastCount | timeOut _ | timeOutEnds | catchDisc _ | catchLost | discOut
+  | timeOut _ =>
+    exact ⟨[], { vHeld with live := true }, .r_16_1_attempt_noCall, _, rfl, rfl,
+      by simp [fire, fire_r_16_1_attempt_noCall, attemptCaller, guardIf, init]⟩
+  | equipmentFix _ =>
+    exact ⟨[], { vHeld with live := true }, .r_16_1_attempt_noCall, _, rfl, rfl,
+      by simp [fire, fire_r_16_1_attempt_noCall, attemptCaller, guardIf, init]⟩
+  | utter | markerLeaves | markerReturns | markerSwitch | substitute _ _ | positioning _
+  | pivotEstablished _ | claimFastCount | timeOutEnds | catchDisc _ | catchLost | discOut
   | intentionalDrop _ | handover | unknowingContinuation | discRolls _ | discContact _ _
   | requestContactPoint _ | pivotDispute | signalBrick | signalGoalLine | fake | stayOrMove _
-  | turnoverLocationIn _ | signalReady _ | pullReleased => simp [alphabet] at hal
+  | turnoverLocationIn _ | signalReady _ | pullReleased
+  | playerChoice _ | affectsPlay _ | injuryDrop => simp [alphabet] at hal
   | pointStarts => exact ⟨[], { vNone with newPointDue := true }, .r_4_5, _, rfl, rfl, rfl⟩
   | call t r a tm =>
     simp only [wfEvent] at hwf
@@ -270,7 +278,7 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
     | violation k => exact ⟨[], vNone, .r_16_1_call, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
     | turnover k => exact ⟨[], vNone, .r_13_3_call, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
     | goal => exact ⟨[], vNone, .r_14_2_call, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
-    | injury => exact ⟨[], vNone, .r_16_1_attempt, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
+    | injury _ => exact ⟨[], vNone, .r_16_1_attempt, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
     | technical => exact ⟨[], vNone, .r_16_1_attempt, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
     | spirit => exact ⟨[], vNone, .r_16_1_attempt, _, rfl, by simp [assumeB, hwf, vw, DiscView.isInAir], rfl⟩
   | discuss => exact ⟨[], vNone, .r_15_7, _, rfl, rfl, rfl⟩
@@ -291,6 +299,7 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
   | limitExceeded k =>
     cases k
     · exact absurd (by simp [uncoveredEvents]) hu
+    · simp [alphabet] at hal
     · simp [alphabet] at hal
   | verify side => exact ⟨pStop, vHeld, .r_10_4, _, rfl, rfl, rfl⟩
   | delayWarning k giver =>
@@ -323,7 +332,7 @@ theorem coverage (e : Event) (hwf : wfEvent e = true) (hu : e ∉ uncoveredEvent
     exact ⟨[(vAir, foulBy .receiver .plain, .r_16_2_3_called)], vGround, .r_16_2_4_1, _, rfl,
       rfl, rfl⟩
   | discDown z =>
-    exact ⟨[(vAir, .call .injury .receiver false .plain, .r_19_1_6)], vAir, .r_19_1_6_end, _,
+    exact ⟨[(vAir, .call (.injury .notByOpponent) .receiver false .plain, .r_19_1_6)], vAir, .r_19_1_6_end, _,
       rfl, rfl, rfl⟩
 
 /-! ## Observations and invariant failures (all from `init`, env-reachable) -/
@@ -404,7 +413,7 @@ theorem meaningless_noCore {v : CallsView} {s : CallsSlice} {e : Event}
     (h : meaninglessB v s e = true) : NoCore v s e := by
   intro c s' o hc
   cases e <;> cases hc <;> simp_all [meaninglessB, checkPhase, incompletePass, establishingTeam,
-    Event.endsInjuryContinuation]
+    Event.endsInjuryContinuation, attemptCaller]
 
 /-- A2: an incomplete pass during a 16.2 continuation: the disc hits the ground; nothing
 applies until someone picks it up. -/
@@ -445,7 +454,7 @@ theorem tw_A5_R1 : ∃ s, runEnv init [(vPull, foulBy .receiver .plain, .r_16_2_
 theorem tw_A8 : NoCoreWitness [(vNone, .discuss, .r_15_7)] vNone (.respond .retract) :=
   ⟨_, rfl, rfl, rfl, by decide⟩
 /-- A11: an injury call cannot be contested (no contest clause covers it). -/
-theorem tw_A11 : NoCoreWitness [(vNone, .call .injury .thrower false .plain, .r_16_1_attempt)]
+theorem tw_A11 : NoCoreWitness [(vNone, .call (.injury .notByOpponent) .thrower false .plain, .r_16_1_attempt)]
     vNone (.respond .contest) := ⟨_, rfl, rfl, rfl, by decide⟩
 /-- A13: a check while a call is still pending. -/
 theorem tw_A13 : NoCoreWitness pStop vHeld (.check .defenderTouch true) :=

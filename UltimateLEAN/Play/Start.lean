@@ -53,7 +53,7 @@ the team has not signalled readiness for the next pull; in the next point before
 team's flag is read. (The side of the role is relative to the current offence, Q13.) -/
 def g_r_5_3 : Bool :=
   match e with
-  | .substitute r => v.goal.isSome || (s.prevGoal && v.disc == .notInPlay && !readyOf s r.side)
+  | .substitute r _ => v.goal.isSome || (s.prevGoal && v.disc == .notInPlay && !readyOf s r.side)
   | _ => false
 
 /-- 7.2 (`r_7_2_signal`): a readiness signal before the pull is released. -/
@@ -190,7 +190,7 @@ theorem core_iff {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s'
 /-- The event each clause fires on (one event family per clause; no two clauses share one). -/
 def evKind : Event → Nat
   | .pointStarts => 1
-  | .substitute _ => 2
+  | .substitute _ _ => 2
   | .signalReady _ => 3
   | .pullReleased => 4
   | .catchDisc _ | .discContact _ _ | .pickUp _ | .possessionEstablished _ _ _ => 5

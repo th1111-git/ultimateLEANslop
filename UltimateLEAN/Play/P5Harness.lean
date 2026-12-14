@@ -143,7 +143,7 @@ def pack (t : Slices) : G5 :=
 def afterGoalAdmits (e : E5) : Bool :=
   P4.afterGoalAdmits e ||
   match e with
-  | .inl .pointStarts | .inl (.substitute _) => true
+  | .inl .pointStarts | .inl (.substitute _ _) => true
   | _ => false
 
 def Step5 (ag : Bool) (m : FrameMode) (g : G5) (e : E5) (g' : G5) : Prop :=

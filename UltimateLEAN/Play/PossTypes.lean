@@ -250,6 +250,15 @@ structure View where
   newPointDue : Bool := false
   /-- P5 (DEC-020): the team that scored, recorded by Score at the goal (`none` in P2–P4). -/
   scorer : Option Team := none
+  /-- P6 (proposal P6 §3.2, E-P6-4): Stoppages' record is an injury (19.1) of a player of the
+  team in possession who held the disc at the call (19.1.4 "If the injured player had
+  established possession of the disc"; `false` in P2–P5). -/
+  injuredHolder : Bool := false
+  /-- P6: Stoppages' `techAfter`, a 19.2.3 judgment is pending ("After a technical stoppage
+  called while the disc is in the air, or if play has continued unknowingly"; `false` in P2–P5). -/
+  techAfter : Bool := false
+  /-- P6: a technical call is pending in Calls (`false` in P2–P5). -/
+  techPending : Bool := false
   deriving DecidableEq, Repr
 
 /-- The input: Calls' outcome on the same event (tier 1). The tier-2 `Remedy` is quiet in P3. -/
@@ -306,6 +315,10 @@ def causeOf (e : Event) (s s' : Slice) : Option TCause :=
     | .discDown _ | .discOut => some .stop
     | .possessionEstablished _ _ _ => some .intercept
     | .utter => some (.call13_2 true)
+    | .affectsPlay false =>
+      match s.disc with
+      | .caught .defence _ => some .intercept
+      | _ => some .stop
     | .call (.turnover k) _ _ _ => some (.call13_2 (k == .stallOut))
     | .respond .accept =>
       match s.pcall with

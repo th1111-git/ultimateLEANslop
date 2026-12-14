@@ -319,7 +319,7 @@ theorem w_F12 :
 /-- **F14** (11.5 vs 10.6.2): a turnover out-of-bounds, an injury stoppage, the disc is checked in
 on the ground: Field's disc zone is still out-of-bounds at the check-in. -/
 def pF14 : List (E4 × Nat) :=
-  base ++ [ev .pass, ev (.discDown .out), ev (.call .injury .thrower false .plain),
+  base ++ [ev .pass, ev (.discDown .out), ev (.call (.injury .notByOpponent) .thrower false .plain),
     ev (.respond .accept), ev (.check .groundDiscIn false)]
 
 theorem w_F14 :

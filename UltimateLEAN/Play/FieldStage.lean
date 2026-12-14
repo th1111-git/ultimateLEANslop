@@ -49,8 +49,9 @@ def alphabet : Event → Bool
   | .signalReady _ | .pullReleased
   | .intentionalDrop true | .catchDisc _ | .catchLost | .handover | .discuss | .playOn
   | .check .. | .verify _ | .delayWarning .. | .limitExceeded _ | .markerLeaves
-  | .markerReturns | .markerSwitch | .substitute _ | .positioning _ | .claimFastCount
-  | .timeOut _ | .timeOutEnds => false
+  | .markerReturns | .markerSwitch | .substitute _ _ | .positioning _ | .claimFastCount
+  | .timeOut _ | .timeOutEnds
+  | .playerChoice _ | .affectsPlay _ | .injuryDrop | .equipmentFix _ => false
 
 set_option maxHeartbeats 4000000 in
 /-- Every guard names its events. -/

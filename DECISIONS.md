@@ -1081,3 +1081,103 @@ Deferred items (D8) are recorded as `## DEFERRED-NNN` entries at the end.
   and the provisional marking.
   Affects: `ST.Core.r_19_1_4_note` (withdrawn), `injuryDrop_sync` (withdrawn), the Stoppages alphabet in
   REPORT.md (no `injuryDrop`), and COVERAGE.md 19.1.4, which stays `Pos.Core.r_19_1_4` only.
+
+## DEC-036: ESCALATE (P6 Step B review, round 1), non-call stop attempts (time-out, "equipment") go through 16.1 / 15.9 in Calls, as a P6 touch
+- Phase: P6    Rule applied: standing answer QP1-6 (ownership), with CLAUDE.md convention 1 / S1 ruling out
+  (c) because D2 does not apply; D1 for the "equipment" reading; D4 (a), (b), (c) for the type shape
+  (AUTO-DECISION for the type only). H1–H6 checked: no option breaks one. H5: GAP-023 and GAP-028 (a)
+  are not deleted.
+- Question: 16.1: "Whenever a foul or violation call is made, or a player attempts to stop play in any
+  way, play stops immediately and no turnover is possible (unless in situations specified in 15.9, 16.2,
+  and 16.3)". 15.9: "After a player initiates a stoppage incorrectly ...", with 15.9.1–15.9.3. The model
+  does not route non-call stop attempts through these clauses. Calls' alphabet excludes `timeOut _` and
+  `equipmentFix` (CallsStage.lean:50,56), and `r_16_1_attempt` fires only on `call`. Three cases are
+  affected: a refused time-out (L4: a receiver or defender after the pull; L37: the thrower with the
+  pass in the air and time-outs left), a time-out with the disc loose, and "equipment" in live play
+  (10.3: "active play may not be stopped for this purpose"). Should these be encoded as 16.1 attempts
+  with 15.9's remedy, which needs a new slot or call kind in the approved Calls module?
+- Options considered: (a) encode now, as a P6 touch to Calls; (b) defer to P7 (Infractions) and keep
+  GAP-023 / GAP-028 (a) as limitation entries until then; (c) no encoding, logged as scope notes.
+- Decision: (a), with the conditions below.
+  1. Calls' alphabet gains `timeOut _` and `equipmentFix`. A new Core clause (or clauses) transcribes
+     16.1's "a player attempts to stop play in any way, play stops immediately" for these events. The
+     guard is only what 16.1 says: play is live, and the slot is free, as in `r_16_1_attempt`. The guard
+     says nothing about whether the time-out is permitted, because 16.1 has no such condition. Whether
+     the stoppage was "incorrect" stays the existing 15.9 input `respond (incorrect t)` (convention 2).
+     It is not inferred from 20.3 inside a guard.
+  2. Shape (D4): add one `SlotKind` value for a non-call stop attempt, with `isAttempt = true`. Do not
+     add a slice field, and do not add a `CallType` value, because `CallType` is the parameter of the
+     `call` event and a time-out is not a "Call" in the Definitions. One value is enough because 15.9
+     does not distinguish sources (D4 (b)). The slot stays owned by Calls and Stoppages' slice is
+     unchanged (D4 (a)). The existing `r_15_9_1` / `r_15_9_2` and StallCount's `r_15_9_3_*` then apply
+     unchanged.
+  3. Overlaps go through the sibling merge, never through a guard. The new clause can overlap
+     Stoppages' `r_20_3` (a permitted time-out in live play), `r_20_4`, `r_10_3` and 19.2.2. Every
+     overlap shows both outcomes, and each is logged. Any resolution is a precedence row (Textual /
+     SpecificText / SpecificEncoding) with its layer reported.
+  4. Like any touch to an approved module (P3 T-C1 precedent), the touch is reviewed before it is built.
+     Every Calls statement that mentions the alphabet or `SlotKind` is re-stated, and the changes are
+     reported (DEC-029 precedent).
+  5. Counting: the reviewer's ruling stands. GAP-023 (a), (b), its search variant, and GAP-028 (a) are
+     not counted as distinct gaps until the touch is built and the witnesses are re-run. After that,
+     any residue is a candidate for re-entry under D6, such as the refuter's suggestion that nothing
+     says what happens to a pass in the air when play stops on a time-out attempt. Reclassification of
+     the entries themselves still needs D6. Their history stays (H5). GAP-028 (b) and (c) are not
+     affected.
+  6. If the touch cannot be finished within P6's budget, D8 applies. Commit what builds, log the
+     touch as DEFERRED here, and keep the four items pending and uncounted. They do not become
+     "limitation" entries.
+- Why: The text is not silent. 16.1 covers any attempt "in any way", and the Definitions' "Stoppage of
+  play" includes a "time-out", so 15.9's "initiates a stoppage incorrectly" covers a refused time-out
+  literally. D2 therefore does not apply, and (c) would leave transcribable text out (convention 1,
+  S1). The standing answer QP1-6 comes before D1–D8 and gives 16.1's stop rule to Calls ("Infractions
+  owns only remedies"). 15.9.1 / 15.9.2 are already Calls Core (COVERAGE rows). P7's scope (15.1–15.3,
+  17, 18) does not include them, so (b) would defer the rule to a module that does not own it. On
+  "equipment": the Definitions do not list equipment among the causes of a stoppage. So there are two
+  readings of whether 15.9 applies, and under D1 the 15.9 route is encoded. The other reading adds no
+  clause; it is logged as ambiguous wording only if a witness depends on it.
+- Affects: `Calls.alphabet` (CallsStage.lean), `SlotKind` (+1 value), `SlotKind.isAttempt`, a new
+  `Calls.Core` 16.1 clause on `timeOut _` / `equipmentFix`, COVERAGE row 16.1 (new constructor name),
+  REPORT.md's Calls alphabet, and the sibling-merge log (new overlaps with `r_20_3`, `r_20_4`, `r_10_3`).
+  GAP-023 and GAP-028 (a) are pending and uncounted. Provisional (D5, depends on DEC-036): any witness
+  whose failing step goes through the new `SlotKind` value.
+- Addendum (2026-12-14, P6 Calls touch review round 2, item B3; rule applied: CLAUDE.md convention 2,
+  then D4 (c); AUTO-DECISION for the event shape; H1–H6 checked, none broken: no frozen file is touched
+  (H1), and no transcribed rule changes meaning (H4), because the clause only gains the input it reads;
+  D1–D3 not applicable): `equipmentFix` becomes `equipmentFix (r : Role)`, option (a).
+  Question: 15.9.3: "The stall count resumes as if an accepted breach has been caused by the player who
+  initiated the stoppage incorrectly." `equipmentFix` carries no role, so on an "equipment" stop attempt
+  in live play the Calls slot's `callerTeam` is `none` and 15.9.3 has nothing to compute from. Options:
+  (a) add the caller's role to the event; (b) say 15.9.3 has no result on an equipment attempt and list
+  that as an encoding limitation, never a gap.
+  Why: 10.3 says "Any player may ...". The player who stops play is a fact that the event describes, so
+  under convention 2 it is an explicit parameter of the event. It must not be left out and then reported
+  as a limitation. The standing answer "roles, not players" fixes the parameter's type as `Role`, as for
+  `timeOut (caller : Role)`, and DEC-029 (`substitute r eq`) is the precedent for adding a parameter.
+  Option (b) would leave out a result that the text gives (15.9.3 names its subject: "the player who
+  initiated the stoppage"). That is against convention 1 and S1, so (b) is rejected on the text, not
+  because (a) makes proofs easier. D4 confirms the choice. On (a), both options keep one owner per
+  field, because `callerTeam` already exists in the Calls slot. On (b), (a) adds no state field; it
+  only enlarges the event alphabet by a bounded `Role`. On (c), (a) is closer to the literal text.
+  Conditions:
+  1. In the 16.1 non-call attempt clause, `callerTeam e` gives `some (team r)` for `equipmentFix r`,
+     exactly as for `timeOut r`. `r_15_9_1`, `r_15_9_2` and StallCount's `r_15_9_3_*` then apply
+     unchanged.
+  2. Every other consumer ignores the role, and this is stated as a lemma, as with
+     `stall_ignores_subEq` (DEC-029): Stoppages' `r_10_3` (dead play: "briefly extend a stoppage"),
+     plus the Possession, Field and StallCount alphabets and frames. No guard reads `r` except through
+     `callerTeam`.
+  3. Every statement, witness, search script and enumeration that mentions `equipmentFix` is re-stated
+     over the new event and re-run, and the changes are reported (DEC-029 / DEC-036 condition 4). Known
+     sites: Event.lean, CallsStage.lean, CallsWitness.lean, Stop.lean, StopStage.lean, PossStage.lean,
+     FieldStage.lean, StallStage.lean, P6Coverage.lean, P6Sync.lean, P6Witness.lean,
+     scripts/GlobalSearch6.lean and its two output files. This is a list for the builder; this addendum
+     edits none of them.
+  4. The D1 reading note in the original entry still stands: "equipment" is not among the
+     Definitions' causes of a stoppage. Under the other reading 15.9 does not apply and no clause is
+     added. The role parameter does not choose between the two readings.
+  Affects: `Ev.equipmentFix` (gains `r : Role`), `callerTeam` / `callerSide` on the new clause,
+  `ST.Core.r_10_3` and `g_r_10_3` (pattern only), COVERAGE.md rows 10.3 / 16.1 (constructor names
+  unchanged), and REPORT.md's alphabets (`equipmentFix _`). Provisional (D5, depends on DEC-036 and
+  this addendum): any witness whose failing step uses the stall-count outcome of 15.9.3 after an
+  `equipmentFix r` attempt. Such a witness is never headlined.

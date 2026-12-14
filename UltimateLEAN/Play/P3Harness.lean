@@ -102,7 +102,7 @@ def envCands (g : G3) (e : E3) (oc : CallOutcome) : List (Env3Slice × Bool) :=
     [(st, true)] ++ (if live (sview g) then [(st, false)] else [(x, false), (st, false)])
   | .inl .markerSwitch =>
     if timeOutOpen g then [({ x with markerSwitchedInTO := true }, false)] else [(x, false)]
-  | .inl (.substitute .marker) =>
+  | .inl (.substitute .marker false) =>
     if timeOutOpen g then [(x, false), ({ x with markerSwitchedInTO := true }, false)]
     else [(x, false)]
   | .inl .timeOutEnds => [({ x with markerSwitchedInTO := false }, false)]
@@ -110,7 +110,7 @@ def envCands (g : G3) (e : E3) (oc : CallOutcome) : List (Env3Slice × Bool) :=
     match oc with
     | .checkedIn _ => [({ x with otherStoppage := false }, false)]
     | _ => [(x, false)]
-  | .inl (.call .injury _ _ _) => [({ x with injuryChargedTO := false }, false)]
+  | .inl (.call (.injury _) _ _ _) => [({ x with injuryChargedTO := false }, false)]
   | .inl _ => [(x, false)]
   | .inr .injuryChoiceTO =>
     if g.calls.slot.any (·.kind == .injury) then [({ x with injuryChargedTO := true }, false)]

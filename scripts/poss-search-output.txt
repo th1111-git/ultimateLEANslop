@@ -465,62 +465,62 @@
       path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain] then call (CallType.infraction (InfractionKind.travel)) Role.thrower true CallTiming.plain
   [3996] [QP3-callNotOpened] call (CallType.infraction (InfractionKind.travel)) | disc=onGround pcall=Possession.PCall.receiving
       path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain] then call (CallType.infraction (InfractionKind.travel)) Role.thrower true CallTiming.plain
-  [258] [QP3-callNotOpened] call (CallType.injury) | disc=awarded pcall=Possession.PCall.called13_2 false false
-      path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.discOut] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [864] [QP3-callNotOpened] call (CallType.injury) | disc=awarded pcall=Possession.PCall.called13_2 false true
-      path: [Event.pickUp false, call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [1341] [QP3-callNotOpened] call (CallType.injury) | disc=awarded pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence), Event.discOut] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [210] [QP3-callNotOpened] call (CallType.injury) | disc=awarded pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence), Event.discOut] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [810] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.both pcall=Possession.PCall.called13_2 false false
-      path: [Event.catchDisc (Catcher.both), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [720] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.both pcall=Possession.PCall.called13_2 false true
-      path: [Event.catchDisc (Catcher.both), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [4725] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.both pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.both)] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [804] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.both pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.both)] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [822] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.defence pcall=Possession.PCall.called13_2 false false
-      path: [Event.catchDisc (Catcher.defence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [744] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.defence pcall=Possession.PCall.called13_2 false true
-      path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [4926] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.defence pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.defence)] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [882] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.defence pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.defence)] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [810] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.offence pcall=Possession.PCall.called13_2 false false
-      path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [744] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.offence pcall=Possession.PCall.called13_2 false true
-      path: [Event.catchDisc (Catcher.defence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [4737] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.offence pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence)] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [810] [QP3-callNotOpened] call (CallType.injury) | disc=caught Catcher.offence pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence)] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [2196] [QP3-callNotOpened] call (CallType.injury) | disc=held pcall=Possession.PCall.called13_2 false false
-      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [1236] [QP3-callNotOpened] call (CallType.injury) | disc=held pcall=Possession.PCall.called13_2 false true
-      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [13689] [QP3-callNotOpened] call (CallType.injury) | disc=held pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [1983] [QP3-callNotOpened] call (CallType.injury) | disc=held pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [642] [QP3-callNotOpened] call (CallType.injury) | disc=inAir pcall=Possession.PCall.called13_2 false false
-      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false, Event.pass] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [528] [QP3-callNotOpened] call (CallType.injury) | disc=inAir pcall=Possession.PCall.called13_2 false true
-      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false, Event.pass] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [15768] [QP3-callNotOpened] call (CallType.injury) | disc=inAir pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [2640] [QP3-callNotOpened] call (CallType.injury) | disc=inAir pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [3324] [QP3-callNotOpened] call (CallType.injury) | disc=onGround pcall=Possession.PCall.called13_2 false false
-      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [2700] [QP3-callNotOpened] call (CallType.injury) | disc=onGround pcall=Possession.PCall.called13_2 false true
-      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [26547] [QP3-callNotOpened] call (CallType.injury) | disc=onGround pcall=Possession.PCall.none
-      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
-  [3996] [QP3-callNotOpened] call (CallType.injury) | disc=onGround pcall=Possession.PCall.receiving
-      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain] then call (CallType.injury) Role.thrower false CallTiming.plain
+  [258] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=awarded pcall=Possession.PCall.called13_2 false false
+      path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.discOut] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [864] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=awarded pcall=Possession.PCall.called13_2 false true
+      path: [Event.pickUp false, call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [1341] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=awarded pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence), Event.discOut] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [210] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=awarded pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence), Event.discOut] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [810] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.both pcall=Possession.PCall.called13_2 false false
+      path: [Event.catchDisc (Catcher.both), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [720] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.both pcall=Possession.PCall.called13_2 false true
+      path: [Event.catchDisc (Catcher.both), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [4725] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.both pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.both)] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [804] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.both pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.both)] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [822] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.defence pcall=Possession.PCall.called13_2 false false
+      path: [Event.catchDisc (Catcher.defence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [744] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.defence pcall=Possession.PCall.called13_2 false true
+      path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [4926] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.defence pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.defence)] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [882] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.defence pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.defence)] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [810] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.offence pcall=Possession.PCall.called13_2 false false
+      path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [744] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.offence pcall=Possession.PCall.called13_2 false true
+      path: [Event.catchDisc (Catcher.defence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [4737] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.offence pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence)] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [810] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=caught Catcher.offence pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.catchDisc (Catcher.offence)] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [2196] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=held pcall=Possession.PCall.called13_2 false false
+      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [1236] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=held pcall=Possession.PCall.called13_2 false true
+      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [13689] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=held pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [1983] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=held pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain, Event.pickUp false] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [642] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=inAir pcall=Possession.PCall.called13_2 false false
+      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false, Event.pass] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [528] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=inAir pcall=Possession.PCall.called13_2 false true
+      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.pickUp false, Event.pass] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [15768] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=inAir pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [2640] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=inAir pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [3324] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=onGround pcall=Possession.PCall.called13_2 false false
+      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [2700] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=onGround pcall=Possession.PCall.called13_2 false true
+      path: [call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [26547] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=onGround pcall=Possession.PCall.none
+      path: [call (CallType.foul (FoulKind.dangerous)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
+  [3996] [QP3-callNotOpened] call (CallType.injury (InjuryCause.notByOpponent)) | disc=onGround pcall=Possession.PCall.receiving
+      path: [call (CallType.foul (FoulKind.receiving)) Role.thrower false CallTiming.plain] then call (CallType.injury (InjuryCause.notByOpponent)) Role.thrower false CallTiming.plain
   [258] [QP3-callNotOpened] call (CallType.turnover (TurnoverKind.down)) | disc=awarded pcall=Possession.PCall.called13_2 false false
       path: [Event.catchDisc (Catcher.offence), call (CallType.turnover (TurnoverKind.handover)) Role.thrower false CallTiming.plain, Event.discOut] then call (CallType.turnover (TurnoverKind.down)) Role.thrower false CallTiming.plain
   [864] [QP3-callNotOpened] call (CallType.turnover (TurnoverKind.down)) | disc=awarded pcall=Possession.PCall.called13_2 false true

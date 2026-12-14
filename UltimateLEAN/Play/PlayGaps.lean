@@ -179,7 +179,7 @@ theorem gap005 : NoResultWitness (wit (counted 5)) (wit (counted 5 ++ [ev travel
 
 /-! ## GAP-006: substituted marker (9.4 vs 19.3.1); stands under every layer (Q15) -/
 
-def injuryByMarker : Event := .call .injury .marker false .plain
+def injuryByMarker : Event := .call (.injury .notByOpponent) .marker false .plain
 
 def p006 : List (E2 × Nat) := counted 5 ++ [ev injuryByMarker, ev (.respond .accept)]
 
@@ -187,10 +187,10 @@ theorem p006_alpha : alpha (wit p006) = UltimateLEAN.sInjured := by decide
 
 /-- GAP-006: at "five" the marker is injured (play stops, 9.5.5 sets "six"); the marker is
 substituted (its own event, Q15): 9.4 restarts at "one", 19.3.1 keeps the "six". -/
-theorem gap006 : TwoResultWitness (wit p006) (wit p006) [] (.substitute .marker)
+theorem gap006 : TwoResultWitness (wit p006) (wit p006) [] (.substitute .marker false)
     UltimateLEAN.sInjured
     (Stall.restartCount (wit p006).stall 1) (wit p006).stall := by
-  have h := TwoResultWitness.mk' (p := p006) (pre := []) (e := .substitute .marker)
+  have h := TwoResultWitness.mk' (p := p006) (pre := []) (e := .substitute .marker false)
     (s₀ := UltimateLEAN.sInjured) (s₁ := (Stall.restartCount (wit p006).stall 1))
     (s₂ := (wit p006).stall)
     (g₁ := { wit p006 with stall := (Stall.restartCount (wit p006).stall 1) })
@@ -198,7 +198,7 @@ theorem gap006 : TwoResultWitness (wit p006) (wit p006) [] (.substitute .marker)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   simpa using h
 
-theorem gap006_clauses : stallClauses (wit p006) (.substitute .marker) =
+theorem gap006_clauses : stallClauses (wit p006) (.substitute .marker false) =
     [.r_9_4_sub, .r_19_3_1] := by decide
 
 /-- The pre-pickup witness of GAP-006 under `alphabet` for the **composite**: after a 8.5.2
@@ -210,7 +210,7 @@ def p006A : List (E2 × Nat) := [(.inr .warn85, 0), ev .utter]
 def witA (p : List (E2 × Nat)) : G2 := (runPath2 .alphabet start₂ p).getD start₂
 
 theorem gap006_alphabet_composite :
-    Reach2 .alphabet (witA p006A) ∧ TwoSuccessors (Step2 .alphabet) (witA p006A) (.inl (.substitute .marker)) := by
+    Reach2 .alphabet (witA p006A) ∧ TwoSuccessors (Step2 .alphabet) (witA p006A) (.inl (.substitute .marker false)) := by
   refine ⟨reach_of_run p006A (by decide), twoSucc_of (g₁ := { witA p006A with
     stall := Stall.restartCount (witA p006A).stall 1 }) (g₂ := witA p006A) (by decide)⟩
 
@@ -332,7 +332,7 @@ theorem gap010 : TwoResultWitness (wit p010) (wit (p010 ++ [ev checkVioByMarker]
 
 /-! ## GAP-012: injury with a charged time-out (9.5.5 vs 20.3.6 via 19.1.2) -/
 
-def injuryByReceiver : Event := .call .injury .receiver false .plain
+def injuryByReceiver : Event := .call (.injury .notByOpponent) .receiver false .plain
 
 def pre012 : List (E2 × Nat) := [ev injuryByReceiver, (.inr .injuryChoiceTO, 0)]
 
@@ -363,7 +363,7 @@ The older witnesses above stay (D6); the refuter marked `gap003`, `gap007` and `
   may call a time-out"): an injured receiver cannot charge a time-out, so 20.3.6 is out of
   reach. -/
 
-def injuryByThrower : Event := .call .injury .thrower false .plain
+def injuryByThrower : Event := .call (.injury .notByOpponent) .thrower false .plain
 
 /-- GAP-003 (no turnover involved): pivot established, nothing uttered, the thrower is injured
 (not by an opponent) and the call is accepted: 9.5.5 ("maximum six") has no x. -/

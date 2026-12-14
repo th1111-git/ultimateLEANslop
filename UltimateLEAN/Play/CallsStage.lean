@@ -17,11 +17,11 @@ namespace UltimateLEAN.Play.Calls
 
 theorem core_fire {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event} {s' : CallsSlice}
     {o : CallOutcome} (h : Core c v s e s' o) : fire c v s e = some (s', o) := by
-  cases h <;> simp_all [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5]
+  cases h <;> simp_all [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, fire_r_16_1_attempt_noCall]
 
 theorem fire_core {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event} {s' : CallsSlice}
     {o : CallOutcome} (h : fire c v s e = some (s', o)) : Core c v s e s' o := by
-  cases c <;> simp only [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5] at h <;> (repeat' split at h) <;>
+  cases c <;> simp only [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, fire_r_16_1_attempt_noCall] at h <;> (repeat' split at h) <;>
     (try simp only [reduceCtorEq] at h) <;>
     (first | (rw [Option.bind_eq_some_iff] at h; obtain ⟨p, hp, h⟩ := h) | skip) <;>
     (obtain ⟨hg, h⟩ := guardIf_eq_some.1 h) <;> cases h <;>
@@ -43,15 +43,17 @@ the 8.5.2 warnings `delayWarning retrieval / preStall`) are outside it (P3 touch
 def alphabet : Event → Bool
   | .call .. | .discuss | .respond _ | .claimAffected | .playOn
   | .limitExceeded .playOnWindow | .verify _ | .delayWarning .check _ | .check .. | .pass
-  | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ | .pointStarts => true
+  | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ | .pointStarts
+  | .timeOut _ | .equipmentFix _ => true
   | .limitExceeded .pullPrep | .signalReady _ | .pullReleased
   | .delayWarning .retrieval _ | .delayWarning .preStall _
-  | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
-  | .pivotEstablished _ | .claimFastCount | .timeOut _ | .timeOutEnds
+  | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ _ | .positioning _
+  | .pivotEstablished _ | .claimFastCount | .timeOutEnds
   | .catchDisc _ | .catchLost | .discOut | .intentionalDrop _ | .handover
   | .unknowingContinuation
   | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
-  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
+  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _
+  | .limitExceeded (.wound _) | .playerChoice _ | .affectsPlay _ | .injuryDrop => false
 
 /-- The P1 events (every constructor of `Event` up to `discDown`, with the P1 delay warning
 `delayWarning check` only, P3 touch T-C1). -/
@@ -67,14 +69,20 @@ def isPointStarts : Event → Bool
   | .pointStarts => true
   | _ => false
 
-/-- **`alphabet_iff`** (P2 §3.8; P5: plus `pointStarts`): the Calls alphabet is exactly the P1
-events and `pointStarts` (`r_4_5`). -/
+/-- The P6 events of the Calls alphabet (DEC-036 touch): non-call stop attempts. -/
+def isAttemptEvent : Event → Bool
+  | .timeOut _ | .equipmentFix _ => true
+  | _ => false
+
+/-- **`alphabet_iff`** (P2 §3.8; P5: plus `pointStarts`; P6 touch, DEC-036: plus `timeOut _`,
+`equipmentFix _`): the Calls alphabet is exactly the P1 events, `pointStarts` (`r_4_5`) and the
+non-call stop attempts (`r_16_1_attempt_noCall`). -/
 theorem alphabet_iff (e : Event) :
-    alphabet e = true ↔ (isP1Event e || isPointStarts e) = true := by
+    alphabet e = true ↔ (isP1Event e || isPointStarts e || isAttemptEvent e) = true := by
   cases e with
-  | limitExceeded k => cases k <;> simp [alphabet, isP1Event, isPointStarts]
-  | delayWarning k _ => cases k <;> simp [alphabet, isP1Event, isPointStarts]
-  | _ => simp [alphabet, isP1Event, isPointStarts]
+  | limitExceeded k => cases k <;> simp [alphabet, isP1Event, isPointStarts, isAttemptEvent]
+  | delayWarning k _ => cases k <;> simp [alphabet, isP1Event, isPointStarts, isAttemptEvent]
+  | _ => simp [alphabet, isP1Event, isPointStarts, isAttemptEvent]
 
 /-- No Calls clause fires on an event outside the alphabet. -/
 theorem fire_outside (c : Clause) (v : CallsView) (s : CallsSlice) {e : Event}
@@ -83,17 +91,17 @@ theorem fire_outside (c : Clause) (v : CallsView) (s : CallsSlice) {e : Event}
   | limitExceeded k =>
     cases k <;> first
     | (simp [alphabet] at he; done)
-    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, establishingTeam, incompletePass, Event.endsInjuryContinuation,
+    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, fire_r_16_1_attempt_noCall, attemptCaller, establishingTeam, incompletePass, Event.endsInjuryContinuation,
         guardIf])
   | delayWarning k _ =>
     cases k <;> first
     | (simp [alphabet] at he; done)
-    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, establishingTeam, incompletePass, Event.endsInjuryContinuation,
+    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, fire_r_16_1_attempt_noCall, attemptCaller, establishingTeam, incompletePass, Event.endsInjuryContinuation,
         guardIf])
   | _ =>
     first
     | (simp [alphabet] at he; done)
-    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, establishingTeam, incompletePass, Event.endsInjuryContinuation,
+    | (cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, fire_r_16_1_attempt_noCall, attemptCaller, establishingTeam, incompletePass, Event.endsInjuryContinuation,
         guardIf])
 
 theorem core_alphabet {c : Clause} {v : CallsView} {s : CallsSlice} {e : Event}
@@ -288,7 +296,7 @@ theorem calls_call_factors (c : Clause) (v : CallsView) (s : CallsSlice) {t t' :
     (hg : t.hasGround = t'.hasGround) :
     fire c v s (.call t r a tm) = fire c v s (.call t' r a tm) := by
   cases c <;> simp [fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, hk, hg, newCall, establishingTeam, incompletePass,
-    Event.endsInjuryContinuation]
+    Event.endsInjuryContinuation, attemptCaller, fire_r_16_1_attempt_noCall]
 
 /-- The step on a call depends on the caller's role only through its side and whether it is
 the thrower: the marker and any other defender call alike. The search uses three roles. -/
@@ -298,6 +306,6 @@ theorem calls_role_factors (c : Clause) (v : CallsView) (s : CallsSlice) (t : Ca
   have h1 : (Role.marker == Role.thrower) = false := rfl
   have h2 : (Role.otherDefender == Role.thrower) = false := rfl
   cases c <;> simp [h1, h2, fire, fire_r_16_1_call, fire_r_16_1_attempt, fire_r_19_2_1, fire_r_15_2, fire_r_13_3_call, fire_r_13_2_stop, fire_r_14_2_call, fire_r_15_7, fire_r_18_1_4, fire_r_18_2_6, fire_r_19_1_6, fire_r_16_2_2, fire_r_16_2_3_called, fire_r_16_2_3_occurs, fire_r_16_2_4_1_late, fire_r_16_2_4_2_late, fire_r_16_2_4_1_late_pull, fire_r_16_2_4_2_late_pull, fire_r_16_2_1, fire_r_16_2_4_1, fire_r_16_2_4_2, fire_r_16_2_4_1_pull, fire_r_16_2_4_2_pull, fire_r_16_2_4_1_playOn, fire_r_16_2_4_2_1, fire_r_19_1_6_end, fire_r_7_5_2_ground, fire_r_18_2_7, fire_q4_accept, fire_r_18_2_5, fire_r_17_6_1_3, fire_r_15_10, fire_r_18_1_2, fire_r_18_1_2_contactReading, fire_r_18_2_8, fire_r_13_3_contest, fire_r_13_4_2, fire_r_14_2_contest, fire_r_15_11, fire_r_14_2_retract, fire_r_16_3_1, fire_r_16_3_2, fire_r_15_9_1, fire_r_15_9_2, fire_r_1_12, fire_r_13_3_unresolved, fire_r_10_4, fire_r_10_5_warning, fire_r_10_5_discIn, fire_r_10_6_1_1, fire_r_10_6_1_2, fire_r_10_6_2, fire_r_4_5, newCall, Role.side, beq_iff_eq, establishingTeam, incompletePass,
-    Event.endsInjuryContinuation]
+    Event.endsInjuryContinuation, attemptCaller, fire_r_16_1_attempt_noCall]
 
 end UltimateLEAN.Play.Calls

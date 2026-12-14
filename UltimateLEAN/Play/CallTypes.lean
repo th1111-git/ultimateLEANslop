@@ -90,14 +90,34 @@ def TurnoverKind.is13_2 : TurnoverKind → Bool
   | .stallOut | .handover | .deflection | .selfCatch | .assist | .objectAssist => true
   | _ => false
 
-/-- The call type (43 values). `spirit` is 1.7.4 / Definitions "Spirit Stoppage" (S5). -/
+/-- P6 (E-P6-1, DEC-027): the cause of an injury, a judgment carried by the injury call.
+19.1.2: "If the injury was not caused by an opponent"; 19.1.3: "If the injury was caused by an
+opponent"; 19.1.6: "If the injury is not the result of a foul by an opponent". Three values: a
+foul by an opponent that injures is caused by that opponent (`byOpponentFoul`); the fourth
+combination has no reading (DEC-027). -/
+inductive InjuryCause
+  | notByOpponent
+  | byOpponent
+  | byOpponentFoul
+  deriving DecidableEq, Repr
+
+def InjuryCause.all : List InjuryCause := [.notByOpponent, .byOpponent, .byOpponentFoul]
+
+/-- 19.1.3's "caused by an opponent" (both opponent causes). -/
+def InjuryCause.byOpp : InjuryCause → Bool
+  | .notByOpponent => false
+  | _ => true
+
+/-- The call type (45 values since P6; 43 before). `spirit` is 1.7.4 / Definitions "Spirit
+Stoppage" (S5). P6 (E-P6-1, DEC-027): `injury c` carries the cause `c` (Calls ignores it,
+`Calls.calls_ignores_injuryCause`). -/
 inductive CallType
   | foul (k : FoulKind)
   | infraction (k : InfractionKind)
   | violation (k : ViolationKind)
   | turnover (k : TurnoverKind)
   | goal
-  | injury
+  | injury (c : InjuryCause)
   | technical
   | spirit
   deriving DecidableEq, Repr
@@ -123,9 +143,10 @@ def TurnoverKind.all : List TurnoverKind :=
 def CallType.all : List CallType :=
   FoulKind.all.map .foul ++ InfractionKind.all.map .infraction ++
   ViolationKind.all.map .violation ++ TurnoverKind.all.map .turnover ++
-  [.goal, .injury, .technical, .spirit]
+  [.goal, .injury .notByOpponent, .injury .byOpponent, .injury .byOpponentFoul, .technical,
+   .spirit]
 
-theorem CallType.all_length : CallType.all.length = 43 := by decide
+theorem CallType.all_length : CallType.all.length = 45 := by decide
 
 theorem CallType.mem_all (t : CallType) : t ∈ CallType.all := by
   cases t with
@@ -138,6 +159,7 @@ theorem CallType.mem_all (t : CallType) : t ∈ CallType.all := by
       | some g => cases g <;> decide
     | _ => decide
   | turnover k => cases k <;> decide
+  | injury c => cases c <;> decide
   | _ => decide
 
 /-- The 18.1.4 ground of a marking violation, if any. -/

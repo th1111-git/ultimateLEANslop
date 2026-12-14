@@ -18,7 +18,7 @@ namespace UltimateLEAN.Play.Start
 
 /-- The StartOfPlay alphabet (§3.5). -/
 def alphabet : Event → Bool
-  | .pointStarts | .signalReady _ | .pullReleased | .substitute _ | .respond _ | .check _ _
+  | .pointStarts | .signalReady _ | .pullReleased | .substitute _ _ | .respond _ | .check _ _
   | .pivotEstablished _ | .catchDisc _ | .discContact _ _ | .pickUp _
   | .possessionEstablished _ _ _ | .limitExceeded .pullPrep => true
   | _ => false

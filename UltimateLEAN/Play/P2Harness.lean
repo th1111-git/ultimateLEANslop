@@ -137,7 +137,7 @@ def envCands (g : G2) (e : E2) (oc : CallOutcome) : List (EnvSlice × EnvSig) :=
     [(st, ⟨false, true⟩)] ++ (if live (sview g) then [(st, .none)] else [(x, .none), (st, .none)])
   | .inl .markerSwitch =>
     if timeOutOpen g then [({ x with markerSwitchedInTO := true }, .none)] else [(x, .none)]
-  | .inl (.substitute .marker) =>
+  | .inl (.substitute .marker false) =>
     if timeOutOpen g then [(x, .none), ({ x with markerSwitchedInTO := true }, .none)]
     else [(x, .none)]
   | .inl .timeOutEnds => [({ x with markerSwitchedInTO := false }, .none)]
@@ -145,7 +145,7 @@ def envCands (g : G2) (e : E2) (oc : CallOutcome) : List (EnvSlice × EnvSig) :=
     match oc with
     | .checkedIn _ => [({ x with otherStoppage := false }, .none)]
     | _ => [(x, .none)]
-  | .inl (.call .injury _ _ _) => [({ x with injuryChargedTO := false }, .none)]
+  | .inl (.call (.injury _) _ _ _) => [({ x with injuryChargedTO := false }, .none)]
   | .inl (.respond _) =>
     match oc with
     | .resolved (.turnover _) .. => [(x, .none), (respTurn x, sigT)]

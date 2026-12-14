@@ -84,7 +84,8 @@ def overlapList : List (Clause × Clause) :=
    (.r_13_4_3_afterContest, .r_7_8), -- symbolic (as the 13.1.4 pair: a contested stall-out call while the touched pull is in the air)
    (.r_13_4_3_afterContest, .r_7_10_land), -- symbolic (a contested stall-out call while the untouched pull lands)
    (.r_13_4_3_afterContest, .r_7_12_land), -- symbolic (as above, out of bounds)
-   (.r_7_8, .r_13_1_3)] -- P5 Step B: 7.8 R-a on `discOut` (the 13.1.4 effect: disc `downDisc`) vs 13.1.3 (disc `outDisc`); same turnover, different disc state
+   (.r_7_8, .r_13_1_3), -- P5 Step B
+   (.r_19_2_3_2, .r_19_2_3_2_passer)] -- P6 review round 1: two readings of 19.2.3.2's "the thrower" (Q3), as (r_16_2_4_2_1_current, r_16_2_4_2_1_passer) -- P5 Step B: 7.8 R-a on `discOut` (the 13.1.4 effect: disc `downDisc`) vs 13.1.3 (disc `outDisc`); same turnover, different disc state
 
 def overlapPair (c1 c2 : Clause) : Bool :=
   c1 == c2 || overlapList.contains (c1, c2) || overlapList.contains (c2, c1)

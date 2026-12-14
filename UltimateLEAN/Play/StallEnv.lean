@@ -34,6 +34,11 @@ open Calls (CallOutcome DiscView)
 /-- AS-oc: the shape of Calls' outcome on an event. -/
 def ocShapeB : Event → CallOutcome → Bool
   | _, .quiet => true
+  /- P6 touch (DEC-036): a non-call stop attempt opens a slot (`made attempt`). -/
+  | .timeOut _, o | .equipmentFix _, o =>
+    match o with
+    | .made .attempt _ true => true
+    | _ => false
   | .call .., o | .discuss, o =>
     match o with
     | .made .. | .continues | .possessionResult _ => true
@@ -74,7 +79,8 @@ theorem calls_outcome_shape {m : FrameMode} {v : Calls.CallsView} {s : Calls.Cal
       | rfl
       | (simp [ocShapeB, Calls.resolvedOut]; done)
       | (cases e <;> simp_all (config := { decide := true }) [ocShapeB,
-          Calls.establishingTeam, Calls.incompletePass, Event.endsInjuryContinuation])
+          Calls.establishingTeam, Calls.incompletePass, Event.endsInjuryContinuation,
+          Calls.attemptCaller])
   · simp [ocShapeB]
 
 /-- The disc caught by the defence (an interception). -/
@@ -269,10 +275,10 @@ theorem reach_sOne (m : FrameMode) : ReachableEnv m sOne :=
 "one", `substitute marker` gives "one" (9.4) and "Stalling one" said (19.3.1). -/
 theorem not_det (m : FrameMode) : ¬ DetOn stage.rel m (EnvP m) := by
   intro hd
-  have h1 : stage.Step m (vLive, sOne) (.substitute .marker) iq
-      (restartCount sOne 1) () true := .core ⟨_, .r_9_4_sub⟩
-  have h2 : stage.Step m (vLive, sOne) (.substitute .marker) iq sOne () true :=
-    .core ⟨_, .r_19_3_1 _⟩
+  have h1 : stage.Step m (vLive, sOne) (.substitute .marker false) iq
+      (restartCount sOne 1) () true := .core ⟨_, .r_9_4_sub _⟩
+  have h2 : stage.Step m (vLive, sOne) (.substitute .marker false) iq sOne () true :=
+    .core ⟨_, .r_19_3_1 _ _⟩
   have := (hd _ _ _ _ _ _ _ _ _ ⟨reach_sOne m, by decide, by decide⟩ h1 h2).1
   exact absurd this (by decide)
 
@@ -337,13 +343,20 @@ theorem uncoveredP2_stall (e : Event) (he : e ∈ uncoveredP2) (c : Stall.Clause
     simp_all [Stall.turnoverEvent₃, Stall.isResolveEvent, Stall.isCallEvent, Stall.resolvedOf,
       Stall.g_r_4_5, Stall.g_r_7_5_1, Stall.g_r_7_5_1_check]
 
+/-- P6 touch (DEC-036): with play not live (`v.live = false`, as in every P2–P5 harness) Calls
+has no clause on these events; in live play the time-outs are 16.1 attempts
+(`Calls.Core.r_16_1_attempt_noCall`). -/
 theorem uncoveredP2_calls (e : Event) (he : e ∈ uncoveredP2) (c : Calls.Clause)
-    (v : Calls.CallsView) (s s' : Calls.CallsSlice) (o : Calls.CallOutcome) :
+    (v : Calls.CallsView) (s s' : Calls.CallsSlice) (o : Calls.CallOutcome)
+    (hl : v.live = false) :
     ¬ Calls.Core c v s e s' o := by
   simp only [uncoveredP2, List.mem_cons, List.not_mem_nil, or_false] at he
   intro h
-  have := Calls.core_alphabet h
-  rcases he with rfl | rfl | rfl | rfl <;> simp [Calls.alphabet] at this
+  rcases he with rfl | rfl | rfl | rfl
+  · have := Calls.core_alphabet h
+    simp [Calls.alphabet] at this
+  all_goals (cases h <;> simp_all [Calls.establishingTeam, Calls.incompletePass,
+    Event.endsInjuryContinuation])
 
 /-- **Coverage of the P2 events**: every event added in P2 (and `possessionEstablished b`),
 except `uncoveredP2`, is handled by a Core clause in a state reachable from `start₂` under
@@ -353,7 +366,7 @@ theorem coverage_P2 :
     Covered pipeline pack .full start₂ (.inl .markerLeaves) ∧
     Covered pipeline pack .full start₂ (.inl .markerReturns) ∧
     Covered pipeline pack .full start₂ (.inl .markerSwitch) ∧
-    (∀ r, Covered pipeline pack .full start₂ (.inl (.substitute r))) ∧
+    (∀ r, Covered pipeline pack .full start₂ (.inl (.substitute r false))) ∧
     (∀ b, Covered pipeline pack .full start₂ (.inl (.positioning b))) ∧
     Covered pipeline pack .full start₂ (.inl (.pivotEstablished true)) ∧
     Covered pipeline pack .full start₂ (.inl .claimFastCount) ∧

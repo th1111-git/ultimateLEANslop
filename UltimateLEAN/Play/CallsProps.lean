@@ -79,7 +79,7 @@ theorem core_overlap {c1 c2 : Clause} {v : CallsView} {s : CallsSlice} {e : Even
     {s1 s2 : CallsSlice} {o1 o2 : CallOutcome} (hI : InvG s)
     (h1 : Core c1 v s e s1 o1) (h2 : Core c2 v s e s2 o2) :
     (s1, o1) = (s2, o2) ∨ overlapPair c1 c2 = true := by
-  cases h1 <;> cases h2 <;> simp_all [overlapPair, overlapList, contClauses, InvG,
+  cases h1 <;> cases h2 <;> simp_all [overlapPair, overlapList, contClauses, InvG, attemptCaller,
     establishingTeam, incompletePass, Event.endsInjuryContinuation, DiscView.isInAir,
     DiscView.isInAirCaughtGround, DiscView.throwNow, DiscView.throwOf, ThrowKind.ofPull,
     DiscView.isHeld]
@@ -291,7 +291,7 @@ def entitled : CallType → Role → Bool → Bool → Entitlement
   | .violation .falseStart, r, _, ot => if r.side == .defence && !ot then .yes else .no
   | .violation .offside, r, _, ot => if r.side == .offence && !ot then .yes else .no
   | .violation _, r, a, _ => if a then (if r.side == .defence then .yes else .no) else .judgment
-  | .injury, _, _, _ => .judgment
+  | .injury _, _, _, _ => .judgment
   | _, _, _, _ => .yes
 
 end UltimateLEAN.Play.Calls

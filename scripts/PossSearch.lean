@@ -27,7 +27,7 @@ def maxDepth : Nat := 5
 
 def callReps : List CallType :=
   [.foul .receiving, .foul .dangerous, .infraction .fastCount, .infraction .travel,
-   .violation .pick, .turnover .stallOut, .turnover .handover, .turnover .down, .injury]
+   .violation .pick, .turnover .stallOut, .turnover .handover, .turnover .down, .injury .notByOpponent]
 
 def possEvents : List Event :=
   [.utter, .markerLeaves, .markerSwitch, .pivotEstablished false, .pivotEstablished true,

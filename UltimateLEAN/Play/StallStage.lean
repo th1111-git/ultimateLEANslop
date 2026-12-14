@@ -72,11 +72,11 @@ theorem fire_core {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s
     · cases h
   case r_9_4_sub =>
     simp only [fire, fire_r_9_4_sub] at h; split at h
-    · cases h; exact .r_9_4_sub
+    · cases h; exact .r_9_4_sub _
     · cases h
   case r_19_3_1 =>
     simp only [fire, fire_r_19_3_1] at h; split at h
-    · cases h; exact .r_19_3_1 _
+    · cases h; exact .r_19_3_1 _ _
     · cases h
   case fact_positioning =>
     simp only [fire, fire_fact_positioning] at h; split at h
@@ -240,7 +240,7 @@ P3 touch T-S1: `discOut`, `claimAffected` and `respond contest` join it, because
 13.4.3 after a pass, reading (b)). DEC-008: `catchDisc` joins it (`fact_catchDisc`). P5 (T-S1):
 `pointStarts` (`r_4_5`) and `check` (`r_7_5_1_check`, 7.5.1 reading R-proc) join it. -/
 def alphabet : Event → Bool
-  | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
+  | .utter | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ _ | .positioning _
   | .pivotEstablished _ | .possessionEstablished _ _ _ | .discDown _ | .call .. | .discuss
   | .claimFastCount | .timeOut _ | .timeOutEnds | .discOut | .claimAffected | .respond _
   | .catchDisc _ | .pointStarts | .check .. => true
@@ -248,7 +248,8 @@ def alphabet : Event → Bool
   | .pass | .pickUp _ | .playOn | .verify _ | .delayWarning .. | .limitExceeded _
   | .catchLost | .intentionalDrop _ | .handover | .unknowingContinuation
   | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
-  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
+  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _
+  | .playerChoice _ | .affectsPlay _ | .injuryDrop | .equipmentFix _ => false
 
 theorem resolvedOf_alphabet {e : Event} {i : Input} {q : Resolved}
     (h : resolvedOf e i = some q) : alphabet e = true := by

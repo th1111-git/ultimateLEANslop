@@ -37,6 +37,11 @@ def clauseCause : Clause → Slice → Option TCause
   | .r_1_12_disc, _ | .r_16_2_4_2_1_current, _ | .r_16_2_4_2_1_passer, _ => some .returned
   | .r_7_8, _ => some .stop
   | .r_4_5, _ => some .returned
+  | .r_19_2_3_1, s =>
+    match s.disc with
+    | .caught .defence _ => some .intercept
+    | _ => some .stop
+  | .r_19_2_3_2, _ | .r_19_2_3_2_passer, _ => some .returned
   | _, _ => none
 
 theorem notePass_stands (p : PCall) : p.notePass = .stallOutStands ↔ p = .stallOutStands := by
@@ -57,6 +62,10 @@ theorem causeOf_changed {e : Event} {s s' : Slice} (h : s'.offence ≠ s.offence
         | .discDown _ | .discOut => some .stop
         | .possessionEstablished _ _ _ => some .intercept
         | .utter => some (.call13_2 true)
+        | .affectsPlay false =>
+          match s.disc with
+          | .caught .defence _ => some .intercept
+          | _ => some .stop
         | .call (.turnover k) _ _ _ => some (.call13_2 (k == .stallOut))
         | .respond .accept =>
           match s.pcall with
@@ -87,6 +96,17 @@ theorem noteN_cond (s s' : Slice) (h : s'.pcall = s.pcall.notePass) :
 theorem transfer_offence (s : Slice) (b : Bool) : (transfer s b).offence = s.offence.other := rfl
 
 theorem other_ne (t : Team) : t.other ≠ t := by cases t <;> decide
+
+/-- The three outcomes of 19.2.3.1's effect (`e_r_19_2_3_1`). -/
+theorem e_r_19_2_3_1_cases (s : Slice) :
+    (e_r_19_2_3_1 s = transfer s true ∧ ∃ p, s.disc = .onGround p) ∨
+    (e_r_19_2_3_1 s = e_r_13_1_2 s ∧ s.disc = .caught .defence .pass) ∨
+    e_r_19_2_3_1 s = s := by
+  unfold e_r_19_2_3_1
+  split
+  · split <;> simp_all
+  · simp_all
+  · simp
 
 set_option maxHeartbeats 4000000 in
 /-- **`causeOf_clause`** (DEC-011's obligation): whenever a Core clause fires and changes the team
@@ -204,5 +224,29 @@ theorem causeOf_clause {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
     refine (ite_false_of ?_).trans rfl
     simp only [e_r_4_5]
     split <;> simp [freshPoint]
+  -- P6: 19.2.3.1 (the withheld turnover: its own cause), 19.2.3.2 (a return)
+  case r_19_2_3_1 =>
+    have he : e = .affectsPlay false := by
+      cases e <;> simp_all [g_r_19_2_3]
+    subst he
+    rcases e_r_19_2_3_1_cases s with ⟨h1, p, hd⟩ | ⟨h1, hd⟩ | h1 <;> rw [h1] at hne ⊢
+    · simp [transfer, entry, clauseCause, hd]
+    · rw [noteN_cond s _ (by simp [e_r_13_1_2, transfer, entry, Slice.noteN])]
+      simp [clauseCause, hd]
+    · exact absurd rfl hne
+  case r_19_2_3_2 =>
+    have he : e = .affectsPlay true := by
+      cases e <;> simp_all [g_r_19_2_3_2, g_r_19_2_3]
+    subst he
+    refine (ite_false_of ?_).trans rfl
+    simp only [e_r_19_2_3_2]
+    split <;> simp [returnEff, entry] <;> split <;> simp
+  case r_19_2_3_2_passer =>
+    have he : e = .affectsPlay true := by
+      cases e <;> simp_all [g_r_19_2_3]
+    subst he
+    refine (ite_false_of ?_).trans rfl
+    simp only [e_r_19_2_3_2_passer]
+    split <;> simp [returnEff, entry] <;> split <;> simp
 
 end UltimateLEAN.Play.Possession

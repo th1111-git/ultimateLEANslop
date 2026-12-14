@@ -130,7 +130,7 @@ theorem gap005_P5 :
 
 theorem gap006_P5 :
     Carried5Two (wit5 .A (counted5 5 ++ [ev injuryByMarker, ev (.respond .accept)]))
-      (.substitute .marker) :=
+      (.substitute .marker false) :=
   .mk' (by decide) (by decide)
 
 theorem gap007_P5 :

@@ -130,8 +130,8 @@ pull; (b) a substitution before the first point of the game (no goal yet): Start
 result under `alphabet`. -/
 theorem wK6 :
     GW (wit5 .A [ev (.signalReady .offence)])
-      (startNoResB (wit5 .A [ev (.signalReady .offence)]) (.substitute .thrower) = true) ∧
-    GW startA (startNoResB startA (.substitute .thrower) = true) :=
+      (startNoResB (wit5 .A [ev (.signalReady .offence)]) (.substitute .thrower false) = true) ∧
+    GW startA (startNoResB startA (.substitute .thrower false) = true) :=
   ⟨.mk' (by decide) (by decide), .mk' (p := []) (by decide) (by decide)⟩
 
 /-! ## K7 (7.5, 16.1, 8.1.3) -/

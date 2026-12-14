@@ -129,7 +129,7 @@ theorem gap005_P4 :
 
 theorem gap006_P4 :
     Carried4Two (wit (counted 5 ++ [ev injuryByMarker, ev (.respond .accept)]))
-      (.substitute .marker) :=
+      (.substitute .marker false) :=
   .mk' (by decide) (by decide)
 
 theorem gap007_P4 :

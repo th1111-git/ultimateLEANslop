@@ -53,7 +53,7 @@ are not in `refs/`; their rules are not covered here.
 | 1.7.1 | UNMAPPED | | |
 | 1.7.2 | UNMAPPED | | |
 | 1.7.3 | UNMAPPED | | |
-| 1.7.4 | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit`; stop via `Core.r_16_1_attempt`; missing procedure A25 |
+| 1.7.4 | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit`; stop via `Core.r_16_1_attempt`; missing procedure A25; P6: Stoppages has no clause (no procedure, S5) |
 | 1.8 | UNMAPPED | | |
 | 1.9 | UNMAPPED | | |
 | 1.10 | INPUT | `UltimateLEAN.Play.Event.respond` | who discusses; responses carry no responder |
@@ -111,7 +111,7 @@ are not in `refs/`; their rules are not covered here.
 | 8.1 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_1`, `UltimateLEAN.Play.dead` | "no turnover is possible" (P3); disjunction of the 8.1.x definitions |
 | 8.1.1 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_1` | disc not in play; source `Possession.Slice.disc = notInPlay`, entered by `Possession.Core.r_4_5` / `start₅`, left by `Possession.Core.r_7_1` |
 | 8.1.2 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_8_1_2_end`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_wrongLocation`, `UltimateLEAN.Play.dead_8_1_2`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_noCarry_pickUp`, `UltimateLEAN.Play.Possession.Core.r_8_1_2_noCarry_catch` | source `Possession.Slice.pivotReq` (P3); B20; B6 reading I2 (P4) |
-| 8.1.3 | TRANSITION | `UltimateLEAN.Play.dead_8_1_3`, `UltimateLEAN.Play.Possession.Core.r_8_1_3_checkIn` | Calls status + other stoppage; "other stoppage" includes `Possession.Slice.checkRequired` |
+| 8.1.3 | TRANSITION | `UltimateLEAN.Play.dead_8_1_3`, `UltimateLEAN.Play.Possession.Core.r_8_1_3_checkIn` | Calls status + other stoppage; "other stoppage" includes `Possession.Slice.checkRequired`; P6: and Stoppages `phase ∈ {running, after, stopped20_4}` |
 | 8.1.4 | TYPE/CONST | `UltimateLEAN.Play.dead_8_1_4` | disc on the ground; source `Possession.Slice.disc` (P3) |
 | 8.1.5 | META | `UltimateLEAN.Play.Field.QP4_move` | named frame class: movement events during dead play with no consequence; exceptions (13.11.2/13.11.3, 7.3/7.4, 10.2.3, 8.5.3, 9.4) excluded from the class |
 | 8.2 | TYPE/CONST | `UltimateLEAN.Play.live` |  |
@@ -143,7 +143,7 @@ are not in `refs/`; their rules are not covered here.
 | 9.5.5.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_9_5_5_2` |  |
 | 9.6 | TYPE/CONST | `UltimateLEAN.maxN?` | legacy definition reused |
 | 9.6.1 | TYPE/CONST | `UltimateLEAN.maxN?`, `UltimateLEAN.Play.Stall.PendingSC.x` | snapshot (E-2) |
-| 10.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_5_discIn`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2`, `UltimateLEAN.Play.Calls.Core.r_10_6_2` | plus theorem `Calls.stopped_exits` |
+| 10.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_5_discIn`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2`, `UltimateLEAN.Play.Calls.Core.r_10_6_2`, `UltimateLEAN.Play.Stop.Core.fact_checkedIn` | plus theorem `Calls.stopped_exits`; P6: "at the completion of a time-out" = Stoppages `phase = after` via `checkPendingElsewhere`; L27, L35 |
 | 10.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
 | 10.2.1 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
 | 10.2.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
@@ -151,7 +151,7 @@ are not in `refs/`; their rules are not covered here.
 | 10.2.2.2 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
 | 10.2.2.3 | TYPE/CONST | `UltimateLEAN.Play.Calls.restore10_2` |  |
 | 10.2.3 | INPUT | `UltimateLEAN.Play.Event.check` | `stationaryPositioned` judgment |
-| 10.3 | UNMAPPED | | |
+| 10.3 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_10_3` | P6; event `UltimateLEAN.Play.Event.equipmentFix` (caller role, DEC-036 addendum; ignored outside Calls, `P6.stop_ignores_equipCaller`); in live play Calls' 16.1 attempt (DEC-036); `P6.r_10_3_attempt_disjoint`; L16, L17 (QP6-attempt), L38 |
 | 10.4 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_4` |  |
 | 10.5 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_5_warning`, `UltimateLEAN.Play.Calls.Core.r_10_5_discIn` |  |
 | 10.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_10_6_1_1`, `UltimateLEAN.Play.Calls.Core.r_10_6_1_2`, `UltimateLEAN.Play.Calls.Core.r_10_6_2` |  |
@@ -264,7 +264,7 @@ are not in `refs/`; their rules are not covered here.
 | 15.11 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_15_11`, `UltimateLEAN.Play.Stall.Core.r_15_11_def`, `UltimateLEAN.Play.Stall.Core.r_15_11_off` |  |
 | 15.12 | UNMAPPED | | |
 | 15.13 | EXCLUDED |  | refers to the WFDF Hand Signals, absent from `refs/` (S7); manner of communicating, no state |
-| 16.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_1_call`, `UltimateLEAN.Play.Calls.Core.r_16_1_attempt` |  |
+| 16.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_1_call`, `UltimateLEAN.Play.Calls.Core.r_16_1_attempt`, `UltimateLEAN.Play.Calls.Core.r_16_1_attempt_noCall` | P6 touch (DEC-036, provisional): non-call stop attempts (`timeOut r`, `equipmentFix r`) in live play; classes QP1-noAttempt, QP1-attemptResponse |
 | 16.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_1`, `UltimateLEAN.Play.Calls.Core.r_16_2_2`, `UltimateLEAN.Play.Calls.Core.r_16_2_3_called`, `UltimateLEAN.Play.Calls.Core.r_16_2_3_occurs` |  |
 | 16.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_1` |  |
 | 16.2.2 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_16_2_2` |  |
@@ -361,37 +361,37 @@ are not in `refs/`; their rules are not covered here.
 | 18.3.2 | UNMAPPED | | |
 | 18.3.3 | UNMAPPED | | |
 | 18.3.3.1 | UNMAPPED | | |
-| 19.1 | UNMAPPED | | |
-| 19.1.1 | UNMAPPED | | |
-| 19.1.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_19_1_2_timeOut` | partial: the choice itself is P6 |
-| 19.1.3 | UNMAPPED | | |
-| 19.1.4 | UNMAPPED | | |
-| 19.1.5 | UNMAPPED | | |
-| 19.1.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_19_1_6`, `UltimateLEAN.Play.Calls.Core.r_19_1_6_end` | partial: "completion or turnover stands" P6 |
-| 19.2 | UNMAPPED | | |
-| 19.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_19_2_1` | 19.2.1.1/.2 stay UNMAPPED (P6) |
-| 19.2.1.1 | UNMAPPED | | |
-| 19.2.1.2 | UNMAPPED | | |
-| 19.2.2 | UNMAPPED | | |
-| 19.2.3 | UNMAPPED | | |
-| 19.2.3.1 | UNMAPPED | | |
-| 19.2.3.2 | UNMAPPED | | |
-| 19.3 | UNMAPPED | | |
-| 19.3.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_19_3_1` | partial: location / possession / "call on their behalf" P6 |
-| 20.1 | UNMAPPED | | |
-| 20.2 | UNMAPPED | | |
-| 20.3 | UNMAPPED | | |
-| 20.3.1 | UNMAPPED | | |
-| 20.3.2 | UNMAPPED | | |
-| 20.3.3 | UNMAPPED | | |
-| 20.3.4 | UNMAPPED | | |
-| 20.3.5 | UNMAPPED | | |
-| 20.3.6 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_20_3_6`, `UltimateLEAN.Play.Stall.Core.r_20_3_6_switch` |  |
-| 20.4 | UNMAPPED | | |
-| Def:Call | TYPE/CONST | `UltimateLEAN.Play.CallType` | Definitions "Call"; terms list vs 14.2, 19.2.1 (A18) |
-| Def:Stoppage of play | TYPE/CONST | `UltimateLEAN.Play.Calls.stoppageOfPlayDef` | compared with 10.1 by `Calls.stoppage_lists` (A17) |
-| Def:Affect the play | INPUT | `UltimateLEAN.Play.Event.claimAffected`, `UltimateLEAN.Play.Event.respond` | judgment |
-| Def:Spirit Stoppage | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit` |
+| 19.1 | TYPE/CONST | `UltimateLEAN.Play.CallType.injury` | P6; heading; the cause is a parameter (E-P6-1, DEC-027) |
+| 19.1.1 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_19_1_1` | P6; the caller is the injured player (E-P6-2, DEC-028); L33 (single record) |
+| 19.1.2 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_19_1_2_timeOut`, `UltimateLEAN.Play.Stop.Core.r_19_1_2_sub`, `UltimateLEAN.Play.Stop.Core.r_19_1_2_charge`, `UltimateLEAN.Play.Stop.Core.r_19_1_2_chargeTO` | P6: "partial" removed; GAP-012 (two readings), GAP-013 (L6); L5, L7, L30 |
+| 19.1.3 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_19_1_3_stay`, `UltimateLEAN.Play.Stop.Core.r_19_1_3_sub` | P6; L29 |
+| 19.1.4 | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_19_1_4` | P6; event `UltimateLEAN.Play.Event.injuryDrop` (E-P6-9, DEC-035 and addendum) |
+| 19.1.5 | INPUT | `UltimateLEAN.Play.Event.call` | P6; the deemed call time is the event order (Q8); limitation L26 |
+| 19.1.6 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_19_1_6`, `UltimateLEAN.Play.Calls.Core.r_19_1_6_end`, `UltimateLEAN.Play.Stop.Core.r_19_1_6` | P6: "partial" removed; L8, L34 |
+| 19.2 | TYPE/CONST | `UltimateLEAN.Play.CallType.technical` | P6; heading |
+| 19.2.1 | TRANSITION | `UltimateLEAN.Play.Calls.Core.r_19_2_1`, `UltimateLEAN.Play.Stop.Core.fact_technical` | P6: 19.2.1.1 / 19.2.1.2 mapped below |
+| 19.2.1.1 | INPUT | `UltimateLEAN.Play.Event.call` | P6; the alert reaches the model as a technical call (Q13) |
+| 19.2.1.2 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_19_2_1_2_limit`, `UltimateLEAN.Play.Stop.Core.r_19_2_1_2_limit_any`, `UltimateLEAN.Play.Stop.Core.r_19_2_1_2_sub`, `UltimateLEAN.Play.Stop.Core.r_19_2_1_2_charge`, `UltimateLEAN.Play.Stop.Core.r_19_2_1_2_chargeTO`, `UltimateLEAN.Play.Stop.Core.r_19_2_1_2_subbed` | P6; `LimitKind.wound`; two readings of the scope (technical only / any stoppage, L12, review round 1); GAP-012 (c); L11 |
+| 19.2.2 | INPUT | `UltimateLEAN.Play.Event.call` | P6; a technical by the thrower; the stop is `Calls.Core.r_19_2_1`; L17 |
+| 19.2.3 | TRANSITION | `UltimateLEAN.Play.Stop.Core.fact_technical`, `UltimateLEAN.Play.Stop.Core.r_19_2_3_cont` | P6; "in the air" = `isInAir` (E-P6-8, DEC-034); L27 (b) |
+| 19.2.3.1 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_19_2_3_1`, `UltimateLEAN.Play.Possession.Core.r_19_2_3_1` | P6; `tech_sync_1`; L10 |
+| 19.2.3.2 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_19_2_3_2`, `UltimateLEAN.Play.Possession.Core.r_19_2_3_2`, `UltimateLEAN.Play.Possession.Core.r_19_2_3_2_passer` | P6; two readings of "the thrower" (Q3, review round 1); `tech_sync_2`; L39 residual |
+| 19.3 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_19_3`, `UltimateLEAN.Play.Stop.Core.r_19_3_opp`, `UltimateLEAN.Play.Stop.Core.r_19_3_wound` | P6; `Event.substitute` `eq` (E-P6-3, DEC-029); L11, L18, L19, L32 |
+| 19.3.1 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_19_3_1`, `UltimateLEAN.Play.P6.sub_roles_19_3_1` | P6: "partial" removed (roles, Q13); GAP-006 |
+| 20.1 | INPUT | `UltimateLEAN.Play.Event.timeOut` | P6; the "T" is the event |
+| 20.2 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_20_2`, `UltimateLEAN.Play.Stop.Core.r_20_2_end` | P6; no Core decrement (DEC-026; layer `TOAccounting`); L2, L3, L22, L23, L31 |
+| 20.3 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_20_3`, `UltimateLEAN.Play.Stop.Core.r_20_3_end` | P6; no Core decrement (DEC-026; layer `TOAccounting`); overlaps `r_20_4` at 0 with the disc held (L36: a Core overlap that no layer resolves, only because SpecificText needs full guard inclusion; never headlined); `granted_sync`; L4, L24, L25, L31 |
+| 20.3.1 | TYPE/CONST | `UltimateLEAN.Play.Stop.subForbidden_20_3_1` | P6; no consequence (L14) |
+| 20.3.2 | META | `UltimateLEAN.Play.P6.restartAtPivot_20_3_2` | P6; no Core transition: carried by FieldLoc's alphabet frame (FieldLoc unchanged across a time-out), so it holds only with frames on |
+| 20.3.3 | TYPE/CONST | `UltimateLEAN.Play.Stop.throwerSame_20_3_3` | P6; L13 |
+| 20.3.4 | TYPE/CONST | `UltimateLEAN.Play.Stop.order_20_3_4_5` | P6; E-P6-5 (DEC-031) |
+| 20.3.5 | TYPE/CONST | `UltimateLEAN.Play.Stop.order_20_3_4_5` | P6; E-P6-5 (DEC-031); L15 |
+| 20.3.6 | TRANSITION | `UltimateLEAN.Play.Stall.Core.r_20_3_6`, `UltimateLEAN.Play.Stall.Core.r_20_3_6_switch`, `UltimateLEAN.Play.Stop.Core.fact_markerSwitched` | P6: `fact_markerSwitched` is the source of `markerSwitchedInTO` |
+| 20.4 | TRANSITION | `UltimateLEAN.Play.Stop.Core.r_20_4` | P6; stop part; "+2" and the stall-out not transcribed (GAP-009, D2); Core overlap with `r_20_3` at 0 (DEC-026, L36); L37 |
+| Def:Call | TYPE/CONST | `UltimateLEAN.Play.CallType` | Definitions "Call"; terms list vs 14.2, 19.2.1 (A18); P6: `injury` carries its cause (E-P6-1) |
+| Def:Stoppage of play | TYPE/CONST | `UltimateLEAN.Play.Calls.stoppageOfPlayDef` | compared with 10.1 by `Calls.stoppage_lists` (A17); P6: L23 (a 20.2 time-out needs no check) |
+| Def:Affect the play | INPUT | `UltimateLEAN.Play.Event.claimAffected`, `UltimateLEAN.Play.Event.respond`, `UltimateLEAN.Play.Event.affectsPlay` | judgment; P6: `affectsPlay` (19.2.3, DEC-032) |
+| Def:Spirit Stoppage | INPUT | `UltimateLEAN.Play.Event.call` | call type `spirit`; P6: Stoppages has no clause (S5 hook) |
 | Def:Possession of the disc | TRANSITION | `UltimateLEAN.Play.Possession.Core.def_pickUp`, `UltimateLEAN.Play.Possession.Core.r_12_2` | DEC-004 (`awarded`) |
 | Def:Pull | TRANSITION | `UltimateLEAN.Play.Possession.Core.r_7_1` | P5 |
 | Def:Play | TYPE/CONST | `UltimateLEAN.Play.P5.inPlay` | P5; basis of DEC-019 |
@@ -413,6 +413,6 @@ are not in `refs/`; their rules are not covered here.
 | Def:Playing Field | TYPE/CONST | `UltimateLEAN.Play.FieldZone` | P4 |
 | Def:Line | INPUT | `UltimateLEAN.Play.Event.discOut` | P4 |
 | Def:Ground | INPUT | `UltimateLEAN.Play.Event.discDown` | P4 |
-| Def:Pivot Location | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.def_pivotLoc_established` | P4 |
+| Def:Pivot Location | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.def_pivotLoc_established` | P4; P6: "after a time-out" = `P6.restartAtPivot_20_3_2` |
 | Def:Pivot | TYPE/CONST | `UltimateLEAN.Play.Field.PivotLoc.choice13_11` | P4 |
 | Def:Where the disc stops | TRANSITION | `UltimateLEAN.Play.Field.Loc.Core.r_8_4` | P4 |

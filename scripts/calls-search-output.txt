@@ -9,7 +9,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.discuss,
   UltimateLEAN.Play.Calls.Clause.r_15_7)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -17,7 +18,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.contest)
   101376	A11: contest of an injury / technical / Spirit call
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -25,9 +27,10 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
-    (UltimateLEAN.Play.CallType.injury)
+    (UltimateLEAN.Play.CallType.injury (UltimateLEAN.Play.InjuryCause.notByOpponent))
     (UltimateLEAN.Play.Role.thrower)
     false
     (UltimateLEAN.Play.CallTiming.plain),
@@ -37,7 +40,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.contest)
   12925440	A13: check while a call is pending or under discussion
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -45,7 +49,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -57,7 +62,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.defenderTouch) false
   909312	A14: physical play while stopped (no check)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -65,7 +71,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -77,7 +84,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass
   30720	A15: check by a method 10.6 does not give for this disc / reach
       path=[]
@@ -86,7 +94,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := true,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.defenderTouch) false
   435686400	A21: a new call while one is pending (one slot, Q5; artefact)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -94,7 +103,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -106,7 +116,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -118,7 +129,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -130,7 +142,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.discDown (UltimateLEAN.Play.Zone.central)
   11520	A32: warned Disc In, team not stationary and positioned (10.5 only if)
       path=[]
@@ -139,7 +152,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := true,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.warnedDiscIn false) false
   2304	A33: awaitPlayOn with no pending call (call resolved before Play on)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -147,7 +161,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -159,7 +174,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -167,7 +183,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.playOn
   3840	A34: Disc In under 10.5 with no warning given (artefact, A12 family)
       path=[]
@@ -176,7 +193,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := true,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.warnedDiscIn true) false
   159552	A35: continuation with no pending call (call resolved during 16.2 / 19.1.6)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -184,7 +202,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -196,7 +215,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -204,7 +224,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass
   1794816	A3: the play-on window elapses (no clause, QP1-3)
       path=[]
@@ -213,7 +234,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.limitExceeded (UltimateLEAN.Play.LimitKind.playOnWindow)
   428352	A3b: physical play after 16.2.4.1, before any Play on
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -221,7 +243,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -233,7 +256,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass
   20736	A8: retract / incorrect for a discussion (no caller)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -241,7 +265,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.discuss,
   UltimateLEAN.Play.Calls.Clause.r_15_7)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -249,7 +274,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.retract)
   6144	ART: pick-up during a 19.1.6 continuation without the disc having hit the ground first (env sequencing, P3)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.inAir false,
@@ -257,9 +283,10 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
-    (UltimateLEAN.Play.CallType.injury)
+    (UltimateLEAN.Play.CallType.injury (UltimateLEAN.Play.InjuryCause.notByOpponent))
     (UltimateLEAN.Play.Role.thrower)
     false
     (UltimateLEAN.Play.CallTiming.plain),
@@ -269,7 +296,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pickUp
   236352	QP1-5: physical event, no Calls situation (frame class)
       path=[]
@@ -278,7 +306,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass
   3072	QP1-5b: a pass during a 19.1.6 continuation (frame class)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.inAir false,
@@ -286,9 +315,10 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
-    (UltimateLEAN.Play.CallType.injury)
+    (UltimateLEAN.Play.CallType.injury (UltimateLEAN.Play.InjuryCause.notByOpponent))
     (UltimateLEAN.Play.Role.thrower)
     false
     (UltimateLEAN.Play.CallTiming.plain),
@@ -298,7 +328,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass
   38400	QP1-5b: the throw completes during a 16.2 continuation (frame class)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -306,7 +337,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -318,7 +350,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass
 --- determinism failures (two different Core results), clause pairs: 26
   165888	UltimateLEAN.Play.Calls.Clause.r_13_3_call / UltimateLEAN.Play.Calls.Clause.r_13_2_stop
@@ -328,7 +361,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.turnover (UltimateLEAN.Play.TurnoverKind.stallOut))
   (UltimateLEAN.Play.Role.thrower)
@@ -340,7 +374,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.infraction (UltimateLEAN.Play.InfractionKind.fastCount))
     (UltimateLEAN.Play.Role.thrower)
@@ -352,7 +387,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.contest)
   41472	UltimateLEAN.Play.Calls.Clause.r_15_10 / UltimateLEAN.Play.Calls.Clause.r_18_1_2_contactReading
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -360,7 +396,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.infraction (UltimateLEAN.Play.InfractionKind.contact))
     (UltimateLEAN.Play.Role.thrower)
@@ -372,7 +409,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.contest)
   6912	UltimateLEAN.Play.Calls.Clause.r_15_10 / UltimateLEAN.Play.Calls.Clause.r_18_2_8
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -380,7 +418,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.infraction (UltimateLEAN.Play.InfractionKind.travel))
     (UltimateLEAN.Play.Role.thrower)
@@ -392,7 +431,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.contest)
   13824	UltimateLEAN.Play.Calls.Clause.r_16_1_attempt / UltimateLEAN.Play.Calls.Clause.r_19_1_6
       path=[]
@@ -401,9 +441,10 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
-  (UltimateLEAN.Play.CallType.injury)
+  (UltimateLEAN.Play.CallType.injury (UltimateLEAN.Play.InjuryCause.notByOpponent))
   (UltimateLEAN.Play.Role.thrower)
   false
   (UltimateLEAN.Play.CallTiming.plain)
@@ -414,7 +455,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -427,7 +469,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -440,7 +483,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -453,7 +497,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -466,7 +511,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -479,7 +525,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.marker)
@@ -492,7 +539,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.marker)
@@ -505,7 +553,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -519,7 +568,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -533,7 +583,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -547,7 +598,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -561,7 +613,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -575,7 +628,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -589,7 +643,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation
     (UltimateLEAN.Play.ViolationKind.marking (some (UltimateLEAN.Play.MVGround.egregious))))
@@ -603,7 +658,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.thrower)
@@ -616,7 +672,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.thrower)
@@ -629,7 +686,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.thrower)
@@ -642,7 +700,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.thrower)
@@ -655,7 +714,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.thrower)
@@ -668,7 +728,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.marker)
@@ -681,7 +742,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.travel))
   (UltimateLEAN.Play.Role.marker)
@@ -694,7 +756,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.marker)
@@ -706,7 +769,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.pass,
   UltimateLEAN.Play.Calls.Clause.r_16_2_1)]
   12	awaitPlayOn without a call
@@ -715,7 +779,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -727,7 +792,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
   204160	flags not reset on entering clear
@@ -736,7 +802,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.offside))
     (UltimateLEAN.Play.Role.thrower)
@@ -748,7 +815,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.verify (UltimateLEAN.Play.Side.offence),
   UltimateLEAN.Play.Calls.Clause.r_10_4)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.inAir false,
@@ -756,7 +824,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.discDown (UltimateLEAN.Play.Zone.central)  clause=UltimateLEAN.Play.Calls.Clause.r_7_5_2_ground
 --- exits from stopped, by clause
   3072	UltimateLEAN.Play.Calls.Clause.r_10_5_discIn
@@ -765,7 +834,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -777,7 +847,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept),
  ({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -785,7 +856,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.delayWarning (UltimateLEAN.Play.DelayKind.check) (UltimateLEAN.Play.Side.offence),
   UltimateLEAN.Play.Calls.Clause.r_10_5_warning)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -793,7 +865,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.warnedDiscIn true) false  clause=UltimateLEAN.Play.Calls.Clause.r_10_5_discIn
   384	UltimateLEAN.Play.Calls.Clause.r_10_6_1_1
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -801,7 +874,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -813,7 +887,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -821,7 +896,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.defenderTouch) true  clause=UltimateLEAN.Play.Calls.Clause.r_10_6_1_1
   384	UltimateLEAN.Play.Calls.Clause.r_10_6_1_2
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -829,7 +905,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -841,7 +918,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -849,7 +927,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.throwerGroundTouch) false  clause=UltimateLEAN.Play.Calls.Clause.r_10_6_1_2
   768	UltimateLEAN.Play.Calls.Clause.r_10_6_2
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -857,7 +936,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -869,7 +949,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.onGround false,
@@ -877,7 +958,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.check (UltimateLEAN.Play.CheckAct.groundDiscIn) false  clause=UltimateLEAN.Play.Calls.Clause.r_10_6_2
   38400	UltimateLEAN.Play.Calls.Clause.r_16_2_1
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -885,7 +967,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -897,7 +980,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.pass  clause=UltimateLEAN.Play.Calls.Clause.r_16_2_1
   4608	UltimateLEAN.Play.Calls.Clause.r_16_2_2
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.notInPlay,
@@ -905,7 +989,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -917,7 +1002,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -925,7 +1011,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -937,7 +1024,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -949,7 +1037,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.inAir false,
@@ -957,7 +1046,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -969,7 +1059,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -981,7 +1072,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.inAir false,
@@ -989,7 +1081,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -1001,7 +1094,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -1013,7 +1107,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.held false,
@@ -1021,7 +1116,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -1033,7 +1129,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -1045,7 +1142,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.held true,
@@ -1053,7 +1151,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
   (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
   (UltimateLEAN.Play.Role.thrower)
@@ -1065,7 +1164,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -1077,7 +1177,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.respond (UltimateLEAN.Play.Response.accept),
   UltimateLEAN.Play.Calls.Clause.q4_accept)]
       view={ disc := UltimateLEAN.Play.Calls.DiscView.inAir false,
@@ -1085,9 +1186,10 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.call
-  (UltimateLEAN.Play.CallType.injury)
+  (UltimateLEAN.Play.CallType.injury (UltimateLEAN.Play.InjuryCause.notByOpponent))
   (UltimateLEAN.Play.Role.thrower)
   false
   (UltimateLEAN.Play.CallTiming.plain)  clause=UltimateLEAN.Play.Calls.Clause.r_19_1_6
@@ -1097,7 +1199,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.violation (UltimateLEAN.Play.ViolationKind.offside))
     (UltimateLEAN.Play.Role.thrower)
@@ -1109,7 +1212,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.discDown (UltimateLEAN.Play.Zone.central)  clause=UltimateLEAN.Play.Calls.Clause.r_7_5_2_ground
 --- A5 / DEC-001: inputs where a reading-R2 clause fires (with no other clause, reading R1 has no result)
   30720	UltimateLEAN.Play.Calls.Clause.r_16_2_4_1_pull (other clauses firing: 0)
@@ -1118,7 +1222,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -1130,7 +1235,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.possessionEstablished  clause=UltimateLEAN.Play.Calls.Clause.r_16_2_4_1_pull
   30720	UltimateLEAN.Play.Calls.Clause.r_16_2_4_2_pull (other clauses firing: 0)
       path=[({ disc := UltimateLEAN.Play.Calls.DiscView.inAir true,
@@ -1138,7 +1244,8 @@ meaningless inputs: 10685952 (with a Core result: 0)
     checkPendingElsewhere := false,
     goalScored := false,
     completedPass := false,
-    newPointDue := false },
+    newPointDue := false,
+    live := false },
   UltimateLEAN.Play.Event.call
     (UltimateLEAN.Play.CallType.foul (UltimateLEAN.Play.FoulKind.receiving))
     (UltimateLEAN.Play.Role.thrower)
@@ -1150,5 +1257,6 @@ meaningless inputs: 10685952 (with a Core result: 0)
   checkPendingElsewhere := false,
   goalScored := false,
   completedPass := false,
-  newPointDue := false }
+  newPointDue := false,
+  live := false }
       event=UltimateLEAN.Play.Event.possessionEstablished  clause=UltimateLEAN.Play.Calls.Clause.r_16_2_4_2_pull

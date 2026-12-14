@@ -34,7 +34,7 @@ def uncovered₅ : List Event := [.limitExceeded .pullPrep]
 
 theorem coverage_P5 :
     (∀ sd, CoveredG (.signalReady sd)) ∧ CoveredG .pullReleased ∧ CoveredG .pointStarts ∧
-    (∀ r, CoveredG (.substitute r)) := by
+    (∀ r, CoveredG (.substitute r false)) := by
   refine ⟨fun sd => ?_, ?_, ?_, fun r => ?_⟩
   · cases sd <;> exact coveredG_of reach_startA (by decide)
   · exact coveredG_of (g := wit5 .A rdy) (reach_wit5 .A (by decide)) (by decide)

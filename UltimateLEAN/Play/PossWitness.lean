@@ -451,7 +451,8 @@ theorem uncoveredP3_noCore (e : Event) (he : e ∈ uncoveredP3) (c : Possession.
       Possession.g_r_16_3_stands, Possession.g_r_11_4, Possession.g_r_8_1_2_noCarry_pickUp,
       Possession.g_r_8_1_2_noCarry_catch, Possession.g_r_7_1, Possession.g_r_7_8,
       Possession.g_r_7_10_land, Possession.g_r_7_12_land,
-      Possession.g_r_4_5] <;>
+      Possession.g_r_4_5, Possession.g_r_19_1_4, Possession.g_r_19_2_3,
+      Possession.g_r_19_2_3_2] <;>
     (split at this <;> simp_all)
 
 /-- **`coverage_P3`**: every new or changed event of P3 (T-E1) except `uncoveredP3` is handled

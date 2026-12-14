@@ -27,7 +27,7 @@ deriving instance Hashable for Side, Team, InfCat, VioCat, SlotKind, ThrowKind, 
 def callReps : List CallType :=
   [.foul .receiving, .foul .dangerous, .infraction .fastCount, .infraction .travel,
    .violation .pick, .violation .falseStart, .violation .offside, .turnover .stallOut,
-   .turnover .handover, .turnover .down, .turnover .assist, .goal, .injury]
+   .turnover .handover, .turnover .down, .turnover .assist, .goal, .injury .notByOpponent]
 
 def spots : List (Spot × Bool) :=
   [(.field .central, false), (.field .attackEZ, false), (.field .attackEZ, true),
@@ -52,7 +52,7 @@ def fieldEvents : List Event :=
 
 def startEvents : List Event :=
   [.signalReady .offence, .signalReady .defence, .pullReleased, .pointStarts,
-   .limitExceeded .pullPrep, .substitute .thrower, .substitute .marker, .substitute .receiver]
+   .limitExceeded .pullPrep, .substitute .thrower false, .substitute .marker false, .substitute .receiver false]
 
 def evs : List E5 :=
   ((callReps.flatMap fun t => [Role.thrower, .marker, .receiver].map fun r =>
@@ -143,7 +143,7 @@ def startTriage (g : G5) (e : Event) (oc : CallOutcome) : String :=
     if d != .notInPlay then "QP5-ready (pull already released)"
     else if !(s.readyO && s.readyD) then "GAP-015, K3 (pull before both signals)" else "residue"
   | .limitExceeded .pullPrep => "GAP-015, K4 (7.1.1, no consequence)"
-  | .substitute _ =>
+  | .substitute _ _ =>
     if d != .notInPlay then "QP5-sub"
     else if s.readyO || s.readyD then "GAP-015, K6 (a) (substitution after a readiness signal)"
     else if !g.score.goal.isSome then "GAP-015, K6 (b) (substitution with no goal scored)"

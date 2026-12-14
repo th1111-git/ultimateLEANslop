@@ -71,8 +71,8 @@ contested: no Calls clause. -/
 theorem wA8_A11_A25 :
     GW (wit5 .A (catchBase ++ [ev .discuss]))
       (callsCl (wit5 .A (catchBase ++ [ev .discuss])) (.respond .retract) = []) ∧
-    GW (wit5 .A (catchBase ++ [ev (.call .injury .thrower false .plain)]))
-      (callsCl (wit5 .A (catchBase ++ [ev (.call .injury .thrower false .plain)])) (.respond .contest)
+    GW (wit5 .A (catchBase ++ [ev (.call (.injury .notByOpponent) .thrower false .plain)]))
+      (callsCl (wit5 .A (catchBase ++ [ev (.call (.injury .notByOpponent) .thrower false .plain)])) (.respond .contest)
         = []) ∧
     GW (wit5 .A (catchBase ++ [ev (.call .spirit .thrower false .plain)]))
       (callsCl (wit5 .A (catchBase ++ [ev (.call .spirit .thrower false .plain)])) (.respond .contest)
@@ -102,9 +102,9 @@ theorem wA15 : GW (wit5 .A (landPrefix ++ accepted))
 
 /-- A19 (a): an injury called while a pass is in the air: 16.1 vs 19.1.6, two successors. -/
 theorem wA19a : GW (wit5 .A (catchBase ++ [ev .pass]))
-    (callsCl (wit5 .A (catchBase ++ [ev .pass])) (.call .injury .receiver false .plain) =
+    (callsCl (wit5 .A (catchBase ++ [ev .pass])) (.call (.injury .notByOpponent) .receiver false .plain) =
         [.r_16_1_attempt, .r_19_1_6] ∧
-     (cands5 true .full (wit5 .A (catchBase ++ [ev .pass])) (.inl (.call .injury .receiver false .plain))).length
+     (cands5 true .full (wit5 .A (catchBase ++ [ev .pass])) (.inl (.call (.injury .notByOpponent) .receiver false .plain))).length
         = 2) := .mk' (by decide) (by decide)
 
 /-- A19 (b): an offside called during the pull; the pull lands: play resumes with no check

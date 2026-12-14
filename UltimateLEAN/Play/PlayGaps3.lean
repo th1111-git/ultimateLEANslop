@@ -98,12 +98,12 @@ theorem Carried3Two.mk' {p : List (E3 × Nat)} {e : Event}
 def foulByMarker : Event := .call (.foul .receiving) .marker false .plain
 def pickByMarker : Event := .call (.violation .pick) .marker false .plain
 def travelByMarker : Event := .call (.infraction .travel) .marker true .plain
-def injuryByMarker : Event := .call .injury .marker false .plain
+def injuryByMarker : Event := .call (.injury .notByOpponent) .marker false .plain
 def stallOutByMarker : Event := .call (.turnover .stallOut) .marker false .plain
 def straddleByThrower : Event := .call (.infraction .straddle) .thrower false .plain
 def checkVioByMarker : Event := .call (.violation .check) .marker false .plain
-def injuryByReceiver : Event := .call .injury .receiver false .plain
-def injuryByThrower : Event := .call .injury .thrower false .plain
+def injuryByReceiver : Event := .call (.injury .notByOpponent) .receiver false .plain
+def injuryByThrower : Event := .call (.injury .notByOpponent) .thrower false .plain
 
 def p007 : List (E3 × Nat) := counted 9 ++ [ev .utter 2, ev stallOutByMarker 3]
 def p010 : List (E3 × Nat) :=
@@ -140,7 +140,7 @@ theorem gap005_P3 : Carried3NoResult (wit (counted 5 ++ [ev travelByMarker])) (.
   .mk' (by decide) (by decide)
 
 theorem gap006_P3 :
-    Carried3Two (wit (counted 5 ++ [ev injuryByMarker, ev (.respond .accept)])) (.substitute .marker) :=
+    Carried3Two (wit (counted 5 ++ [ev injuryByMarker, ev (.respond .accept)])) (.substitute .marker false) :=
   .mk' (by decide) (by decide)
 
 theorem gap007_P3 :

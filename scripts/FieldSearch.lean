@@ -28,7 +28,7 @@ deriving instance Hashable for Side, Team, InfCat, VioCat, SlotKind, ThrowKind, 
 def callReps : List CallType :=
   [.foul .receiving, .foul .dangerous, .infraction .fastCount, .infraction .travel,
    .violation .pick, .turnover .stallOut, .turnover .handover, .turnover .down,
-   .turnover .assist, .goal, .injury]
+   .turnover .assist, .goal, .injury .notByOpponent]
 
 def spots : List (Spot × Bool) :=
   [(.field .central, false), (.field .attackEZ, false), (.field .attackEZ, true),

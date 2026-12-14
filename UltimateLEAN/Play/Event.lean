@@ -56,6 +56,19 @@ inductive LimitKind
   /-- P5 (proposal P5 §3.4): 7.1.1 "Teams must prepare for the pull without unreasonable
   delay" has been breached (Q8: a time limit is an input event). -/
   | pullPrep
+  /-- P6 (proposal P6 §1.2 row 11): 19.2.1.2 "A player who has an issue regarding an open or
+  bleeding wound has seventy (70) seconds to effectively address the issue" has passed for the
+  player in role `r` (Q8). -/
+  | wound (r : Role)
+  deriving DecidableEq, Repr
+
+/-- P6 (proposal P6 §3.3): the injured (or wounded) player's choice. 19.1.2 "choose either to be
+substituted, or to charge their own team with a time-out"; 19.1.3 "may choose to stay or to be
+substituted"; 19.2.1.2 as 19.1.2. -/
+inductive PlayerChoice
+  | stay
+  | sub
+  | chargeTO
   deriving DecidableEq, Repr
 
 /-- Kinds of delay warning. `check`: 10.5 ("Delay of Game"). P3 (proposal P3 E-P3-6):
@@ -91,7 +104,7 @@ inductive CheckAct
   | warnedDiscIn (stationaryPositioned : Bool)
   deriving DecidableEq, Repr
 
-/-- Events (1,144 values since P5; 1,139 in P4; 1,098 before P4).
+/-- Events (1,207 values since P6; 1,144 in P5; 1,139 in P4; 1,098 before P4).
 * `call t caller againstThrower timing`: a call of type `t` by a player in role `caller`;
   `againstThrower` says whether it is called against the thrower (16.2.1);
 * `discuss`: play stops for a discussion without any call (15.7);
@@ -153,7 +166,8 @@ inductive Event
   | markerLeaves
   | markerReturns
   | markerSwitch
-  | substitute (r : Role)
+  /-- P6 (E-P6-3, DEC-029): `eq` is the 19.3 judgment "due to illegal or faulty equipment". -/
+  | substitute (r : Role) (eq : Bool)
   | positioning (legal : Bool)
   | pivotEstablished (correct : Bool)
   | claimFastCount
@@ -182,6 +196,17 @@ inductive Event
   | pullReleased
   /-- P5 (DEC-012): the start of the next point (4.5.1 "the next point starts immediately"). -/
   | pointStarts
+  /-- P6 (proposal P6 §3.3): the injured or wounded player's choice (19.1.2, 19.1.3, 19.2.1.2). -/
+  | playerChoice (c : PlayerChoice)
+  /-- P6 (E-P6-6, DEC-032): the 19.2.3 judgment "the call or issue did (`true`) / did not
+  (`false`) affect play" (Definitions "Affect the play"). -/
+  | affectsPlay (b : Bool)
+  /-- P6 (E-P6-9, DEC-035): 19.1.4 "the player has dropped the disc due to the injury". -/
+  | injuryDrop
+  /-- P6: 10.3 "Any player may briefly extend a stoppage of play to fix faulty equipment
+  (“equipment”)", called by the player in role `r` (DEC-036 addendum: the caller, for 15.9.3;
+  every module other than Calls ignores `r`). -/
+  | equipmentFix (r : Role)
   deriving DecidableEq, Repr
 
 end UltimateLEAN.Play

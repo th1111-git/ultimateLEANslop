@@ -49,13 +49,18 @@ happens only on an event of `Stall.turnoverEvent₃`, the events StallCount's AS
 **P5 restriction (finding, reported):** `pointStarts` is excluded. `Possession.Core.r_4_5` (4.5.3,
 "the team that scored becomes defence") changes the team in possession on `pointStarts`, which is
 not in `turnoverEvent₃`, so G1 as stated in P3 fails there (`possession_G1_pointStarts`, file
-`P5Witness.lean`). -/
+`P5Witness.lean`). **P6 restriction (finding, reported):** `affectsPlay _` is excluded too:
+`Possession.Core.r_19_2_3_1` (19.2.3.1 "the completion or turnover stands") transfers on
+`affectsPlay false`, and `r_19_2_3_2` (19.2.3.2) may return the disc to the other team on
+`affectsPlay true`; neither event is in `turnoverEvent₃` (StallCount's and FieldLoc's alphabets
+do not contain it, `P6Witness.possession_G1_affectsPlay`). -/
 theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input} {s' : Slice}
-    (h : Core c v s e i s') (ht : s'.offence ≠ s.offence) (hp : e ≠ .pointStarts) :
+    (h : Core c v s e i s') (ht : s'.offence ≠ s.offence) (hp : e ≠ .pointStarts)
+    (hb : ∀ b, e ≠ .affectsPlay b) :
     Stall.turnoverEvent₃ e = true := by
   obtain ⟨hg, rfl⟩ := core_guard h
   clear h
-  cases c <;> cases e <;> (try exact absurd rfl hp) <;>
+  cases c <;> cases e <;> (try exact absurd rfl hp) <;> (try exact absurd rfl (hb _)) <;>
     first
     | rfl
     | (simp_all [Stall.turnoverEvent₃, guard, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred,
@@ -71,7 +76,7 @@ theorem possession_G1 {c : Clause} {v : View} {s : Slice} {e : Event} {i : Input
         g_fact_callMade, Stall.isCallEvent, g_r_1_12_disc, isReturnResponse,
         g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower, g_r_16_2_4_1_stands,
         g_r_15_9_1_stands, g_r_16_3_stands, isThrowEvent, isPossEst, isDown, isPickUp, isPivot,
-        isCheck, isDrop, g_r_7_1, g_r_7_8, g_r_7_10_land, g_r_7_12_land, g_r_4_5]; done)
+        isCheck, isDrop, g_r_7_1, g_r_7_8, g_r_7_10_land, g_r_7_12_land, g_r_4_5, g_r_19_1_4, g_r_19_2_3, g_r_19_2_3_2]; done)
     | (rename_i t _ _ _
        cases t <;> (try rename_i k; try cases k) <;>
          simp_all [Stall.turnoverEvent₃, guard, g_r_13_2_k, call13_2Kind, g_r_13_2_deferred,
@@ -109,7 +114,7 @@ theorem utter_atTen_noTurnover {c : Clause} {v : View} {s : Slice} {i : Input} {
     g_r_8_5_2_warning, g_r_8_5_2_preStall, g_fact_callMade, Stall.isCallEvent, g_r_1_12_disc,
     isReturnResponse, g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower,
     g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, e_r_13_2_2_atTen, contestPhys,
-    g_r_7_1, g_r_7_8, g_r_7_10_land, g_r_7_12_land, g_r_4_5]
+    g_r_7_1, g_r_7_8, g_r_7_10_land, g_r_7_12_land, g_r_4_5, g_r_19_1_4, g_r_19_2_3, g_r_19_2_3_2]
   all_goals (split at hg <;> simp_all [contestPhys])
 
 /-- Stage form: on `utter` at "ten" Possession's turnover signal is `false` in every mode. -/

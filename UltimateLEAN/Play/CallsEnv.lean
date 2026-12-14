@@ -143,7 +143,7 @@ def CallType.reps : List CallType :=
   [.foul .receiving, .infraction .fastCount, .infraction .travel, .infraction .contact,
    .violation (.marking none), .violation (.marking (some .egregious)), .violation .travel,
    .violation .offside, .violation .pick, .turnover .down, .turnover .stallOut, .goal,
-   .injury, .technical, .spirit]
+   .injury .notByOpponent, .technical, .spirit]
 
 def ThrowerRef.all : List ThrowerRef := [.current, .previous]
 

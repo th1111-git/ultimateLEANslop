@@ -159,6 +159,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands**. 19.3.1 vs 20.3.6: the scopes cross (any role vs any cause), so "stands under every layer" is textually sound.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap006_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap006_P5`, `Play/PlayGaps5.lean`). Related candidate: the same two StallCount results occur on a substitution of the marker before the pull (`wK6`, K6, now GAP-015).
+- P6 (Stoppages, 2026-12-14): **persists** with the real Stoppages module (`gap006_P6`, `Play/PlayGaps6.lean`: the injured marker, not by an opponent, chooses to be substituted and is substituted; StallCount `r_9_4_sub` vs `r_19_3_1`). Stoppages adds only the other team's 19.3 right (`r_19_3`, `oppMay`); 19.3.1 is now fully mapped (`P6.sub_roles_19_3_1`).
 
 ### GAP-011: Offsetting fouls are accepted breaches by both teams
 
@@ -230,6 +231,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (moderate). 9.5.5.2 sits under 9.5.5 "However:", and 9.6 lists only "9.5.2, 9.5.5, or 20.3.6". Side note: a receiving foul by the marker at "seven" in the P2 path is barely plausible under 17.2.1.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap010_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap010_P5`, `Play/PlayGaps5.lean`).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (`gap010_P6`, `Play/PlayGaps6.lean`).
 
 ---
 
@@ -277,6 +279,40 @@ pairs).
   "after a turnover", which supports 7.10 / 7.12. Type stays contradiction (fully literal reading,
   precedence off only); Strength stays weak; not a headline finding.
 
+### GAP-025: 19.2.3.1 "the completion or turnover stands" after 8.1 withheld the turnover; 19.2.3.2's "the thrower" after the pass landed
+
+- Rules involved: 19.2.1, 19.2.3, 19.2.3.1, 19.2.3.2, 8.1, 8.1.3, 16.1, Definitions ("Thrower")
+- Type: contradiction ((a), candidate); missing case ((b))
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: (a) moderate (proposed); (b) weak (proposed)
+- Found: in Lean (P6 L10 = earlier candidate A20; L39)
+- Provisional on: DEC-030 (Possession reads Stoppages' pre-state), DEC-032 (`affectsPlay`), DEC-034 ("in the air" = `isInAir`)
+- Weakest precedence layer that resolves it: none (no row; A20 reading (ii), "play continues as 19.1.6", is not encoded)
+- Situation: (a) A technical stoppage is called while a pass is in the air; the pass comes down
+  during the stopped play; the players agree the call did not affect play. (b) As (a), and the
+  players agree the call did affect play.
+- What the text says: 19.2.1: "Play must stop immediately." 8.1: "Play is “dead”, and no turnover
+  is possible:" 8.1.3: "After a call which stops the play or any other stoppage, until the disc is
+  checked in". 19.2.3: "After a technical stoppage called while the disc is in the air, or if play
+  has continued unknowingly:" 19.2.3.1: "If the call or issue did not affect play, the completion
+  or turnover stands, and play restarts there;" So (a) a turnover that 8.1 says is not possible
+  "stands". 19.2.3.2: "If the call or issue did affect the play, the disc goes back to the
+  thrower." Definitions, "Thrower": "The offensive player in possession of the disc, or the player
+  who has just thrown the disc prior to when the result of the throw has been determined." In (b)
+  the result of the throw has been determined (the disc is down), so no player is "the thrower".
+- Lean evidence (reachable from `start₆ ⟨A, _⟩ 1`, `AfterGoal` and `TOAccounting` on): `wL10`
+  (path `pTechAir` = `catchBase6 ++ [pass, call technical marker, discDown central]` on 8.1's
+  withheld branch: team A keeps the disc on the ground; `affectsPlay false`: Stoppages
+  `[r_19_2_3_1]`, Possession `[r_19_2_3_1]` (`tech_sync_1`), and every successor gives the disc to
+  team B); `wL39` (same path, `affectsPlay true`: Stoppages `[r_19_2_3_2]`, Possession has no
+  result, a one-sided firing stated by `tech_sync_2`).
+- Possible resolutions: (a) state that 19.2.3.1 overrides 8.1 (the play's result is applied after
+  the stoppage); (b) state that play continues after a technical called with the disc in the air
+  (as 19.1.6); (c) for 19.2.3.2, name the player ("the player who threw the pass").
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L10, L39).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (a) **weaker**; proposed Type now "ambiguous wording", Strength weak: 19.2.3.1 is the specific rule for this situation (Introduction: "some rules cover specific situations and override the general case"), not 16.3; DEC-032 keeps `affectsPlay` apart from a 16.3 agreement. **Weakest precedence layer (corrected): no Lean row exists, because the clash is across events** (8.1 on `discDown`, 19.2.3.1 on `affectsPlay`), not between two clauses on one step. (b) **artefact**: it came from the unapproved `throwerTeam current` guard; with the passer reading of "the thrower" (Q3, `Pos.r_19_2_3_2_passer`) the disc goes back on 8.1's withholding branch (`wL39`). Residual (not counted): on 8.1's transferring branch no thrower is known under either reading (`wL39`, second part).
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): the residual case of (b) is split (review round 2, A1): **8.1's transferring branch** (`wL39`, second part) is a **modelling artefact, a limitation of Possession's state** (the 13.1.1 transfer clears `lastThrower`, though the text has a referent), tied to the `(r_13_1_1, r_8_1)` overlap pair; not a candidate and not residue of this entry. **A technical called before the pull with play continued unknowingly** (`wL39_prePull`, from `start₆`): a pull "is not considered a legal pass" (Definitions), so there may be no thrower for 19.2.3.2: kept as a **weak candidate** (L39 (b)).
+
 ## Ambiguous wording
 
 ### GAP-021: A pull caught out of bounds: where to restart (7.9 vs 13.8)
@@ -321,6 +357,7 @@ pairs).
   `F25_competitor_P5` are withdrawn; P4's `F25_no_competitor` holds again on the P5 model
   (`FieldPrecedence.lean`). The Lean evidence text above is the round-2 history. Former title: "A pull
   caught out of bounds: 7.8 vs 11.4.1".
+- P6 Step B (2026-12-14): "Possible resolutions (b)" ("state that 7.8 / 7.9 govern the pull and an out-of-bounds catch is kept") assumed 7.8's reading R-b, which DEC-025 removed; it is **superseded by DEC-025**: what remains open is only where to restart (7.9 vs 13.8).
 
 ### GAP-007: Stall-out with an unanswerable fast count: "either" 9.5.1 "or" 9.5.3
 
@@ -351,6 +388,7 @@ pairs).
 - P3 (Possession, 2026-12-12; candidate harness from `start₃`, D7): **persists**. `UltimateLEAN.Play.P3.gap007_P3` (contested claim) and `gap007_accepted_P3` (accepted claim: 9.5.1 vs 9.5.3). The first P3 run also reported a 9.4 result on the accepted claim; that was an encoding artefact (13.2 reading (b), `r_13_2_accepted`, fired on the accepted 13.4.1 fast-count claim, which 13.4.1 treats as "an accepted defensive breach (9.5.1) or a contested stall-out (9.5.3)", neither a transfer; refutation addendum in proposals/P3-refutation.md). Since DEC-007 Possession sees the pending claim and has no clause on that acceptance (frame-covered under `full`), so there is no 9.4 result. Provisional (D5, DEC-007).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap007_P4`, `gap007_accepted_P4` (no 9.4 result), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap007_P5`, `gap007_accepted_P5` (no 9.4 result), `Play/PlayGaps5.lean`). Provisional as before (DEC-007).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (`gap007_P6`, `Play/PlayGaps6.lean`).
 
 ### GAP-012: What does "charge their own team with a time-out" bring with it?
 
@@ -388,6 +426,8 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **weakened at the receiver witness.** `gap012` is weakened (refuter, 20.3 "After the pull only a thrower with possession of the disc may call a time-out"): an injured receiver cannot charge a time-out, so 20.3.6 is out of reach. New witness: `UltimateLEAN.Play.P2.gap012_thrower` (path `counted 7 ++ [call injury thrower, injuryChoiceTO]`, then `respond accept`: "six" (9.5.5) vs "eight" (20.3.6 via 19.1.2); alphabet fails, full fails).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap012_P4` (receiver and thrower), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap012_P5` (receiver and thrower), `Play/PlayGaps5.lean`). Provisional P6 (the path uses the stand-in event `injuryChoiceTO`).
+- P6 (Stoppages, 2026-12-14): **persists**, no longer on a stand-in. The two readings are now two Stoppages clauses (`r_19_1_2_charge`, `r_19_1_2_chargeTO`; wound twins `r_19_2_1_2_charge`, `r_19_2_1_2_chargeTO`). Primary witness (cause-free, not provisional): `gap012c_P6` (19.2.1.2, the wound: two global successors on `playerChoice chargeTO`). `gap012_P6` / `gap012_receiver_P6` (the injury, **provisional, depends on DEC-027**: the charge needs cause `notByOpponent`): after the charge, the acceptance gives StallCount "six" (9.5.5) and "eight" (20.3.6 via 19.1.2). L5 (the receiver's charge) folds in; logged: L7 (the choice after the acceptance gives only 9.5.5's count, `wL7`) and L30 (after the R-full charge StallCount has no 20.3.6 snapshot).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): the receiver witness (`gap012_receiver_P6`) is **weaker** (as in P2: 20.3 "only a thrower with possession of the disc may call a time-out"); the thrower witness `gap012_P6` and the wound witness `gap012c_P6` are primary.
 
 ---
 
@@ -437,6 +477,40 @@ pairs).
   (the goal is recorded, the contested call is pending, `pointStarts` discards it; after `cannotAgree
   previous` the goal is still recorded and the next pull goes to team B).
 
+### GAP-024: What 19.3 covers: a wound, a substitution that is itself after an injury, a substitution with no right
+
+- Rules involved: 19.3, 19.2.1.2, 19.1.2, 19.1.3, 20.3.1, 20.3.3, 5.3
+- Type: ambiguous wording
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: weak (proposed)
+- Found: in Lean (P6 L11, L32, L19, L13)
+- Provisional on: DEC-029 (`substitute r eq`)
+- Weakest precedence layer that resolves it: none (two readings of one text are never ranked)
+- Situation: (i) A player with a bleeding wound is substituted after the 70 seconds. (ii) The
+  opposing team uses its 19.3 substitution for a player who has faulty equipment. (iii) During a
+  point a player is substituted with no injury, wound, equipment issue or 19.3 right. (iv) After a
+  20.3 time-out the injured thrower is substituted.
+- What the text says: 19.3: "If a player is substituted after an injury, or due to illegal or
+  faulty equipment, the opposing team may also choose to substitute one player." 19.2.1.2 calls the
+  wound "an issue regarding an open or bleeding wound", not an injury. 20.3.1: "Substitutions are
+  not allowed, except for injury." 20.3.3: "The thrower must remain the same." 5.3 allows
+  substitutions only "after a goal is scored and before their team signals readiness for the pull".
+  Not said: (i) whether a wound is "an injury"; (ii) whether a 19.3 substitution can itself start
+  a new 19.3 right; (iii) what follows a substitution no rule permits; (iv) which of 20.3.1 and
+  20.3.3 governs.
+- Lean evidence (reachable from `start₆ ⟨A, _⟩ 1`): `wL11` (`pWound`: `substitute thrower`
+  gives Stoppages `[r_19_3_wound, r_19_2_1_2_subbed]`, two global successors); `wL32` (`pL32`:
+  `substitute marker true` gives `[r_19_3, r_19_3_opp]`, two successors); `wL19` (a substitution
+  during a foul stoppage: no Stoppages result); `wL13` (`pL13`: `r_19_3` fires while
+  `throwerSame_20_3_3` is false).
+- Possible resolutions: (a) state whether 19.3 covers 19.2.1.2's wound; (b) state that a 19.3
+  substitution gives no further right; (c) state the consequence of a substitution outside 5.3,
+  19.1–19.3; (d) state which of 20.3.1 / 20.3.3 governs an injured thrower.
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L11, L32, L19, L13; L14 is the
+  scope of 20.3.1, reported in REPORT.md).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (iii) **weaker** (a substitution outside 5.3 / 19.1–19.3: 5.3 only permits, and no rule makes it a breach); (i), (ii) and (iv) **stand, weak**.
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): (iv)'s witness `wL13` changes path: the granted time-out's attempt slot blocks the injury call until it closes (A21); 16.3's agreement closes it before the call (`pL13`).
+
 ## Missing cases
 
 ### GAP-003: "Maximum n" is undefined when no number has been uttered
@@ -465,6 +539,7 @@ pairs).
 - P3 (Possession, 2026-12-12; candidate harness from the stand-in `start₃`, D7): **witness changes**. `UltimateLEAN.Play.P3.gap003_P3_changes`: on the P3 harness Possession decides the stand-in's optional turnover. Under the 13.2.1 reading (`r_13_2_1`, transfer) StallCount's 9.4 gives "one" (`r_9_4_turnover`); under the 8.1 reading (`r_8_1`, no transfer, candidate B2) the 9.5.2 no-result persists. `gap003_injury_P3` persists unchanged. The "9.4 gives one" step is shaky: 9.1 "counting from one (1)" and 17.2.2 "the stall count can not be started" ground a count from one better than 9.4 does (refutation addendum, non-blocking).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap003_P4_changes` (same form as on the P3 harness), `gap003_injury_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap003_P5` (same changed form as on the P3 / P4 harness: one produced input has no result, the other gets 9.4), `gap003_injury_P5`, `Play/PlayGaps5.lean`). Further instance found (candidate, not a reclassification): the 7.5.1 restart "as if a time-out had been called" after a false start, when no number has been uttered, has no 20.3.6 value (`wK9`, `fs_sync_b_converse_fails`, `Play/P5Witness.lean`; provisional, DEC-014 / DEC-017).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (`gap003_P6`, `gap003_injury_P6` with the injury cause `notByOpponent`, `Play/PlayGaps6.lean`). The 7.5.1 instance (K9): `pK9` itself persists (`wK9_P6`); its reading-R-full continuation **changes (QP6-fsTO)**: `timeOutEnds` now has no Stoppages result (the P4/P5 stand-in always admitted it), so under `alphabet` there is no global successor; under `full` there is one (`wK9_P6`). New instance on the L20 path: at the end of a real time-out called inside 7.5.1, StallCount's 20.3.6 has no number to restart from (`wL20`).
 
 ### GAP-008: 18.1.3 "minus one" can be undefined, or produce "zero"
 
@@ -491,6 +566,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (both parts). (a) 18.1.3 "resume the stall count" presupposes a running count, but this is not stated; (b) no counter: "one" minus one is zero.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap008a_P4`, `gap008b_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap008a_P5`, `gap008b_P5`, `Play/PlayGaps5.lean`).
+- P6 (Stoppages, 2026-12-14): **persists** (part (a): `gap008a_P6`, `Play/PlayGaps6.lean`).
 
 ### GAP-009: Time-out with none remaining: base count undefined, and "seconds" added to a count
 
@@ -519,6 +595,8 @@ pairs).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap009_P4` (live and dead), `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap009_P5` (live and dead), `Play/PlayGaps5.lean`). Related candidate: a time-out by the thrower after both teams signalled readiness, before the pull (`wK5`, provisional P6).
 - P5 review (2026-12-12): the related candidate `wK5` is now entered as GAP-016 (no time-out rule between both readiness signals and the pull); GAP-009 itself is unchanged.
+- P6 (Stoppages, 2026-12-14): live part **persists** with the real allotment. Primary witness `gap009_P6` (n = 0, the disc **held**, not provisional): Stoppages gives `[r_20_3, r_20_4]` (DEC-026: `r_20_3` has no allotment guard; this overlap is candidate L36, a Core overlap that no layer resolves only because SpecificText needs full guard inclusion, never headlined), and on `r_20_4`'s branch StallCount has no result. At n = 1 after one granted time-out (`gap009_P6_n1`, **provisional, depends on DEC-026**: reaching 0 needs `TOAccounting` on). Extra witness with the pass in the air (`gap009_P6_air`, n = 0): only `r_20_4` fires and StallCount's no-result stands alone. The "provisional P6" mark is answered by this line. Dead-play part **changes** (D6: dated line only): with none left in dead play `r_20_3` grants the time-out (`wL24`), so there is no no-result; what remains is proposed GAP-022 (L24).
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): on `r_20_4`'s branch Calls now also opens an attempt slot on the same step (`gap009_P6_touch`); 20.4's "before restarting play with a check" is the check-in, which closes the slot and Stoppages' `stopped20_4`. StallCount: 9.5.5 does not apply to the attempt (a time-out is not a "Call", which this entry rests on), so 9.5's head applies with no sub-rule: this entry's missing case, unchanged. The dead-play part (`wL24`) **changes (QP1-noAttempt)**: Calls has no result under `alphabet`.
 
 ### GAP-005: Retracting a travel or contact call, or a marking infraction with no pass
 
@@ -549,6 +627,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak). 15.2 "Infractions do not stop play" and 9.5 apply only "After a stoppage in play", so after a retracted travel the count may simply continue; this leaves 15.11 with nothing to do for infractions, as the entry says.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap005_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap005_P5`, `Play/PlayGaps5.lean`).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (`gap005_P6`, `Play/PlayGaps6.lean`).
 
 ### GAP-013: Injured player who must "choose" a time-out the team no longer has
 
@@ -574,6 +653,8 @@ pairs).
   (b) extend 20.4's penalty to this case.
 - P2 (full model, 2026-12-12): deferred to P6 (time-out accounting). No P2 witness; the entry is unchanged.
 - P5 (StartOfPlay, 2026-12-12): still deferred to P6 (time-out accounting); no witness; the entry is unchanged.
+- P6 (Stoppages, 2026-12-14): **first Lean witness** (supersedes "no Lean witness" above). Primary (cause-free, not provisional): `gap013w_P6` (n = 0, the wound: `playerChoice chargeTO` and `playerChoice stay` have no Stoppages result; no global successor under `alphabet`). Injury versions, **provisional, depends on DEC-027**: `gap013_P6` (n = 0), `gap013_P6_n1` (n = 1 after one earlier 19.1.2 charge).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): the "stay" half of `gap013w_P6` / `gap013_P6` is an **artefact** (19.1.2 / 19.2.1.2 do not offer "stay"; class QP6-option) and is dropped from the evidence; the charge half stands (weak). n = 0 is the standing Q1 parameter (n ∈ {0, 1, 2}).
 
 ---
 
@@ -619,6 +700,8 @@ pairs).
   signals) see also GAP-019, which covers touching the pull against 7.5.2 / 7.7 (the other pre-catch
   breaches without a remedy). New instance (d), merged from GAP-016: a time-out between both readiness
   signals and the pull (20.2, 20.3, 20.4; `wK5`; pending P6).
+- P6 (Stoppages, 2026-12-14): instance (d) **persists with the real module**: after both signals, `timeOut r` has no Stoppages result for every role (`wL2`, `Play/P6Witness.lean`). The "pending P6" mark is answered by this line; the merge stands.
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): instance (d) (`wL2`) **changes (QP1-noAttempt)**: before the pull play is dead, so the time-out has two module no-results under `alphabet` (Calls, in the named class QP1-noAttempt, and Stoppages, L2). Not reclassified.
 
 ### GAP-016: No time-out rule covers the time between both readiness signals and the pull
 
@@ -649,6 +732,7 @@ pairs).
 - P5 review (2026-12-12, rules-reviewer round 2; refuter verdict in proposals/P5-refutation.md + reviewer APPROVE, so D6 is satisfied): merged into GAP-015 as instance (d) (the same root: a pre-pull situation with no stated rule).
   This entry is kept (H5) with Status "merged into GAP-015; pending P6"; Type and Strength above are
   its history.
+- P6 (Stoppages, 2026-12-14): **persists** as GAP-015 (d) with the real module (`wL2`); "pending P6" answered; the merge stands.
 
 ### GAP-017: A call made before the release: 16.1's "play stops" during dead play (8.1.1), 7.8 vs 8.1.3, and 10.2.1 / 15.9
 
@@ -780,6 +864,154 @@ pairs).
   omission, not a rule gap. Residue R1 moves to the candidates / artefacts list in
   REPORT.md.
 
+### GAP-022: The time-out allotment, and what uses one up, are never stated
+
+- Rules involved: 20.2, 20.3, 20.4, 19.1.2, 19.2.1.2, 7.5.1
+- Type: missing case
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: moderate (proposed)
+- Found: in Lean (P6 L1, L31; instances L3, L24, L25; reading note L21)
+- Provisional on: the parameter n (standing answer Q1; DEC-033: one n for both teams); DEC-026
+  (no Core decrement; layer `TOAccounting`)
+- Weakest precedence layer that resolves it: none
+- Situation: A team calls time-outs during a game. How many does it have, and when is one used
+  up?
+- What the text says: 20.4: "If the thrower attempts to call a time-out while play is live and
+  when their team has no remaining time-outs, play is stopped." 19.1.2: "the player must choose
+  either to be substituted, or to charge their own team with a time-out." Both presuppose a number
+  of time-outs per team; no rule in this edition states it, its period (game or half), or that
+  calling a 20.2 / 20.3 time-out uses one. With none left: before the pull 20.2 still says "a
+  player from either team may call a time-out" (L3); in dead play after the pull 20.3 still allows
+  the thrower's time-out, since 20.4 needs live play (L24, GAP-009's dead-play part); a time-out
+  called during a running time-out is allowed again (L25). Whether 7.5.1's "as if a time-out had
+  been called" uses one is not stated (L21).
+- Lean evidence (reachable): `allot_matters` (`catchBase6 ++ [timeOut thrower]`: Stoppages
+  `[r_20_3, r_20_4]` at n = 0, `[r_20_3]` at n = 1, 2); `noDecrement_core` (`pTO`, layer off:
+  `toLeftA` stays 1; on: 0); `wL3` (n = 0: `r_20_2` grants); `wL24` (n = 0, dead play: `r_20_3`
+  alone); `wL25` (a second `r_20_3`).
+- Possible resolutions: (a) state the allotment per team and period (e.g. in an appendix); (b)
+  state that calling a time-out uses one; (c) state what a time-out called with none left does
+  before the pull and in dead play.
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L1, L31, L3, L24, L25, L21).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (L1, L31) stand. L25 **weaker** (it folds into L1: with no stated allotment, a time-out during a time-out has nothing to count against). L21 **weaker** (a reading note on 7.5.1, not a missing case). L24 is GAP-009's dead-play part (cross-reference; GAP-009's P6 line).
+
+### GAP-023: No time-out rule for a thrower whose pass is in the air, or for a receiver or defender after the pull
+
+- Rules involved: 20.3, 20.4, Definitions ("Thrower"), 15.3
+- Type: missing case
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: weak (proposed)
+- Found: in Lean (P6 L37, L4; the search's variant: the thrower role with the disc loose after the pull)
+- Provisional on: none
+- Weakest precedence layer that resolves it: none
+- Situation: (a) The thrower has just released a pass and, with time-outs left, forms a "T"
+  while the pass is in the air. (b) After the pull, a receiver or a defender calls a time-out.
+- What the text says: 20.3: "After the pull only a thrower with possession of the disc may call a
+  time-out." 20.4 covers only an attempt "when their team has no remaining time-outs". Definitions,
+  "Thrower": "The offensive player in possession of the disc, or the player who has just thrown the
+  disc prior to when the result of the throw has been determined." So in (a) the player is the
+  thrower but not "with possession", and has time-outs left: neither 20.3 nor 20.4 applies. In (b)
+  20.3 says "only a thrower"; no consequence is stated for anyone else.
+- Lean evidence (reachable from `start₆ ⟨A, _⟩ 1`): `wL37` (`catchBase6 ++ [pass]`, then `timeOut
+  thrower`: Stoppages has no result, no global successor under `alphabet`; the `thrower` role is
+  the releaser: Possession's current thrower is the releaser's team); `wL4` (`catchBase6`, then
+  `timeOut receiver` / `timeOut marker`: no Stoppages result). The global search also finds
+  `timeOut thrower` with the disc on the ground after the pull (no player in possession): no
+  Stoppages result (`scripts/global6-search-output.txt`, bucket "L4 (no player in possession …)").
+- Possible resolutions: (a) state that a time-out attempt without possession has no effect, or
+  apply 20.4's penalty; (b) state the consequence of a non-thrower's time-out after the pull (a
+  violation, 15.3?).
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L37, L4).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (a) and (b) **weaker**. Rules involved add 16.1 and 15.9. What the text says, added: 16.1: "Whenever a foul or violation call is made, or a player attempts to stop play in any way, play stops immediately and no turnover is possible (unless in situations specified in 15.9, 16.2, and 16.3)"; 15.9: "After a player initiates a stoppage incorrectly ..."; Definitions, "Stoppage of play" includes a "time-out". Restated: **the model does not route non-call stop attempts (a refused time-out, a time-out with the disc loose) through 16.1 / 15.9 (a coverage limitation)**; refuter: WEAKER. DEC-036 (option (a)) routes them through Calls as a P6 touch (design note `proposals/P6-calls-touch.md`, to be reviewed before it is built). Until the touch is built and the witnesses re-run, (a), (b) and the search variant are **not counted as distinct gaps** (DEC-036 condition 5).
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): **(a) and (b) reclassified (D6) to the named situational class QP6-attempt** with this evidence: in live play the time-out attempt is a 16.1 attempt in Calls (`Calls.Core.r_16_1_attempt_noCall`: play stops, 15.9 on `respond incorrect`), and Stoppages' no-result is the class QP6-attempt (`wL37`, `wL4`). Leftovers, **pending** (DEC-036 condition 5): (a) nothing says what happens to the pass in the air when play stops on a time-out attempt (`wL37`); the search variant (the thrower role with the disc loose after the pull) is dead play, so Calls has no clause (QP1-noAttempt) and Stoppages none: still pending.
+
+### GAP-026: The injured player's choice is not tied to the restart or the next point, and some causes have no choice
+
+- Rules involved: 19.1.2, 19.1.3, 19.1.6, 19.2.1.2, 10.1, 4.5.1
+- Type: missing case
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: weak (proposed)
+- Found: in Lean (P6 L27 (a), L34 (a), L29, L8)
+- Provisional on: DEC-027 (the cause is a parameter of the injury call) for (c) and (d); (a) and
+  (b) hold for every cause and for wounds
+- Weakest precedence layer that resolves it: none
+- Situation: (a) Play is about to restart with a check while the injured player has not chosen
+  (or chose to be substituted and the substitution has not happened). (b) A receiver is injured
+  while the pass is in the air, catches it for a goal, and the next point is due before the
+  choice. (c) The injury was caused by an opponent and the player charges a time-out. (d) The
+  injury in the air was the result of a foul by an opponent.
+- What the text says: 19.1.2: "the player must choose either to be substituted, or to charge their
+  own team with a time-out." 19.1.3: "If the injury was caused by an opponent, the player may choose
+  to stay or to be substituted." 10.1: "play must restart as quickly as possible with a check."
+  4.5.1: "the next point starts immediately". 19.1.6: "If the injury is not the result of a foul by
+  an opponent, the completion or turnover stands, and play restarts there after the stoppage." No
+  rule orders the choice against the check or the next point; 19.1.3 offers no time-out; 19.1.6
+  says nothing for a foul by an opponent.
+- Lean evidence (reachable): `wL27` (the check-in with the choice pending, and with `subChosen`:
+  no Stoppages result); `wL34` (`pInjGoal`: the goal is recorded, `pointStarts` has no Stoppages
+  result with `AfterGoal` on and off: L34 (a); with the layer on `playerChoice` has no successor
+  after the goal: L34 (b), a layer effect, not part of this gap); `wL29`; `wL8`.
+- Possible resolutions: (a) state that the choice is made before the check (or the next point);
+  (b) state what 19.1.3 allows for a time-out; (c) state what follows a foul by an opponent in
+  19.1.6 (17.x).
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L27 (a), L34 (a), L29, L8).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (a) **weaker** (10.4: the check needs the players "ready"; it also absorbs R-P6-1's first half, a choice while 19.1.6's play continues). (b) = L34 (a) **weaker**: an ordering finding only, since the no-result comes from the `r_4_5` guard ("no choice pending"). (c) = L29 **refuted**: 19.1.3 does not offer a charge; the case is class QP6-option, not a gap. (d) = L8 **weaker**, deferred to P7's foul route.
+
+### GAP-027: A check-in while a time-out runs, or before the 19.2.3 judgment; the judgment after the call is resolved
+
+- Rules involved: 10.1, 20.2, 20.3, 19.2.3, 8.1.3
+- Type: missing case
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: weak (proposed)
+- Found: in Lean (P6 L35, L27 (b), L40 (search residue))
+- Provisional on: none
+- Weakest precedence layer that resolves it: none
+- Situation: (a) During the 75 seconds of a time-out, a foul is called and accepted, and the disc
+  is checked in. (b) After a technical stoppage called while the pass was in the air, the disc is
+  checked in before the players have said whether the call affected play. (c) As (b), but the
+  technical call is accepted (resolved) first, and the players then agree it did not affect play.
+- What the text says: 20.3: "The time-out starts when the “T” is formed, and lasts seventy-five
+  (75) seconds." 10.1: "play must restart as quickly as possible with a check." 19.2.3: "After a
+  technical stoppage called while the disc is in the air, or if play has continued unknowingly:"
+  19.2.3.1 / 19.2.3.2 decide the restart by the judgment. No rule says whether a check may end a
+  running time-out, or come before the judgment, nor how the judgment relates to the resolution of
+  the technical call.
+- Lean evidence (reachable from `start₆ ⟨A, _⟩ 1`): `wL35` (`pL35`: the check-in has no
+  Stoppages result); `wL27` third part (`pTechAir ++ [respond accept]`, then the check-in: no
+  Stoppages result); `wL40` (`pTechAir ++ [respond accept]`, then `affectsPlay false`: neither
+  Stoppages nor Possession has a result, while the 19.2.3 judgment is still pending).
+- Possible resolutions: (a) state that a time-out runs to its end before any check; (b) state that
+  the 19.2.3 judgment precedes the check and is part of resolving the technical call.
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L35, L27 (b), L40).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (a) **weaker** (10.1: "at the completion of a time-out" places the check after the 75 s). (b) **weaker**. (c) = L40 **artefact** of the earlier "technical call pending" guard, which 19.2.3 does not state; the guard is removed and both modules now fire (`wL40`).
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): (a)'s witness `wL35` changes: the granted time-out also opens Calls' attempt slot, so the check-in during the 75 s is a check-in directly (10.1 closes the attempt slot) and Stoppages has no clause (`phase = running`); the old path's foul call now finds the slot occupied (A21).
+
+### GAP-028: Equipment (10.3) and a wound (19.2.1.2) outside the stoppage they extend
+
+- Rules involved: 10.3, 8.1.1, 8.1.2, 8.1.4, 16.1, 19.2.1, 19.2.1.2, 19.2.2
+- Type: missing case
+- Status: proposed in P6 Step B (2026-12-14, `proposals/P6-stepB-report.md`); pending the P6 refutation pass and the reviewer's family map (proposal P6 §6). Type and Strength are proposals.
+- Strength: weak (proposed)
+- Found: in Lean (P6 L17, L38, L12)
+- Provisional on: none
+- Weakest precedence layer that resolves it: none
+- Situation: (a) During live play a player calls "equipment". (b) Before the pull (dead play, no
+  stoppage) a player calls "equipment". (c) During a foul stoppage, a player's bleeding wound needs
+  more than 70 seconds.
+- What the text says: 10.3: "Any player may briefly extend a stoppage of play to fix faulty
+  equipment (“equipment”), but active play may not be stopped for this purpose." No consequence is
+  stated for (a) (16.1 "a player attempts to stop play in any way, play stops immediately"; 19.2.2
+  is the thrower's exception); in (b) play is not active but there is no stoppage to extend.
+  19.2.1.2 sits under 19.2.1 (a technical stoppage); (c) has no technical stoppage.
+- Lean evidence (reachable): `wL17_L38` (`catchBase6` and the start: `equipmentFix` has no
+  Stoppages result); `wL12` (a foul stoppage: `limitExceeded (wound thrower)` has no Stoppages
+  result).
+- Possible resolutions: (a) state the consequence of an "equipment" call in live play; (b) allow
+  10.3 in any dead play; (c) state that 19.2.1.2 applies in any stoppage.
+- P6 (Stoppages, 2026-12-14): entered from the P6 Step B report (L17, L38, L12).
+- P6 Step B review round 1 (2026-12-14; D6: refuter verdicts in the Step B review, reviewer CHANGES; classification above kept, this line records the verdicts): (a), (b) and (c) **weaker**. (a): Rules involved add 16.1 and 15.9; What the text says, added: 16.1 "or a player attempts to stop play in any way, play stops immediately" and 15.9 "After a player initiates a stoppage incorrectly ...". Restated: **the model does not route an "equipment" call in live play through 16.1 / 15.9 (a coverage limitation)**; refuter: WEAKER; DEC-036 routes it through Calls (to be reviewed before it is built); not counted as a distinct gap until then. (c) = L12: the technical-only guard read 19.2.1.2's "if" as "only if" (D1); a second reading `r_19_2_1_2_limit_any` (any stoppage) is added, the two are not ranked, and L12 is restated as **ambiguous wording** (`wL12`). (b) is not affected by DEC-036.
+- P6 review round 2 (2026-12-14; DEC-036 Calls touch built; provisional on DEC-036, D5): **(a) reclassified (D6) to QP6-attempt** with this evidence: an "equipment" call in live play is a 16.1 attempt in Calls (`equipmentFix r` carries its caller, DEC-036 addendum; `wL17_L38`); 15.9.3 after `equipmentFix r` is provisional and never headlined. The other reading (equipment is not a "stoppage" in the Definitions, so 15.9 does not apply) adds no clause and no witness depends on it. (b) and (c) unaffected.
+
 ## Unstated assumption
 
 ### GAP-002: A completed pass where the same defender marks the new thrower
@@ -812,6 +1044,7 @@ pairs).
 - P3 (Possession, 2026-12-12; candidate harness from `start₃`, D7; **provisional**, D5: depends on DEC-006 and DEC-008): **new consequence**. In the same-marker case GAP-002's two readings map to 13.4.1 and 13.4.2. `UltimateLEAN.Play.P3.gap002_13_4_overlap`: the stalled thrower's pass, released before the marker reached "ten", is caught; the same defender marks the receiver (no 9.4 restart, the count stays at "ten"); the marker calls a stall-out and the receiver claims a fast count. Calls' `r_13_4_2` (13.4.2 "If the thrower made a completed pass") and StallCount's `r_13_4_1_defBreach` / `r_13_4_1_contested` (13.4.1 "If the thrower still has possession of the disc") are both enabled. If a new thrower always starts a fresh count (resolution (a) of GAP-002), the "ten" belonged to the stalled thrower, who made a completed pass, so 13.4.2 applies; if the count carries over to the receiver, the receiver is the thrower at "ten" and still has possession, so 13.4.1 applies (DEC-008: old count continues / fresh count map to 13.4.1 / 13.4.2).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap002_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md). This limitation matters most for this entry (rules-reviewer, P4 Step B round 1).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap002_P5`, `Play/PlayGaps5.lean`).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (`gap002_P6`, `Play/PlayGaps6.lean`).
 
 ---
 
@@ -844,6 +1077,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (observation). In the P2 path `markerLeaves` already triggers 9.4; under `full` the frame's "count unchanged" differs from the reading that uttered numbers count (18.1.3 "number last fully uttered"; 13.2.2).
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap001_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md). This limitation matters most for this entry (rules-reviewer, P4 Step B round 1).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap001_P5`, `Play/PlayGaps5.lean`).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (the real Stoppages module, no stand-in; `AfterGoal` and `TOAccounting` on; path via `catchBase6`): `gap001_P6`, `Play/PlayGaps6.lean`.
 
 ### GAP-004: Pick: resolved by 9.5.5; residual: whose breach is a pick?
 
@@ -867,6 +1101,7 @@ pairs).
 - P2 refutation pass (2026-12-12, proposals/P2-refutation.md; verdicts not applied as reclassifications, D6; Type and Strength unchanged): **stands** (weak observation). "After all other calls" in 9.5.5 may mean calls not covered by 9.5.1–9.5.4; a retracted pick then resumes "as if an accepted breach" (15.11) under 9.5.1.
 - P4 (Field, 2026-12-12; candidate harness from the stand-in `start₄`, D7): **persists**, with the `AfterGoal` layer on and off (`gap004_P4`, `Play/PlayGaps4.lean`). In the model, StallCount reads no FieldLoc / Score field (`stall_ignores_field`); 9.3.1, 9.3.2, 17.2.2 and 8.5.2.1 tie the count to the pivot, and this link is not yet modelled (known limitation, REPORT.md).
 - P5 (StartOfPlay, 2026-12-12): **persists** from the **global start** `start₅ ⟨A, _⟩` (no stand-in; path via `catchBase`, the pull caught and possession established, no reading of K14), with the `AfterGoal` layer on and off; failing step re-stated on StallCount with the P5 views and inputs (`gap004_P5`, `Play/PlayGaps5.lean`).
+- P6 (Stoppages, 2026-12-14): **persists** from `start₆ ⟨A, _⟩ 1` (`gap004_P6`, `Play/PlayGaps6.lean`).
 
 ---
 

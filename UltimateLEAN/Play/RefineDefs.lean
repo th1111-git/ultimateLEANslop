@@ -181,7 +181,7 @@ def tauType : UltimateLEAN.Call → Option CallType
   | .violation _ => some (.violation .generic)
   | .turnover _ => some (.turnover .handover)
   | .goal _ => some .goal
-  | .injury _ _ => some .injury
+  | .injury _ _ => some (.injury .notByOpponent)
   | .technical _ => some .technical
   | .offsettingFouls => none
 
@@ -207,7 +207,7 @@ def tau0 (g : G2) : UltimateLEAN.Event → Option (List E2)
   | .markerReturns => some [.inl .markerReturns]
   | .positioning b => some [.inl (.positioning b)]
   | .markerSwitch false => some [.inl .markerSwitch]
-  | .markerSwitch true => some [.inl (.substitute .marker)]
+  | .markerSwitch true => some [.inl (.substitute .marker false)]
   | .pivotEstablished => some [.inl (.pivotEstablished true)]
   | .delayWarning => some [.inr .warn85]
   | .pass .completeNewMarker =>

@@ -67,6 +67,10 @@ inductive SlotKind
   | technical
   | spirit
   | discussion
+  /-- P6 touch (DEC-036): a stop attempt that is not a call (a time-out attempt, "equipment"):
+  16.1 "or a player attempts to stop play in any way". Not a `CallType` (a time-out is not a
+  "Call", Definitions); one value for both sources (15.9 does not distinguish sources). -/
+  | attempt
   deriving DecidableEq, Repr
 
 /-- "foul/violation": the scope of 16.1 (first half) and 16.2. -/
@@ -90,7 +94,7 @@ def SlotKind.isTurnover : SlotKind → Bool
 /-- "a player attempts to stop play in any way" (16.1, second half): the call types that are
 neither foul nor violation but stop play: injury, technical, Spirit Stoppage. -/
 def SlotKind.isAttempt : SlotKind → Bool
-  | .injury | .technical | .spirit => true
+  | .injury | .technical | .spirit | .attempt => true
   | _ => false
 
 def _root_.UltimateLEAN.Play.InfractionKind.cat : InfractionKind → InfCat
@@ -112,7 +116,7 @@ def _root_.UltimateLEAN.Play.CallType.toSlotKind : CallType → SlotKind
   | .violation k => .violation k.cat
   | .turnover k => .turnover k.is13_2
   | .goal => .goal
-  | .injury => .injury
+  | .injury _ => .injury
   | .technical => .technical
   | .spirit => .spirit
 
@@ -194,6 +198,10 @@ structure CallsView where
   Score's goal and the Game stub (`false` in the P1–P4 harnesses). Step B: a Calls view field
   (the proposal read `goalScored`), so that every `r_4_5` guard reads the same bit. -/
   newPointDue : Bool := false
+  /-- P6 touch (DEC-036): play is live (8.2), read from the **pre-state** and projected by the
+  harness (the shared `Play.live` on StallCount's projected view): Calls' view has no 8.1.2 fact.
+  `false` in the P1–P5 harnesses (the new clause never fires there). -/
+  live : Bool := false
   deriving DecidableEq, Repr
 
 def DiscView.isInAir : DiscView → Bool
@@ -338,7 +346,22 @@ def setVerified (s : CallsSlice) : Side → CallsSlice
 
 /-- After a check: play is live, verification and warning are spent. -/
 def checkedIn (s : CallsSlice) : CallsSlice :=
-  { s with status := .clear, verifiedO := false, verifiedD := false, warnedBy := none }
+  { s with status := .clear, slot := none, verifiedO := false, verifiedD := false, warnedBy := none }
+
+/-- A check may restart play: no call pending, or only a non-call stop attempt (DEC-036 touch;
+10.1: "Whenever play stops during a point for a ... stoppage, ... or at the completion of a
+time-out, play must restart as quickly as possible with a check": the check ends the attempt's
+stoppage and closes its slot). -/
+def checkSlotOk (s : CallsSlice) : Bool :=
+  match s.slot with
+  | none => true
+  | some p => p.kind == .attempt
+
+/-- The caller of a non-call stop attempt (DEC-036 and its addendum): `timeOut r`,
+`equipmentFix r`. -/
+def attemptCaller : Event → Option Role
+  | .timeOut r | .equipmentFix r => some r
+  | _ => none
 
 def resolvedOut (v : CallsView) (p : PendingCall) (r : Resolution) (d : Directive) :
     CallOutcome :=
@@ -357,7 +380,7 @@ inductive Clause
   | r_18_2_8 | r_13_3_contest | r_13_4_2 | r_14_2_contest | r_15_11 | r_14_2_retract | r_16_3_1 | r_16_3_2
   | r_15_9_1 | r_15_9_2 | r_1_12 | r_13_3_unresolved
   | r_10_4 | r_10_5_warning | r_10_5_discIn | r_10_6_1_1 | r_10_6_1_2 | r_10_6_2
-  | r_4_5
+  | r_4_5 | r_16_1_attempt_noCall
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -369,11 +392,11 @@ def Clause.all : List Clause :=
    .q4_accept, .r_18_2_5, .r_17_6_1_3, .r_15_10, .r_18_1_2, .r_18_1_2_contactReading,
    .r_18_2_8, .r_13_3_contest, .r_13_4_2, .r_14_2_contest, .r_15_11, .r_14_2_retract, .r_16_3_1, .r_16_3_2,
    .r_15_9_1, .r_15_9_2, .r_1_12, .r_13_3_unresolved,
-   .r_10_4, .r_10_5_warning, .r_10_5_discIn, .r_10_6_1_1, .r_10_6_1_2, .r_10_6_2, .r_4_5]
+   .r_10_4, .r_10_5_warning, .r_10_5_discIn, .r_10_6_1_1, .r_10_6_1_2, .r_10_6_2, .r_4_5, .r_16_1_attempt_noCall]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 53 := by decide
+theorem Clause.all_length : Clause.all.length = 54 := by decide
 
 /-! ## Core: the transcribed clauses (proposal §4)
 
@@ -602,7 +625,8 @@ inductive Core : Clause → CallsView → CallsSlice → Event → CallsSlice �
       Core .r_18_2_7 v s e s (.continuationEnded (.infraction .travel) false)
   /-- Decision Q4: acceptance is an explicit response. (9.5.1, 9.5.2, 13.2.1, 13.12, 17.2.2,
   17.3.2, 17.8.2, 17.9.1, 18.2.5 use "accepted" without defining the act.) -/
-  | q4_accept {v : CallsView} {s : CallsSlice} {p : PendingCall} (hp : s.slot = some p) :
+  | q4_accept {v : CallsView} {s : CallsSlice} {p : PendingCall} (hp : s.slot = some p)
+      (hk : p.kind ≠ .attempt) :
       Core .q4_accept v s (.respond .accept) { s with slot := none }
         (resolvedOut v p .accepted .none)
   /-- 18.2.5: "After an accepted travel infraction is called (“travel”), play does not
@@ -670,7 +694,7 @@ inductive Core : Clause → CallsView → CallsSlice → Event → CallsSlice �
   incorrect, they can retract the call, by calling "Retracted". Play resumes as if an
   accepted breach has been caused by that player." (Count part: P2.) -/
   | r_15_11 {v : CallsView} {s : CallsSlice} {p : PendingCall} (hp : s.slot = some p)
-      (hc : p.callerTeam.isSome = true) :
+      (hc : p.callerTeam.isSome = true) (hk : p.kind ≠ .attempt) :
       Core .r_15_11 v s (.respond .retract) { s with slot := none }
         (resolvedOut v p .retracted .none)
   /-- 14.2: "After a contested or retracted goal call play must restart with a check ..."
@@ -734,25 +758,25 @@ inductive Core : Clause → CallsView → CallsSlice → Event → CallsSlice �
   the disc in are all stationary, and positioned as per 10.2." (`check` has no actor: "the
   team that gave the warning" is read as "a warning was given", A12.) -/
   | r_10_5_discIn {v : CallsView} {s : CallsSlice} {w : Bool} (hc : checkPhase v s = true)
-      (hs : s.slot = none) (hw : s.warnedBy.isSome = true) :
+      (hs : checkSlotOk s = true) (hw : s.warnedBy.isSome = true) :
       Core .r_10_5_discIn v s (.check (.warnedDiscIn true) w) (checkedIn s)
         (.checkedIn (s.verifiedO && s.verifiedD))
   /-- 10.6: "To restart play with a check: 10.6.1. when the thrower has the disc: 10.6.1.1. if
   there is a defender within reach, the defender must touch the disc." -/
   | r_10_6_1_1 {v : CallsView} {s : CallsSlice} (hc : checkPhase v s = true)
-      (hs : s.slot = none) (hd : v.disc.isHeld = true) :
+      (hs : checkSlotOk s = true) (hd : v.disc.isHeld = true) :
       Core .r_10_6_1_1 v s (.check .defenderTouch true) (checkedIn s)
         (.checkedIn (s.verifiedO && s.verifiedD))
   /-- 10.6.1.2: "if there is not a defender within reach, the thrower must touch the disc to
   the ground and may call “Disc In”." -/
   | r_10_6_1_2 {v : CallsView} {s : CallsSlice} (hc : checkPhase v s = true)
-      (hs : s.slot = none) (hd : v.disc.isHeld = true) :
+      (hs : checkSlotOk s = true) (hd : v.disc.isHeld = true) :
       Core .r_10_6_1_2 v s (.check .throwerGroundTouch false) (checkedIn s)
         (.checkedIn (s.verifiedO && s.verifiedD))
   /-- 10.6.2: "when the disc is on the ground, the defender nearest to the disc must call
   “Disc In”." -/
   | r_10_6_2 {v : CallsView} {s : CallsSlice} {w : Bool} (hc : checkPhase v s = true)
-      (hs : s.slot = none) (hd : v.disc.isOnGround = true) :
+      (hs : checkSlotOk s = true) (hd : v.disc.isOnGround = true) :
       Core .r_10_6_2 v s (.check .groundDiscIn w) (checkedIn s)
         (.checkedIn (s.verifiedO && s.verifiedD))
   /-- 4.5: "After a goal is scored, and the game has not been won or half time has not been
@@ -763,6 +787,17 @@ inductive Core : Clause → CallsView → CallsSlice → Event → CallsSlice �
   retracted goal call still pending (14.2 "play must restart with a check") is discarded. -/
   | r_4_5 {v : CallsView} {s : CallsSlice} (h : v.newPointDue = true) :
       Core .r_4_5 v s .pointStarts init .quiet
+  /-- 16.1: "Whenever a foul or violation call is made, or a player attempts to stop play in any
+  way, play stops immediately and no turnover is possible (unless in situations specified in 15.9,
+  16.2, and 16.3)." (P6 touch, DEC-036: a non-call stop attempt, `timeOut r` or `equipmentFix r`.
+  The guard is only what 16.1 says: play is live and the slot is free; nothing about whether the
+  time-out is permitted. Whether the stoppage was incorrect is the 15.9 input `respond (incorrect
+  t)`.) -/
+  | r_16_1_attempt_noCall {v : CallsView} {s : CallsSlice} {e : Event} {r : Role}
+      (he : attemptCaller e = some r) (hl : v.live = true) (hs : s.slot = none) :
+      Core .r_16_1_attempt_noCall v s e
+        (withCall s .stopped (PendingCall.new .attempt (some (v.teamOf r.side)) false v.disc.throwNow))
+        (.made .attempt (some r.side) true)
 
 /-! ## Executable clauses -/
 
@@ -962,7 +997,8 @@ def fire_r_18_2_7 (v : CallsView) (s : CallsSlice) (e : Event) :
 
 def fire_q4_accept (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .respond .accept =>
-    s.slot.bind fun p => guardIf true ({ s with slot := none }, resolvedOut v p .accepted .none)
+    s.slot.bind fun p =>
+      guardIf (p.kind != .attempt) ({ s with slot := none }, resolvedOut v p .accepted .none)
   | _ => none
 
 def fire_r_18_2_5 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
@@ -1038,7 +1074,8 @@ def fire_r_14_2_contest (v : CallsView) (s : CallsSlice) : Event → Option (Cal
 def fire_r_15_11 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .respond .retract =>
     s.slot.bind fun p =>
-      guardIf p.callerTeam.isSome ({ s with slot := none }, resolvedOut v p .retracted .none)
+      guardIf (p.callerTeam.isSome && p.kind != .attempt)
+        ({ s with slot := none }, resolvedOut v p .retracted .none)
   | _ => none
 
 def fire_r_14_2_retract (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
@@ -1100,27 +1137,34 @@ def fire_r_10_5_warning (v : CallsView) (s : CallsSlice) : Event → Option (Cal
 
 def fire_r_10_5_discIn (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .check (.warnedDiscIn true) _ =>
-    guardIf (checkPhase v s && s.slot.isNone && s.warnedBy.isSome)
+    guardIf (checkPhase v s && checkSlotOk s && s.warnedBy.isSome)
       (checkedIn s, .checkedIn (s.verifiedO && s.verifiedD))
   | _ => none
 
 def fire_r_10_6_1_1 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .check .defenderTouch true =>
-    guardIf (checkPhase v s && s.slot.isNone && v.disc.isHeld)
+    guardIf (checkPhase v s && checkSlotOk s && v.disc.isHeld)
       (checkedIn s, .checkedIn (s.verifiedO && s.verifiedD))
   | _ => none
 
 def fire_r_10_6_1_2 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .check .throwerGroundTouch false =>
-    guardIf (checkPhase v s && s.slot.isNone && v.disc.isHeld)
+    guardIf (checkPhase v s && checkSlotOk s && v.disc.isHeld)
       (checkedIn s, .checkedIn (s.verifiedO && s.verifiedD))
   | _ => none
 
 def fire_r_10_6_2 (v : CallsView) (s : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .check .groundDiscIn _ =>
-    guardIf (checkPhase v s && s.slot.isNone && v.disc.isOnGround)
+    guardIf (checkPhase v s && checkSlotOk s && v.disc.isOnGround)
       (checkedIn s, .checkedIn (s.verifiedO && s.verifiedD))
   | _ => none
+
+def fire_r_16_1_attempt_noCall (v : CallsView) (s : CallsSlice) (e : Event) :
+    Option (CallsSlice × CallOutcome) :=
+  (attemptCaller e).bind fun r =>
+    guardIf (v.live && s.slot.isNone)
+      (withCall s .stopped (PendingCall.new .attempt (some (v.teamOf r.side)) false v.disc.throwNow),
+       .made .attempt (some r.side) true)
 
 def fire_r_4_5 (v : CallsView) (_ : CallsSlice) : Event → Option (CallsSlice × CallOutcome)
   | .pointStarts => guardIf v.newPointDue (init, .quiet)
@@ -1182,5 +1226,6 @@ def fire : Clause → CallsView → CallsSlice → Event → Option (CallsSlice 
   | .r_10_6_1_2 => fire_r_10_6_1_2
   | .r_10_6_2 => fire_r_10_6_2
   | .r_4_5 => fire_r_4_5
+  | .r_16_1_attempt_noCall => fire_r_16_1_attempt_noCall
 
 end UltimateLEAN.Play.Calls

@@ -152,7 +152,7 @@ def wits : List Wit :=
     ⟨"GAP-003", .land, P4.base ++ [ev P3.foulByMarker], .respond .accept⟩,
     ⟨"GAP-004", .land, P4.counted 7 ++ [ev P3.pickByMarker], .respond .retract⟩,
     ⟨"GAP-005", .land, P4.counted 5 ++ [ev P3.travelByMarker], .respond .retract⟩,
-    ⟨"GAP-006", .land, P4.counted 5 ++ [ev P3.injuryByMarker, ev (.respond .accept)], .substitute .marker⟩,
+    ⟨"GAP-006", .land, P4.counted 5 ++ [ev P3.injuryByMarker, ev (.respond .accept)], .substitute .marker false⟩,
     ⟨"GAP-007", .land, P4.p007 ++ [ev .claimFastCount, ev (.respond .contest)], .respond (.cannotAgree .current)⟩,
     ⟨"GAP-008a", .land, P4.base ++ [ev P3.straddleByThrower], .respond .accept⟩,
     ⟨"GAP-009", .land, P4.counted 5, .timeOut .thrower⟩,

@@ -134,9 +134,12 @@ def coveredElsewhere (v : View) (p : PendingSC) (q : Resolved) : Bool :=
   q.res == .retracted || q.res == .incorrect
 
 /-- The legacy `g_9_5_5`: "all other calls, including pick", except a check violation
-(carved out by 9.5.5.2's "However:"). -/
+(carved out by 9.5.5.2's "However:"). P6 touch (DEC-036, review round 2 B1): a non-call stop
+attempt (`SlotKind.attempt`) is not a "Call" (Definitions: a time-out is not listed), so 9.5.5
+does not apply to it; 9.5's head ("After a stoppage in play") then applies with no sub-rule
+(GAP-009's missing case). -/
 def g_9_5_5 (v : View) (p : PendingSC) (q : Resolved) : Bool :=
-  (!coveredElsewhere v p q || p.cls == .pick) && p.cls != .check
+  (!coveredElsewhere v p q || p.cls == .pick) && p.cls != .check && q.k != .attempt
 
 /-- Restart the count at `n` (DEC-008: also records that the count restarted since the catch;
 every count restart in this module goes through here). -/
@@ -285,13 +288,13 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   /-- 9.4 (as above): the marker is substituted, so a different player becomes the marker
   (decision Q15: substitution is its own event).
   GAP (GAP-006): conflicts with 19.3.1 (`r_19_3_1`). -/
-  | r_9_4_sub {v : View} {s : Slice} {i : Input} :
-      Core .r_9_4_sub v s (.substitute .marker) i (restartCount s 1)
+  | r_9_4_sub {v : View} {s : Slice} {i : Input} (eq : Bool) :
+      Core .r_9_4_sub v s (.substitute .marker eq) i (restartCount s 1)
   /-- 19.3.1 "Substitute players take on the full state (location, possession, stall count
   etc) of the player they are substituting and may make a call on their behalf." (Count part;
   the rest is P6.) -/
-  | r_19_3_1 {v : View} {s : Slice} {i : Input} (r : Role) :
-      Core .r_19_3_1 v s (.substitute r) i s
+  | r_19_3_1 {v : View} {s : Slice} {i : Input} (r : Role) (eq : Bool) :
+      Core .r_19_3_1 v s (.substitute r eq) i s
   /-- Not a rule clause: sets the 9.3.3 fact the event describes. -/
   | fact_positioning {v : View} {s : Slice} {i : Input} (b : Bool) :
       Core .fact_positioning v s (.positioning b) i { s with defenceLegal := b }
@@ -519,11 +522,11 @@ def fire_r_9_4_switch (_ : View) (s : Slice) : Event → Input → Option Slice
   | _, _ => none
 
 def fire_r_9_4_sub (_ : View) (s : Slice) : Event → Input → Option Slice
-  | .substitute .marker, _ => some (restartCount s 1)
+  | .substitute .marker _, _ => some (restartCount s 1)
   | _, _ => none
 
 def fire_r_19_3_1 (_ : View) (s : Slice) : Event → Input → Option Slice
-  | .substitute _, _ => some s
+  | .substitute _ _, _ => some s
   | _, _ => none
 
 def fire_fact_positioning (_ : View) (s : Slice) : Event → Input → Option Slice

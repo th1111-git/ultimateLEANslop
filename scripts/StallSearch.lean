@@ -30,11 +30,11 @@ def maxDepth : Nat := 5
 def stallReps : List CallType :=
   [.foul .receiving, .infraction .fastCount, .infraction .travel, .infraction .contact,
    .infraction .straddle, .violation (.marking none), .violation .pick, .violation .check,
-   .violation .generic, .turnover .stallOut, .turnover .handover, .injury, .technical]
+   .violation .generic, .turnover .stallOut, .turnover .handover, .injury .notByOpponent, .technical]
 
 def stallEvents : List Event :=
-  [.utter, .markerLeaves, .markerReturns, .markerSwitch, .substitute .marker,
-   .substitute .thrower, .positioning false, .positioning true, .pivotEstablished false,
+  [.utter, .markerLeaves, .markerReturns, .markerSwitch, .substitute .marker false,
+   .substitute .thrower false, .positioning false, .positioning true, .pivotEstablished false,
    .pivotEstablished true, .claimFastCount, .timeOut .thrower, .timeOut .marker, .timeOutEnds,
    .possessionEstablished true .rep false]
 

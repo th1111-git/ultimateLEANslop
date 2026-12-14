@@ -44,13 +44,14 @@ def alphabet : Event → Bool
   | .possessionEstablished _ _ _ | .pickUp _ | .discDown _ | .discOut | .pivotEstablished _
   | .delayWarning .retrieval _ | .delayWarning .preStall _ | .call .. | .discuss | .respond _
   | .claimAffected | .playOn | .check .. | .unknowingContinuation | .utter
-  | .pullReleased | .pointStarts => true
+  | .pullReleased | .pointStarts | .affectsPlay _ | .injuryDrop => true
   | .signalReady _
-  | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ | .positioning _
+  | .markerLeaves | .markerReturns | .markerSwitch | .substitute _ _ | .positioning _
   | .claimFastCount | .timeOut _ | .timeOutEnds | .verify _ | .delayWarning .check _
   | .limitExceeded _
   | .discRolls _ | .discContact _ _ | .requestContactPoint _ | .pivotDispute | .signalBrick
-  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _ => false
+  | .signalGoalLine | .fake | .stayOrMove _ | .turnoverLocationIn _
+  | .playerChoice _ | .equipmentFix _ => false
 
 set_option maxHeartbeats 4000000 in
 /-- Every guard names its events: a guard that holds implies the event is in the alphabet. -/
@@ -72,7 +73,7 @@ theorem guard_alphabet {c : Clause} {v : View} {s : Slice} {e : Event} {i : Inpu
       isReturnResponse, g_r_16_2_4_2_1_current, g_r_16_2_4_2_1_passer, returnsToThrower,
       g_r_16_2_4_1_stands, g_r_15_9_1_stands, g_r_16_3_stands, g_r_11_4,
       g_r_8_1_2_noCarry_pickUp, g_r_8_1_2_noCarry_catch, g_r_7_1, g_r_7_8,
-      g_r_7_10_land, g_r_7_12_land, g_r_4_5, isThrowEvent, isPossEst,
+      g_r_7_10_land, g_r_7_12_land, g_r_4_5, g_r_19_1_4, g_r_19_2_3, g_r_19_2_3_2, isThrowEvent, isPossEst,
       isDown, isPickUp, isPivot, isCheck, isDrop] <;>
     (try (split at h <;> simp at h))
 

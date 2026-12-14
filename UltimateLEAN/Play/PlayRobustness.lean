@@ -21,8 +21,8 @@ theorem gap006_encodings :
       [UltimateLEAN.sInjured] ∧
     -- Play encoding B: the witness state is `sInjured` and the gap stands under every layer
     alpha (wit p006) = UltimateLEAN.sInjured ∧
-    standsB [] (wit p006) (.substitute .marker) = true ∧
-    standsB [.textual] (wit p006) (.substitute .marker) = true :=
+    standsB [] (wit p006) (.substitute .marker false) = true ∧
+    standsB [.textual] (wit p006) (.substitute .marker false) = true :=
   ⟨UltimateLEAN.gap006_TSE, p006_alpha, gap006_stands_all.1, gap006_stands_all.2⟩
 
 end UltimateLEAN.Play.P2

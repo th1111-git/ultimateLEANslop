@@ -184,6 +184,7 @@ inductive Clause
   | r_15_9_1_stands | r_16_3_stands
   | r_11_4 | r_8_1_2_noCarry_pickUp | r_8_1_2_noCarry_catch
   | r_7_1 | r_7_8 | r_7_10_land | r_7_12_land | r_4_5
+  | r_19_1_4 | r_19_2_3_1 | r_19_2_3_2 | r_19_2_3_2_passer
   deriving DecidableEq, Repr
 
 def Clause.all : List Clause :=
@@ -199,11 +200,12 @@ def Clause.all : List Clause :=
    .r_1_12_disc, .r_16_2_4_2_1_current, .r_16_2_4_2_1_passer, .r_16_2_4_1_stands,
    .r_15_9_1_stands, .r_16_3_stands,
    .r_11_4, .r_8_1_2_noCarry_pickUp, .r_8_1_2_noCarry_catch,
-   .r_7_1, .r_7_8, .r_7_10_land, .r_7_12_land, .r_4_5]
+   .r_7_1, .r_7_8, .r_7_10_land, .r_7_12_land, .r_4_5,
+   .r_19_1_4, .r_19_2_3_1, .r_19_2_3_2, .r_19_2_3_2_passer]
 
 theorem Clause.mem_all (c : Clause) : c ∈ Clause.all := by cases c <;> decide
 
-theorem Clause.all_length : Clause.all.length = 55 := by decide
+theorem Clause.all_length : Clause.all.length = 59 := by decide
 
 /-! ## Guards and effects, one pair per clause -/
 
@@ -553,6 +555,52 @@ def e_r_4_5 : Slice :=
   | some sc => freshPoint sc.other
   | none => s
 
+/-! ### P6 (proposal P6 §1.1 row 5, §1.2 rows 14–15; touch T-P1) -/
+
+/-- 19.1.4 (`r_19_1_4`): the injured player, who had established possession (Stoppages' record,
+through the view `injuredHolder`), drops the disc due to the injury (E-P6-9, `injuryDrop`). -/
+def g_r_19_1_4 : Bool :=
+  match e with
+  | .injuryDrop => v.injuredHolder && s.disc.isHeld
+  | _ => false
+
+/-- 19.2.3 (`r_19_2_3_1`, `r_19_2_3_2`, `r_19_2_3_2_passer`): the judgment `affectsPlay b` (DEC-032)
+after a technical stoppage of the 19.2.3 kind (Stoppages' `techAfter`; E-P6-4: the same pre-state
+bit as `Stop.r_19_2_3_1` / `Stop.r_19_2_3_2`, `tech_sync`). Review round 1: no "technical call
+pending" condition (19.2.3 states none). -/
+def g_r_19_2_3 (b : Bool) : Bool :=
+  match e with
+  | .affectsPlay b' => b' == b && v.techAfter
+  | _ => false
+
+/-- 19.2.3.1 "the completion or turnover stands": the result of the play that went on during the
+stoppage. A pass that came down during the stopped play (the 13.1.1 / 13.1.3 transfer withheld
+by `r_8_1`, so the thrower's team still has the disc on the ground: `lastThrower = offence`) is
+the 13.1 turnover (`T`, cause `stop`); a pass caught by the defence before possession is
+established is the 13.1.2 transfer; anything else (a completion, or a turnover already made)
+stands as it is. -/
+def e_r_19_2_3_1 : Slice :=
+  match s.disc with
+  | .onGround _ => if s.lastThrower == some s.offence then transfer s true else s
+  | .caught .defence .pass => e_r_13_1_2 s
+  | _ => s
+
+/-- 19.2.3.2 "the disc goes back to the thrower" (Q3: the current thrower, as Calls'
+`returnToThrower` for 16.2.4.2.1). Definitions "Thrower" ("or the player who has just thrown the
+disc prior to when the result of the throw has been determined"): with the disc on the ground or
+awarded there is no current thrower (B9), and the clause does not apply (L39). -/
+def g_r_19_2_3_2 : Bool := g_r_19_2_3 v e true && (throwerTeam s .current).isSome
+def e_r_19_2_3_2 : Slice :=
+  match throwerTeam s .current with
+  | some x => returnEff s x
+  | none => s
+/-- 19.2.3.2, second reading of "the thrower" (`r_19_2_3_2_passer`, review round 1; Q3, as
+`r_16_2_4_2_1_passer`): the player who threw the last pass (`lastThrower`). -/
+def e_r_19_2_3_2_passer : Slice :=
+  match s.lastThrower with
+  | some x => returnEff s x
+  | none => s
+
 end GuardsEffects
 
 /-! ## Core: the transcribed clauses (proposal §1, §4)
@@ -888,6 +936,29 @@ inductive Core : Clause → View → Slice → Event → Input → Slice → Pro
   "After the start of a point, until the pull is released" (`notInPlay`). -/
   | r_4_5 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_4_5 v e = true) :
       Core .r_4_5 v s e i (e_r_4_5 v s)
+  /-- 19.1.4: "If the injured player had established possession of the disc, and the player has
+  dropped the disc due to the injury, that player retains possession of the disc." (E-P6-9,
+  DEC-035: the drop is its own event `injuryDrop`. The slice is unchanged: "retains possession"
+  is this clause's own consequent, not a frame default; DEC-025's test is met.) -/
+  | r_19_1_4 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_19_1_4 v s e = true) :
+      Core .r_19_1_4 v s e i s
+  /-- 19.2.3: "After a technical stoppage called while the disc is in the air, or if play has
+  continued unknowingly:" 19.2.3.1: "If the call or issue did not affect play, the completion or
+  turnover stands, and play restarts there;" (E-P6-4, DEC-030: reads Stoppages' pre-state;
+  `tech_sync`. L10 (= A20): beside 8.1 "no turnover is possible".) -/
+  | r_19_2_3_1 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_19_2_3 v e false = true) :
+      Core .r_19_2_3_1 v s e i (e_r_19_2_3_1 s)
+  /-- 19.2.3 (as above) 19.2.3.2: "If the call or issue did affect the play, the disc goes back
+  to the thrower." (Q3: the current thrower. L39: no current thrower with the disc on the
+  ground.) -/
+  | r_19_2_3_2 {v : View} {s : Slice} {e : Event} {i : Input} (h : g_r_19_2_3_2 v s e = true) :
+      Core .r_19_2_3_2 v s e i (e_r_19_2_3_2 s)
+  /-- 19.2.3 (as above) 19.2.3.2: "the disc goes back to the thrower", read as the player who threw
+  the last pass (Q3 "last non-disputed thrower" ∈ {current, previous}; as `r_16_2_4_2_1_passer`).
+  Not ranked against `r_19_2_3_2` (two readings of "the thrower"). -/
+  | r_19_2_3_2_passer {v : View} {s : Slice} {e : Event} {i : Input}
+      (h : (g_r_19_2_3 v e true && s.lastThrower.isSome) = true) :
+      Core .r_19_2_3_2_passer v s e i (e_r_19_2_3_2_passer s)
 
 /-! ## The executable version -/
 
@@ -948,6 +1019,10 @@ def guard : Clause → View → Slice → Event → Input → Bool
   | .r_7_10_land, _, s, e, _ => g_r_7_10_land s e
   | .r_7_12_land, _, s, e, _ => g_r_7_12_land s e
   | .r_4_5, v, _, e, _ => g_r_4_5 v e
+  | .r_19_1_4, v, s, e, _ => g_r_19_1_4 v s e
+  | .r_19_2_3_1, v, _, e, _ => g_r_19_2_3 v e false
+  | .r_19_2_3_2, v, s, e, _ => g_r_19_2_3_2 v s e
+  | .r_19_2_3_2_passer, v, s, e, _ => g_r_19_2_3 v e true && s.lastThrower.isSome
 
 /-- The effect of each clause. -/
 def eff : Clause → View → Slice → Event → Input → Slice
@@ -1006,6 +1081,10 @@ def eff : Clause → View → Slice → Event → Input → Slice
   | .r_7_10_land, _, s, _, _ => e_r_7_land s
   | .r_7_12_land, _, s, _, _ => e_r_7_land s
   | .r_4_5, v, s, _, _ => e_r_4_5 v s
+  | .r_19_1_4, _, s, _, _ => s
+  | .r_19_2_3_1, _, s, _, _ => e_r_19_2_3_1 s
+  | .r_19_2_3_2, _, s, _, _ => e_r_19_2_3_2 s
+  | .r_19_2_3_2_passer, _, s, _, _ => e_r_19_2_3_2_passer s
 
 /-- The executable version of each constructor: `fire c v s e i = some s'` iff
 `Core c v s e i s'` (`core_iff`). -/

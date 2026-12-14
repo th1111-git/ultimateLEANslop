@@ -86,8 +86,8 @@ theorem gap004_T_stands : standsB [.textual] (wit (counted 7 ++ [ev pickByMarker
 vs 19.3.1 "six" after a substituted marker. Legacy encoding A was resolved under TSE
 (`UltimateLEAN.gap006_TSE`); see `PlayRobustness.lean`. -/
 theorem gap006_stands_all :
-    standsB [] (wit p006) (.substitute .marker) = true ∧
-    standsB [.textual] (wit p006) (.substitute .marker) = true := by
+    standsB [] (wit p006) (.substitute .marker false) = true ∧
+    standsB [.textual] (wit p006) (.substitute .marker false) = true := by
   decide
 
 /-- GAP-007 stands under Textual: "one" vs "eight" on the unresolved contested stall-out. -/
